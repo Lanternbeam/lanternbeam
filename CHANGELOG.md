@@ -2,6 +2,10 @@
 
 Numbered versions start with 1.0.0. Before that, Lanternbeam was one family's private page, changed several times a day and without version numbers, so those changes are listed by date.
 
+## 1.2.0, December 31, 2026
+
+- Phones can choose JARVIS too, when signing in and in Settings, with a layout that fits. Before, they always got Original. What you chose stays as it is
+
 ## 1.1.0, December 31, 2026
 
 - A second look for tablets and computers, called JARVIS: one screen for the whole home, with an assistant you can talk or type to. Everyone picks Original or JARVIS when they sign in, and later in Settings. Original stays what everyone starts with. [What it does](docs/jarvis.md)

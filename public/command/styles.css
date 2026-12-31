@@ -81,7 +81,7 @@ main.dash { overflow: hidden }
 .wave { width: min(360px, 70%); height: clamp(34px, 6vh, 58px) }
 .speak { display: flex; justify-content: center; flex-wrap: wrap; gap: 20px; margin: 4px 0 6px } .btn.big { min-height: 58px; font-size: 18px; padding: 0 28px; border-radius: 14px } .btn.big .icon { width: 30px; height: 30px }
 .btn.live { background: linear-gradient(#18b4dd, #0b6d93) }
-.typing { display: flex; gap: 10px; width: min(560px, 100%); margin: 4px 0 6px } .typing input { flex: 1 }
+.typing { display: flex; gap: 10px; max-width: calc(100vw - 28px); width: min(560px, 100%); margin: 4px 0 6px } .typing input { flex: 1 }
 input:not([type=range]), select { min-width: 0; min-height: 50px; padding: 0 14px; border: 1px solid var(--edge); border-radius: 9px; background: #031120; font-size: 17px } input::placeholder { color: #7fa3ba }
 .quicks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 8px }
 .quicks button { min-height: clamp(62px, 9vh, 84px); display: grid; place-content: center; justify-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 8px; background: linear-gradient(#08304a80, #04182a) } .quicks .icon { width: 34px; height: 34px }
@@ -124,8 +124,8 @@ dialog { margin: auto; max-width: min(480px, 90vw); padding: 22px; border: 1px s
   .tile { padding: 5px 9px; gap: 9px; min-height: 52px } .tile .icon { width: 25px; height: 25px } .tile strong { font-size: 15px; line-height: 1.15 } .tile small { font-size: 14px } .tiles { gap: 7px } .weather p.soft { font-size: 13px } .quicks { gap: 8px } .speak { gap: 12px } .btn.big { padding: 0 18px; font-size: 16px; min-height: 54px } .stat span { font-size: 13px } .stat strong { font-size: 18px } .note { font-size: 12.500px } .machines span { font-size: 13px } .machines strong { font-size: 12px } .three .icon, .three .art { height: 28px }
   .prints > button { grid-template-columns: 30px minmax(0, 1.4fr) minmax(0, .8fr) 36px; gap: 8px } .prints .art { width: 30px } .prints small { font-size: 13px } .power { gap: 9px } .figures { padding-left: 9px } .figures .icon { width: 24px; height: 24px } .figures > div { gap: 7px } .dock button { gap: 8px; font-size: 15px }
 }
-/* A tablet standing up: the core on top, the panels in two columns below, and the page scrolls. */
-@media (orientation: portrait), (max-width: 900px) {
+/* A tablet standing up, or a phone: the core on top, the panels in two columns below, and the page scrolls. */
+@media (orientation: portrait), (max-width: 900px), (max-height: 560px) {
   main.dash { overflow: auto } .deck { height: auto; grid-template-columns: 1fr 1fr; align-items: start } .middle { grid-column: 1 / -1; order: -1; grid-template-rows: auto auto auto } .stage { height: min(44vh, 460px) } .left, .right { grid-template-rows: none; align-content: start } .right > * { flex: none !important } .motions { max-height: 240px } .home .house { height: auto; flex: none; aspect-ratio: 2.2 } .weather { min-height: 160px } .pair .art { height: 96px; flex: none } .three > div { min-height: 100px } .machines > div { min-height: 96px } .prints > button { min-height: 62px; grid-template-columns: 40px minmax(0, 1.4fr) minmax(0, .8fr) 40px } .energy .chart { height: 170px }
   #app { height: auto; min-height: 100dvh; grid-template-rows: auto 1fr auto } .top, .dock { position: sticky; z-index: 3 } .top { top: 0; background-color: #03101d } .dock { bottom: 0; gap: 2px } .dock button { flex-direction: column; gap: 2px; font-size: 13px; min-height: 54px } .split { grid-template-columns: 200px minmax(0, 1fr) } .cards.wide { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)) } main { overflow: visible }
 }
@@ -191,7 +191,21 @@ main.map { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; ov
 /* The dock */
 .dock { gap: 4px; padding-inline: 10px } .dock button { flex: 1 1 0; min-width: 0; max-width: 170px; gap: 9px; font-size: 16px } .dock span { white-space: nowrap }
 @media (max-width: 1500px) { .dock button { flex-direction: column; gap: 1px; font-size: 13.500px; min-height: 54px } .dock .icon { width: 22px; height: 22px } }
-@media (orientation: portrait), (max-width: 900px) { main.map { overflow: visible; grid-template-rows: auto auto } .station-page { grid-template-columns: minmax(0, 1fr) } .station-view { height: min(68vh, 118vw) } .map-side { overflow: visible } .solar-top { grid-template-columns: minmax(0, 1fr) } .home .opens { width: 100% } }
+@media (orientation: portrait), (max-width: 900px), (max-height: 560px) { main.map { overflow: visible; grid-template-rows: auto auto } .station-page { grid-template-columns: minmax(0, 1fr) } .station-view { height: min(68vh, 118vw) } .map-side { overflow: visible } .solar-top { grid-template-columns: minmax(0, 1fr) } .home .opens { width: 100% } }
 @media (prefers-reduced-motion: reduce) { .walk svg { animation: none; opacity: .6 } .mark-on { animation: none !important } }
 .acts.start { justify-content: flex-start } a.btn { display: inline-flex; align-items: center }
 .signin form > .look-pick { display: flex; justify-content: center } .look-pick button { min-width: 112px; text-align: center }
+
+/* A phone. The dock keeps readable names and slides sideways, and nothing is typed in letters under 16 pixels, because an iPhone zooms in then. */
+#app, .middle { grid-template-columns: minmax(0, 1fr) } .middle input { min-width: 0 }
+@media (orientation: portrait), (max-width: 900px), (max-height: 560px) { #app { padding-bottom: 0 } .dock { padding-bottom: calc(9px + env(safe-area-inset-bottom)) } #notice { bottom: calc(84px + env(safe-area-inset-bottom)) } }
+@media (max-width: 680px), (max-height: 560px) {
+  input, select, textarea { font-size: 16px }
+  .dock { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain } .dock::-webkit-scrollbar { display: none } .dock button { flex: 1 0 calc((100vw - 20px) / 5.5 - 4px); min-width: max-content; padding-inline: 4px }
+}
+@media (max-height: 560px) { .top { height: 50px } .stage { height: 62vh } }
+/* Rooms in a row to slide through, so the chosen room's devices are right below. */
+@media (max-width: 680px) {
+  .rooms { display: flex; gap: 8px; overflow-x: auto; margin-inline: -14px; padding: 2px 14px 6px; scrollbar-width: none } .rooms::-webkit-scrollbar { display: none } .rooms h3 { display: none } .rooms button { flex: none; min-height: 48px; border-color: var(--line) }
+  .station-view { height: min(60vh, 96vw) }
+}

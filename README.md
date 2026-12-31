@@ -13,7 +13,7 @@ A simple, private home page for [Home Assistant](https://www.home-assistant.io/)
 
 You choose what to show in the Settings tab. No code is needed.
 
-**It comes in two looks.** Original is simple and works on every screen. JARVIS is one large screen for a tablet or computer, with an assistant you can talk to. Everyone picks their own. [See JARVIS](docs/jarvis.md)
+**It comes in two looks.** Original is simple and works on every screen. JARVIS has everything on one screen and an assistant you can talk to, and is at its best on a tablet or computer. Everyone picks their own. [See JARVIS](docs/jarvis.md)
 
 **It is private.** Your browser talks straight to Home Assistant through Nabu Casa. Your password is passed on to Home Assistant and never kept. The page itself keeps only your settings and a record of visits that administrators can see.
 
@@ -39,7 +39,7 @@ The button makes a copy in your own GitHub account and puts it online. It asks f
 | [Run it at home](docs/docker.md) | With Docker or Node, without Cloudflare |
 | [Ask Claude about your home](docs/claude.md) | Connect Claude or ChatGPT to Home Assistant |
 | [Put your home on a map](docs/map.md) | Your floor plans with your devices on them |
-| [JARVIS, the second look](docs/jarvis.md) | One screen for a tablet or computer, with an assistant |
+| [JARVIS, the second look](docs/jarvis.md) | Everything on one screen, with an assistant |
 | [Make it your own](docs/customize.md) | Your logo, colors, tabs and cards |
 | [Get new versions](docs/update.md) | And keep everything you changed |
 | [What has been built](docs/features.md) | Every feature, and the [version log](CHANGELOG.md) |

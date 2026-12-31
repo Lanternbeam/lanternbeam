@@ -19,7 +19,7 @@ import { cardsOf, startOf, drawn, homeFor, tabsOf } from '/custom.js'
 import * as dash from '/dashboard.js'
 import { mapPage, openAt, placeNow } from '/mapview.js'
 import { liveView } from '/camera.js'
-import { about as aboutLook, fits, lookButtons, nameFrom, pick, wants } from '/look.js'
+import { about as aboutLook, lookButtons, nameFrom, pick, wants } from '/look.js'
 import * as cams from '/cameras.js'
 import { buildTemps, goalOf, readHumidity, readTemp, showHumidity, showTemp } from '/temperature.js'
 
@@ -960,7 +960,7 @@ const customFailed = what => () => el('p', { className: 'hint', textContent: `${
 async function loadCustom() {
   let mine
   try { mine = await import('/custom/custom.js') } catch (e) { setTimeout(() => { throw e }); return notice('The custom folder has a mistake in it, so your own tabs are not shown.') }
-  lookName = fits(screen) ? nameFrom(mine) : null; cards = cardsOf(mine); begin = startOf(mine); settings = set.withDefaults(kept, begin)
+  lookName = nameFrom(mine); cards = cardsOf(mine); begin = startOf(mine); settings = set.withDefaults(kept, begin)
   for (const t of tabsOf(mine)) {
     const name = 'custom-' + t.id
     if (PAGES[name]) continue
@@ -1018,7 +1018,7 @@ function signInPage(message) {
   }
   main.replaceChildren(el('form', { className: 'signin', onsubmit: submit }, el('h1', { textContent: 'Home Assistant' }), el('p', { className: 'lead', textContent: 'Sign in with your Home Assistant username and password.' }), fields, error, go, el('p', { className: 'note', textContent: 'Visits and the pages opened here are recorded for the administrator.' })))
   // The second look can be chosen here too.
-  if (fits(screen)) import('/custom/custom.js').catch(() => null).then(mine => { const name = nameFrom(mine); if (name) main.querySelector('.signin .lead')?.after(lookButtons(el, 'original', name)) })
+  import('/custom/custom.js').catch(() => null).then(mine => { const name = nameFrom(mine); if (name) main.querySelector('.signin .lead')?.after(lookButtons(el, 'original', name)) })
 }
 
 // Home Assistant refuses controls by itself. This is only so the page doesn't offer what would be refused.
@@ -1078,7 +1078,7 @@ function record() {
 }
 
 async function start() {
-  if (wants(localStorage, screen)) return location.replace('/command/' + location.hash)
+  if (wants(localStorage)) return location.replace('/command/' + location.hash)
   auth = currentLogin()
   if (!auth) return signInPage()
   main.replaceChildren(el('p', { className: 'lead', textContent: 'Connecting to Home Assistant…' }))

@@ -4,7 +4,7 @@ import { ERR_INVALID_AUTH } from '/vendor/haws/errors.js'
 import { currentLogin, forget, signIn, sitePost } from '/auth.js'
 import { visitRecorder } from '/activity.js'
 import { startOf } from '/custom.js'
-import { fits, lookButtons, nameFrom, pick } from '/look.js'
+import { lookButtons, nameFrom, pick } from '/look.js'
 import { live } from '/command/live.js'
 import { cameraView, leftCameras, restartCameras, tickCameras } from '/command/cams.js'
 import { card, deviceRow, extra, reading, toggle } from '/command/controls.js'
@@ -305,7 +305,7 @@ const outline = () => [page, room, viewOnly, !!live.map?.floors.length, Object.k
 function build(keep = false) {
   const top = frame.main.scrollTop, down = scrollY; if (page !== 'dash') { core?.show(false); if (talk.state !== 'idle') stopTalk(); core = wave = null; paintTalk = () => {} } else core?.show(false)
   kit = { ...h.survey(states, reg, live.settings), ...equipment(states, reg, live.settings) }; if (Object.keys(states).length && !has(page)) page = 'dash'; shape = outline(); painters = []; const body = PAGES[page](); frame.main.replaceChildren(...body); frame.main.className = page; leftCameras()
-  TABS.forEach(([to], i) => { frame.tabs[i].hidden = !has(to); frame.tabs[i].setAttribute('aria-current', String(to === page)) }); paint(); paintTalk(); if (keep) { frame.main.scrollTop = top; scrollTo(0, down) } else { frame.main.scrollTop = 0; scrollTo(0, 0) }
+  TABS.forEach(([to], i) => { frame.tabs[i].hidden = !has(to); frame.tabs[i].setAttribute('aria-current', String(to === page)) }); for (const now of app.querySelectorAll('.dock [aria-current=true], .rooms [aria-current=true]')) { const row = now.parentElement; row.scrollLeft = now.offsetLeft - row.offsetLeft - (row.clientWidth - now.offsetWidth) / 2 } paint(); paintTalk(); if (keep) { frame.main.scrollTop = top; scrollTo(0, down) } else { frame.main.scrollTop = 0; scrollTo(0, 0) }
 }
 // A painter may add painters of its own while it runs, so only those that were there are run.
 const paint = () => { for (const p of [...painters]) p(); tickCameras() }
@@ -359,7 +359,7 @@ async function loadMotion() { const sensors = dash.buildMotion(states, reg); if 
 async function start() {
   // A mistake in the custom folder is reported by Original.
   const mine = await import('/custom/custom.js').catch(() => null); name = nameFrom(mine); begin = startOf(mine)
-  if (!name) return pick('original', location.hash); if (!fits(screen)) return location.replace('/')
+  if (!name) return pick('original', location.hash);
   auth = currentLogin(); if (!auth) return signInPage()
   try { conn = await createConnection({ auth, setupRetry: 2 }); live.settings = withDefaults(null, begin); await Promise.all([registries(), whoAmI(), loadPipelines(), loadSettings()]) }
   catch (e) {

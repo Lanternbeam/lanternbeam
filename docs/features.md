@@ -18,7 +18,7 @@ The [version log](../CHANGELOG.md) says when each part was added. A tab shows on
 
 ## JARVIS, the second look
 
-Everyone chooses Original or JARVIS for their own browser, when they sign in or in Settings. JARVIS is for tablets and computers; phones always get Original. [More about it](jarvis.md)
+Everyone chooses Original or JARVIS for their own browser, when they sign in or in Settings. It works on a phone, a tablet and a computer. [More about it](jarvis.md)
 
 | Part | What it does |
 |---|---|

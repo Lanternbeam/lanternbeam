@@ -37,7 +37,7 @@ To see it with your own home, put your address in a file named `.env` as `HOME_A
 - It works for any home. Nothing may assume certain rooms, names or devices.
 - It adds no trackers, no outside scripts and no packages, unless there is a very good reason.
 - Anything that opens, unlocks or cuts power asks first.
-- It works on a phone, and with a keyboard. JARVIS is the exception: it is for tablets and computers.
+- It works on a phone, and with a keyboard.
 - Words on the page are plain and short.
 
 Be kind. Contributions are shared under the [MIT license](LICENSE).

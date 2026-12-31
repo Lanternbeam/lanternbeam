@@ -1,6 +1,6 @@
 # JARVIS, the second look
 
-JARVIS shows the whole home on one screen, for a tablet on the wall or a computer. In the middle is an assistant you can talk or type to.
+JARVIS shows the whole home on one screen, for a tablet on the wall or a computer. On a phone the same parts are below each other. In the middle is an assistant you can talk or type to.
 
 ![JARVIS, with made-up data](images/jarvis.png)
 
@@ -9,7 +9,7 @@ JARVIS shows the whole home on one screen, for a tablet on the wall or a compute
 - **When you sign in:** press **Original** or **JARVIS** above the username.
 - **Later:** open **Settings**. View-only people have no Settings tab in Original, so they get a button at the top instead.
 
-The choice counts for that browser only, and you stay signed in. On a phone you always get Original.
+The choice counts for that browser only, and you stay signed in. So you can use JARVIS on a tablet and Original on your phone, or the other way around. If you don't see the choice on a phone, your copy is older than 1.2.0: [update it](update.md).
 
 ## The assistant
 

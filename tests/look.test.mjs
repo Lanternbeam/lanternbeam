@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { address, fits, NAME, nameFrom, wants } from '../public/look.js'
+import { address, NAME, nameFrom, wants } from '../public/look.js'
 import { stationOf } from '../public/command/station.js'
 
-const store = look => ({ getItem: () => look }), tablet = { width: 768, height: 1024 }, phone = { width: 932, height: 430 }
-test('Original is what everyone starts with, and phones always get it', () => {
-  assert.equal(wants(store(null), tablet), false); assert.equal(wants(store('nonsense'), tablet), false); assert.equal(wants(store('command'), tablet), true); assert.equal(wants(store('command'), phone), false); assert.equal(fits(phone), false)
+const store = look => ({ getItem: () => look })
+test('Original is what everyone starts with, and everyone can choose', () => {
+  assert.equal(wants(store(null)), false); assert.equal(wants(store('nonsense')), false); assert.equal(wants(store('original')), false); assert.equal(wants(store('command')), true)
   assert.equal(address('command'), '/command/'); assert.equal(address('original'), '/')
 })
 test('the custom folder can rename the second look or leave it out', () => {
