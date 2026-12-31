@@ -16,6 +16,19 @@ The [version log](../CHANGELOG.md) says when each part was added. A tab shows on
 
 ![A room, with made-up data](images/rooms.png)
 
+## JARVIS, the second look
+
+Everyone chooses Original or JARVIS for their own browser, when they sign in or in Settings. JARVIS is for tablets and computers; phones always get Original. [More about it](jarvis.md)
+
+| Part | What it does |
+|---|---|
+| **One screen** | Lights, climate, doors, cameras, weather, plugs, printers and solar together. What your home doesn't have is left out |
+| **Assistant** | Talk or type to Home Assistant's own assistant. It never unlocks or opens a door, and it asks before a command that could cut power to equipment |
+| **Map as a station** | Your own rooms as a space station with your devices on it. With solar panels, it has solar wings that light up while they make power |
+| **Pages** | Security, Devices, Solar, Bambu, People, Insights, Automations, Integrations and Settings |
+
+![JARVIS, with made-up data](images/jarvis.png)
+
 ## Equipment with its own tab or card
 
 | Part | What it does |

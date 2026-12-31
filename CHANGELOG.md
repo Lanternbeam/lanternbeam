@@ -2,6 +2,14 @@
 
 Numbered versions start with 1.0.0. Before that, Lanternbeam was one family's private page, changed several times a day and without version numbers, so those changes are listed by date.
 
+## 1.1.0, December 31, 2026
+
+- A second look for tablets and computers, called JARVIS: one screen for the whole home, with an assistant you can talk or type to. Everyone picks Original or JARVIS when they sign in, and later in Settings. Original stays what everyone starts with. [What it does](docs/jarvis.md)
+- In JARVIS, your map becomes a space station, drawn from the rooms you outlined in the Map tab
+- The assistant is Home Assistant's own. It never unlocks or opens doors, and it asks before a command that could cut power
+- The custom folder can rename JARVIS or leave it out
+- The page may now use the microphone, after the browser asks you, and play spoken answers from your Home Assistant
+
 ## 1.0.0, December 31, 2026
 
 Made in December 2026, from the private page, so that anyone can run it.

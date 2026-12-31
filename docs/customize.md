@@ -53,6 +53,20 @@ Usually you just use the Settings tab. If you want the name and links in your co
 export const start = { name: 'The Cottage', links: [{ name: 'Router', url: 'https://router.example.com/' }] }
 ```
 
+## The second look
+
+[JARVIS](jarvis.md) shows your logo. You can give it another name, or leave it out so that everyone gets Original:
+
+```js
+export const command = { name: 'Bridge' }
+```
+
+```js
+export const command = false
+```
+
+Your own tabs, cards and colors are for Original. JARVIS doesn't show them.
+
 ## What `home` offers
 
 These stay the same from version to version.

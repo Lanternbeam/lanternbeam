@@ -35,7 +35,7 @@ export function visitRecorder({ post, where, visible, resume, keep, now = Date.n
   }
 }
 
-const NAMES = { dash: 'Dashboard', rooms: 'Rooms', map: 'Map', lights: 'Lights', temps: 'Temperature', printers: 'Bambu', solar: 'Solar', bed: 'Sleep Number', people: 'People', settings: 'Settings' }
+const NAMES = { dash: 'Dashboard', rooms: 'Rooms', map: 'Map', lights: 'Lights', temps: 'Temperature', printers: 'Bambu', solar: 'Solar', bed: 'Sleep Number', people: 'People', settings: 'Settings', security: 'Security', devices: 'Devices', insights: 'Insights', automations: 'Automations', integrations: 'Integrations' }
 export const eventWords = e => e.kind === 'page' ? `Opened ${NAMES[e.what] || String(e.what).replace(/^custom-/, '')}` : e.kind === 'room' ? `Opened the room ${e.what}` : e.kind === 'out' ? 'Signed out' : `Went to ${e.what}`
 
 export function spentWords(seconds) {

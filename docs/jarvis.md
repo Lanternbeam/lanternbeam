@@ -1,0 +1,35 @@
+# JARVIS, the second look
+
+JARVIS shows the whole home on one screen, for a tablet on the wall or a computer. In the middle is an assistant you can talk or type to.
+
+![JARVIS, with made-up data](images/jarvis.png)
+
+## Choose it
+
+- **When you sign in:** press **Original** or **JARVIS** above the username.
+- **Later:** open **Settings**. View-only people have no Settings tab in Original, so they get a button at the top instead.
+
+The choice counts for that browser only, and you stay signed in. On a phone you always get Original.
+
+## The assistant
+
+It is Home Assistant's own assistant, so nothing else has to be set up or paid for by this page. To talk to it, the assistant you choose in Home Assistant under **Settings, Voice assistants** needs speech to text. Without that, you can still type.
+
+- **What it can reach** is chosen in Home Assistant, under **Settings, Voice assistants, Expose**.
+- **It never unlocks or opens a door.** Spoken words are easily misheard. You can still unlock with a press on the Security page, which asks first.
+- **It asks first** before a command that could cut power to a printer, a refrigerator, plugs or everything at once.
+- **The microphone** is on only after you press **Speak**, until you stop talking. The browser asks for your permission the first time. The sound goes to your Home Assistant and nowhere else from here. Where Home Assistant sends it depends on the speech to text you chose there.
+
+## The map
+
+JARVIS draws your home as a space station from the rooms you outlined in Original. [Set up your map](map.md) there first. A plan with dark lines on white also shows inside the rooms. Any other picture is left out, because it would cover the station.
+
+![The map in JARVIS, with made-up data](images/jarvis-map.png)
+
+## Good to know
+
+- Sleep Number history and your own tabs from the custom folder are only in Original. The bed itself is not shown in JARVIS.
+- Settings, the map, the camera choice and the record of visits are the same in both looks.
+- **Calm**, in JARVIS's Settings, keeps the middle still and saves battery on a tablet.
+- The name comes from the assistant in Marvel's films. This project has no connection with Marvel or Disney.
+- You can [give JARVIS another name or leave it out](customize.md#the-second-look).

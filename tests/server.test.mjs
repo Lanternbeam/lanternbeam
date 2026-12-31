@@ -19,6 +19,7 @@ test('the site is served with the same headers as on Cloudflare, and nothing out
   const port = await open(t), page = await ask(port, '/')
   assert.equal(page.status, 200); assert.match(page.text, /<title>Lanternbeam/); assert.match(page.headers['content-security-policy'], /default-src 'none'/); assert.equal(page.headers['x-frame-options'], 'DENY')
   assert.match((await ask(port, '/app.js')).headers['content-type'], /javascript/); assert.match((await ask(port, '/fonts/hanken-grotesk.woff2')).headers['cache-control'], /immutable/)
+  assert.match((await ask(port, '/command/')).text, /\/command\/app\.js/); assert.equal((await ask(port, '/command/art/house.webp')).headers['content-type'], 'image/webp')
   assert.equal((await ask(port, '/', { headers: { 'If-None-Match': page.headers.etag } })).status, 304)
   for (const path of ['/_headers', '/../package.json', '/%2e%2e/package.json', '/../src/worker.mjs', '/nothing']) assert.equal((await ask(port, path)).status, 404, path)
 })

@@ -10,7 +10,7 @@ import { DatabaseSync } from 'node:sqlite'
 import worker, { Activity } from './src/worker.mjs'
 import { MOST_PLAN } from './src/map.mjs'
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8' }
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webp': 'image/webp', '.wav': 'audio/wav', '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8' }
 const MOST = 131072
 
 // public/_headers, the file Cloudflare reads, so both ways of running send the same headers.
@@ -30,7 +30,7 @@ function readSite(folder) {
     if (!e.isFile() || e.name === '_headers') continue
     const full = join(e.parentPath, e.name), path = full.slice(folder.length).replaceAll('\\', '/').replace(/^\/?/, '/'), body = readFileSync(full)
     const file = { body, headers: { 'Content-Type': TYPES[extname(e.name)] || 'application/octet-stream', ETag: `"${createHash('sha256').update(body).digest('hex').slice(0, 32)}"`, 'Cache-Control': 'public, max-age=0, must-revalidate', ...headers(path) } }
-    files.set(path, file); if (path === '/index.html') files.set('/', file)
+    files.set(path, file); if (e.name === 'index.html') files.set(path.slice(0, -10), file)
   }
   return files
 }

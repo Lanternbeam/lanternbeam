@@ -18,7 +18,7 @@ export async function signIn(fields) {
 }
 
 // Reaches what this site keeps itself. Everything but a report of a visit shows who is asking.
-async function sitePost(auth, path, body, last = false) {
+export async function sitePost(auth, path, body, last = false) {
   const headers = { 'Content-Type': 'application/json' }
   if (path !== '/activity/beat') { if (auth.expired) await auth.refreshAccessToken(); headers.Authorization = `Bearer ${auth.accessToken}` }
   const reply = await fetch(path, { method: 'POST', headers, body: JSON.stringify(body), keepalive: last })

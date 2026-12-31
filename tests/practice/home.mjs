@@ -1,0 +1,64 @@
+// A made-up home that answers like Home Assistant's WebSocket. Nothing in it is a real home.
+export const now = Date.now()
+const S = {}, E = [], D = [], areas = [], T = new Date(now - 3600000).toISOString()
+const area = (id, name, floor) => areas.push({ area_id: id, name, floor_id: floor })
+area('living', 'Living Room', 'f1'); area('kitchen', 'Kitchen', 'f1'); area('entry', 'Entry', 'f1'); area('garage', 'Garage', 'f1'); area('office', 'Office', 'f2'); area('bedroom', 'Bedroom', 'f2'); area('workshop', 'Workshop', 'f2'); area('yard', 'Front Yard', null)
+const device = (id, name, area_id, more = {}) => D.push({ id, name, name_by_user: null, area_id, manufacturer: 'Practice', model: '', via_device_id: null, ...more })
+const add = (id, state, attributes = {}, device_id = null, area_id = null, more = {}) => { S[id] = { entity_id: id, state: String(state), attributes, last_changed: T, last_updated: T, context: { id: 'c', parent_id: null, user_id: null } }; E.push({ entity_id: id, device_id, area_id, hidden_by: null, disabled_by: null, entity_category: null, platform: 'practice', original_name: null, translation_key: null, ...more }) }
+for (const [room, name, on] of [['living', 'Living Room Lamp', 1], ['living', 'Living Room Ceiling', 1], ['kitchen', 'Kitchen Island', 1], ['entry', 'Entry Light', 0], ['garage', 'Garage Strip', 0], ['office', 'Office Desk', 1], ['bedroom', 'Bedroom Left', 0], ['bedroom', 'Bedroom Right', 0], ['workshop', 'Workshop Bench', 1]]) add('light.' + name.toLowerCase().replaceAll(' ', '_'), on ? 'on' : 'off', { friendly_name: name, supported_color_modes: ['color_temp'], brightness: on ? 180 : null }, null, room)
+add('lock.front_door', 'locked', { friendly_name: 'Front Door' }, null, 'entry')
+for (const [id, name, room] of [['front', 'Front Door Sensor', 'entry'], ['back', 'Back Door', 'kitchen'], ['side', 'Garage Side Door', 'garage']]) add('binary_sensor.' + id, 'off', { friendly_name: name, device_class: 'door' }, null, room)
+for (const [room, name, on] of [['kitchen', 'Kitchen', 0], ['garage', 'Garage', 0], ['yard', 'Front Yard', 1]]) add(`binary_sensor.${room}_motion`, on ? 'on' : 'off', { friendly_name: name + ' Motion', device_class: 'motion' }, null, room)
+for (const [room, name, t] of [['living', 'Living Room', 71.2], ['kitchen', 'Kitchen', 70.4], ['office', 'Office', 72.8], ['workshop', 'Workshop', 74.1], ['yard', 'Front Yard', 63.5]]) add(`sensor.${room}_temperature`, t, { friendly_name: name + ' Temperature', device_class: 'temperature', unit_of_measurement: '°F' }, null, room)
+add('weather.home', 'partlycloudy', { friendly_name: 'Home', temperature: 72, temperature_unit: '°F', humidity: 48, wind_speed: 7, wind_speed_unit: 'mph' }); add('sun.sun', 'above_horizon', { friendly_name: 'Sun' })
+for (const c of ['Doorbell', 'Driveway', 'Kitchen Camera']) add('camera.' + c.toLowerCase().replaceAll(' ', '_'), 'streaming', { friendly_name: c, entity_picture: '/none' })
+const printer = (id, name, model, status, pct, left) => {
+  device(id, name, 'workshop', { manufacturer: 'Bambu Lab', model }); const p = (n, s, unit, dom = 'sensor') => add(`${dom}.${id}_${n}`, s, { friendly_name: `${name} ${n.replaceAll('_', ' ')}`, unit_of_measurement: unit }, id, null, { translation_key: n, original_name: n })
+  p('print_status', status); p('print_progress', pct, '%'); p('remaining_time', left, 'h'); p('task_name', 'Practice part'); p('current_layer', 120); add(`button.${id}_pause`, 'unknown', { friendly_name: `${name} Pause` }, id, null, { translation_key: 'pause' }); add(`button.${id}_stop`, 'unknown', { friendly_name: `${name} Stop` }, id, null, { translation_key: 'stop' }); p('total_layer_count', 260); p('bed_temperature', 60, '°C'); p('nozzle_temperature', 219, '°C')
+}
+const ams = (id, printer, colors) => { device(id, 'AMS 1', 'workshop', { manufacturer: 'Bambu Lab', model: 'AMS 2 Pro', via_device_id: printer }); colors.forEach(([name, color, more = {}], i) => add(`sensor.${id}_tray_${i + 1}`, color ? name : 'Empty', { friendly_name: `AMS 1 Tray ${i + 1}`, name, color, empty: !color, active: i === 0, type: 'PLA', remain: 60, ...more }, id, null, { original_name: `Tray ${i + 1}`, translation_key: 'tray' })) }
+ams('h2d_ams', 'h2d', [['Bambu PLA Basic', '#F7E6DEFF'], ['Bambu PETG HF', '#0A2989FF'], ['Generic PLA', '#C12E1FFF'], ['', '']])
+printer('h2d', 'H2D', 'H2D', 'running', 78, 1.4); printer('a1', 'A1', 'A1', 'running', 45, 3.2); printer('p1p', 'P1P', 'P1P', 'idle', 0, 0)
+for (const [id, name, w, room] of [['h2d_plug', 'H2D Power', 412, 'workshop'], ['a1_plug', 'A1 Power', 188, 'workshop'], ['fridge_plug', 'Refrigerator power', 96, 'kitchen']]) { device(id, name, room); add('switch.' + id, 'on', { friendly_name: name }, id); add(`sensor.${id}_kwh`, 12, { friendly_name: name + ' energy', device_class: 'energy', state_class: 'total_increasing', unit_of_measurement: 'kWh' }, id); add(`sensor.${id}_w`, w, { friendly_name: name + ' draw', device_class: 'power', unit_of_measurement: 'W' }, id) }
+device('envoy', 'Envoy', null, { manufacturer: 'Enphase', model: 'Envoy' }); add('sensor.envoy_current_net_power_consumption', -2.7, { device_class: 'power', unit_of_measurement: 'kW', friendly_name: 'Net' }, 'envoy', null, { original_name: 'Current net power consumption' })
+for (let i = 0; i < 4; i++) { device('inv' + i, 'Inverter ' + i, null, { manufacturer: 'Enphase', model: 'Inverter' }); add('sensor.inv' + i, 1450, { device_class: 'power', unit_of_measurement: 'W', friendly_name: 'Inverter ' + i }, 'inv' + i) }
+add('switch.guest_wifi', 'on', { friendly_name: 'Guest Wi-Fi' }, null, 'office', { platform: 'unifi' })
+add('automation.fridge', 'on', { friendly_name: 'Refrigerator power watch', last_triggered: T }); add('automation.evening', 'on', { friendly_name: 'Evening lights', last_triggered: null }); add('scene.movie', 'unknown', { friendly_name: 'Movie night' }, null, 'living')
+export const states = S, registry = { area: areas, device: D, entity: E, floor: [{ floor_id: 'f1', name: '1st Floor', level: 0 }, { floor_id: 'f2', name: '2nd Floor', level: 1 }] }
+export const people = [['u1', 'Alex Practice', ['system-admin'], true], ['u2', 'Sam Practice', ['system-users'], false], ['u3', 'Guest', ['system-read-only'], false]].map(([id, name, group_ids, is_owner]) => ({ id, name, username: name.split(' ')[0].toLowerCase(), group_ids, is_owner, is_active: true, local_only: false, system_generated: false, credentials: [{ type: 'homeassistant' }] }))
+const hour = 3600000
+// What the site keeps itself. The map is made up as well.
+export const site = {
+  '/settings/read': { settings: null }, '/settings/save': {}, '/cameras/read': { cameras: ['camera.driveway'] }, '/cameras/save': {}, '/activity/start': { visit: '00000000-0000-4000-8000-000000000000' }, '/activity/beat': {}, '/activity/read': { since: now - 200 * hour, people: { u2: { signedIn: now - 50 * hour, week: 900, last: { started: now - 9 * hour, seconds: 300 } } }, visits: [{ started: now - 9 * hour, seconds: 300, events: [{ at: now - 9 * hour, kind: 'page', what: 'solar' }] }] },
+  '/map/read': { map: { show: {}, floors: [{ id: 'f1', name: 'Downstairs', plan: 'a', ratio: 1.3, pale: true, spots: {}, rooms: [{ area: 'living', parts: [[.08, .1, .34, .45]] }, { area: 'kitchen', parts: [[.42, .1, .28, .32]] }, { area: 'entry', parts: [[.42, .42, .28, .28], [.5, .7, .12, .12]] }, { area: 'garage', parts: [[.7, .3, .24, .48]] }] }, { id: 'f2', name: 'Upstairs', plan: 'b', ratio: 1.3, pale: false, spots: {}, rooms: [{ area: 'office', parts: [[.12, .2, .26, .4]] }, { area: 'bedroom', parts: [[.38, .2, .3, .5]] }, { area: 'workshop', parts: [[.68, .2, .22, .35]] }] }] } },
+}
+
+// Answers one message. tell sends something back. calls keeps what the page asked for.
+export function practiceHome({ admin = true, view = false } = {}) {
+  const calls = [], heard = []; let handler = 0, listening = null
+  return { calls, heard, answer(raw, tell) {
+    if (typeof raw !== 'string') { const b = new Uint8Array(raw); heard.push(b.length); if (b.length === 1 && listening) { const id = listening; listening = null; tell({ id, type: 'event', event: { type: 'stt-end', data: { stt_output: { text: 'which lights are on' } } } }); tell({ id, type: 'event', event: { type: 'run-end', data: null } }) } return }
+    for (const q of [JSON.parse(raw)].flat()) {
+      if (q.type === 'auth') { tell({ type: 'auth_ok', ha_version: '2026.12.3' }); continue }
+      calls.push(q); const ok = result => tell({ id: q.id, type: 'result', success: true, result }), ev = (type, data = null) => tell({ id: q.id, type: 'event', event: { type, data } }), reg = q.type.match(/^config\/(\w+)_registry\/list$/)?.[1]
+      if (reg) ok(registry[reg])
+      else if (q.type === 'get_config') ok({ unit_system: { temperature: '°F' }, location_name: 'Practice' })
+      else if (q.type === 'auth/current_user') ok({ id: 'u1', name: 'Alex Practice', is_admin: admin, is_owner: admin })
+      else if (q.type === 'assist_pipeline/pipeline/list') ok({ preferred_pipeline: 'p1', pipelines: [{ id: 'p1', name: 'Practice assistant', stt_engine: 'stt.x', tts_engine: null, conversation_engine: 'conversation.x', language: 'en' }] })
+      else if (q.type === 'subscribe_entities') { ok(null); tell({ id: q.id, type: 'event', event: { a: Object.fromEntries(Object.entries(states).map(([id, s]) => [id, { s: s.state, a: s.attributes, c: 'c', lc: now / 1000 - 3600 }])) } }) }
+      else if (q.type === 'recorder/statistics_during_period') { const start = Date.parse(q.start_time), end = Date.parse(q.end_time), by = { '5minute': 300000, hour: 3600000, day: 86400000, week: 604800000, month: 2592000000 }[q.period], rows = []; for (let t = Math.ceil(start / by) * by; t < end; t += by) { const h = new Date(t).getHours() + new Date(t).getMinutes() / 60; rows.push({ start: t, end: t + by, mean: Math.max(0, Math.sin((h - 6.5) / 12 * Math.PI)) * 1.6 * (.85 + .15 * Math.sin(t / 2e6)) }) } ok(Object.fromEntries(q.statistic_ids.map(i => [i, rows]))) }
+      else if (q.type === 'history/history_during_period') ok({ 'binary_sensor.kitchen_motion': [{ s: 'on', lu: now / 1000 - 400 }, { s: 'off', lu: now / 1000 - 300 }] })
+      else if (q.type === 'config/auth/list') ok(people)
+      else if (q.type === 'camera/capabilities') ok({ frontend_stream_types: view ? [] : ['web_rtc'] })
+      else if (q.type === 'camera/webrtc/get_client_config') ok({ configuration: {} })
+      else if (q.type === 'camera/webrtc/offer') { ok(null); tell({ id: q.id, type: 'event', event: { type: 'session', session_id: 's' } }); tell({ id: q.id, type: 'event', event: { type: 'answer', answer: 'practice' } }) }
+      else if (q.type === 'config_entries/get') ok([{ title: 'Practice hub', domain: 'hue', state: 'loaded' }, { title: 'Old bridge', domain: 'insteon', state: 'setup_retry' }, { title: 'Printers', domain: 'bambu_lab', state: 'loaded' }])
+      else if (q.type === 'call_service') view ? tell({ id: q.id, type: 'result', success: false, error: { code: 'unauthorized', message: 'Unauthorized' } }) : ok({ context: {} })
+      else if (q.type === 'assist_pipeline/run') {
+        ok(null)
+        if (q.start_stage === 'stt') { ev('run-start', { runner_data: { stt_binary_handler_id: ++handler, timeout: 300 } }); listening = q.id; ev('stt-start', {}) }
+        else { ev('run-start', { runner_data: {} }); ev('intent-start', {}); setTimeout(() => { ev('intent-end', { intent_output: { conversation_id: 'talk1', response: { response_type: 'query_answer', speech: { plain: { speech: 'Living Room Lamp, Living Room Ceiling, Kitchen Island, Office Desk and Workshop Bench are on.' } } } } }); ev('run-end') }, 60) }
+      } else ok(null)
+    }
+  } }
+}

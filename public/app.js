@@ -19,6 +19,7 @@ import { cardsOf, startOf, drawn, homeFor, tabsOf } from '/custom.js'
 import * as dash from '/dashboard.js'
 import { mapPage, openAt, placeNow } from '/mapview.js'
 import { liveView } from '/camera.js'
+import { about as aboutLook, fits, lookButtons, nameFrom, pick, wants } from '/look.js'
 import * as cams from '/cameras.js'
 import { buildTemps, goalOf, readHumidity, readTemp, showHumidity, showTemp } from '/temperature.js'
 
@@ -943,12 +944,15 @@ function settingsPage() {
   const panel = (heading, about, ...kids) => el('section', { className: 'panel' }, el('h2', { textContent: heading }), el('p', { className: 'sum', textContent: about }), ...kids)
   return [title, el('p', { className: 'lead', textContent: 'Only administrators see this tab. What you choose applies to everyone who signs in here, and is saved as you go.' }),
     el('div', { className: 'set' }, panel('Name', 'Shown at the top of the page.', el('div', { className: 'option' }, el('label', { htmlFor: 'set-name', textContent: 'Name of your home' }), name)),
+      lookName ? panel('Look', aboutLook(lookName), lookButtons(el, 'original', lookName)) : '',
       panel('Equipment', 'These get their own tab or card once Home Assistant has them. Turned off, their devices are listed with their rooms like any other.', gear),
       homeMap?.floors.length ? panel('Map', 'Footprints walk around in a room while something moves there. New motion starts the time again. A door that opens or closes counts too.', pickOne('set-walk', 'Footprints stay after motion', WALKS.map(n => [String(n), `${n} seconds`]), String(settings.walk), v => saveSettings({ walk: Number(v) })), ...doorPicks) : '',
       panel('Links', `Up to ${set.MOST_LINKS} links to other pages, shown at the top.`, link.length ? el('ul', {}, ...link.map((l, i) => el('li', { className: 'row' }, el('div', { className: 'who' }, el('span', { className: 'name', textContent: l.name }), el('span', { className: 'note', textContent: l.url })), el('button', { textContent: 'Remove', 'aria-label': `Remove ${l.name}`, onclick: () => saveSettings({ links: settings.links.filter((_, n) => n !== i) }) })))) : null, link.length < set.MOST_LINKS ? add : null)), el('p', { className: 'when', textContent: `Lanternbeam ${set.VERSION}` })]
 }
 
 const PAGES = { dash: dashPage, rooms: roomsPage, map: drawMap, lights: lightsPage, temps: tempsPage, printers: printersPage, solar: solarPage, bed: bedPage, people: peoplePage, settings: settingsPage }
+// What the second look is called, or null when it isn't offered here: see /look.js.
+let lookName = null
 // Tabs and cards from the custom folder.
 let cards = []
 const customHome = () => homeFor({ el, row: deviceRow, readings, painters, states: () => states, reg: () => reg, send, controls: () => !viewOnly })
@@ -956,7 +960,7 @@ const customFailed = what => () => el('p', { className: 'hint', textContent: `${
 async function loadCustom() {
   let mine
   try { mine = await import('/custom/custom.js') } catch (e) { setTimeout(() => { throw e }); return notice('The custom folder has a mistake in it, so your own tabs are not shown.') }
-  cards = cardsOf(mine); begin = startOf(mine); settings = set.withDefaults(kept, begin)
+  lookName = fits(screen) ? nameFrom(mine) : null; cards = cardsOf(mine); begin = startOf(mine); settings = set.withDefaults(kept, begin)
   for (const t of tabsOf(mine)) {
     const name = 'custom-' + t.id
     if (PAGES[name]) continue
@@ -972,6 +976,7 @@ function build() {
   // Before the first readings arrive, nothing has been found yet, so the page that was asked for stays.
   if ($('tab-' + page).hidden && (Object.keys(states).length || ['people', 'settings'].includes(page))) page = 'dash'
   painters = [airPainter()]; shape = outline()
+  $('look').hidden = !lookName || !!me?.is_admin; if (lookName) text($('look'), `Switch to ${lookName}`)
   main.replaceChildren(...viewOnly ? [el('p', { className: 'hint viewer', textContent: `View only. Your account can look at what is here but not control it.${allowed === false ? ' The cameras could not be loaded. Refresh the page to try again.' : ''}` })] : [], ...PAGES[page]())
   for (const name of Object.keys(PAGES)) $('tab-' + name).setAttribute('aria-pressed', String(page === name))
   const tab = $('tab-' + page), row = tab.parentElement
@@ -1012,6 +1017,8 @@ function signInPage(message) {
     next.value = ''; next.focus()
   }
   main.replaceChildren(el('form', { className: 'signin', onsubmit: submit }, el('h1', { textContent: 'Home Assistant' }), el('p', { className: 'lead', textContent: 'Sign in with your Home Assistant username and password.' }), fields, error, go, el('p', { className: 'note', textContent: 'Visits and the pages opened here are recorded for the administrator.' })))
+  // The second look can be chosen here too.
+  if (fits(screen)) import('/custom/custom.js').catch(() => null).then(mine => { const name = nameFrom(mine); if (name) main.querySelector('.signin .lead')?.after(lookButtons(el, 'original', name)) })
 }
 
 // Home Assistant refuses controls by itself. This is only so the page doesn't offer what would be refused.
@@ -1071,6 +1078,7 @@ function record() {
 }
 
 async function start() {
+  if (wants(localStorage, screen)) return location.replace('/command/' + location.hash)
   auth = currentLogin()
   if (!auth) return signInPage()
   main.replaceChildren(el('p', { className: 'lead', textContent: 'Connecting to Home Assistant…' }))
@@ -1102,5 +1110,6 @@ async function start() {
 }
 
 for (const name of Object.keys(PAGES)) $('tab-' + name).onclick = () => open(name)
+$('look').onclick = () => pick('command', location.hash)
 $('signout').onclick = async () => { const old = auth; recorder?.note('out', 'out'); recorder?.report(true); sessionStorage.removeItem('visit'); conn?.close(); forget(); states = allStates = {}; pressed.clear(); reg = allReg = null; try { await old.revoke() } catch { forget() } location.replace('/') }
 start()

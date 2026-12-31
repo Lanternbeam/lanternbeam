@@ -4,7 +4,7 @@
 const DAY = 86400000
 export const KEEP = 90 * DAY, PAUSE = 30 * 60000
 const MOST = 1000
-const PAGES = ['dash', 'rooms', 'map', 'lights', 'temps', 'printers', 'solar', 'bed', 'people', 'settings']
+const PAGES = ['dash', 'rooms', 'map', 'lights', 'temps', 'printers', 'solar', 'bed', 'people', 'settings', 'security', 'devices', 'insights', 'automations', 'integrations']
 
 // Only known pages, and the name of a room or link, so the record can't be filled with anything else.
 const named = v => typeof v === 'string' && v.length > 0 && v.length <= 80

@@ -14,14 +14,14 @@ const ICONS = {
   motion: 'M13 5.500a1.500 1.500 0 1 0 0-.1M9 21l2.500-6 3 2v4M7 12l2.500-3.500h4l2 3 2.500 1M11.500 15l1.500-6', camera: 'M3 7h12v10H3zM15 11l6-3v8l-6-3', media: 'M7 3h10v18H7zM12 7v.1M12 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6', climate: 'M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM12 9v8',
   printer: 'M4 4h16v16H4zM4 8h16M12 8v4M10.500 12h3l-1.500 2zM8 17h8', fridge: 'M7 3h10v18H7zM7 10h10M10 6v1.500M10 13v3', vacuum: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6', alarm: 'M12 4l9 16H3zM12 10v4M12 17v.1',
 }
-function icon(kind) {
+export function icon(kind) {
   const svg = document.createElementNS(SVG, 'svg'), path = document.createElementNS(SVG, 'path')
   svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); path.setAttribute('d', ICONS[kind]); svg.append(path); return svg
 }
 
 // A left footprint, pointing up. The right one is its mirror image.
 const FOOT = 'M4.700.400C6.300.100 6.900 1.800 6.700 3.300C6.600 4.400 6.200 5.400 5.900 5.900L4 5.800C3.500 4.600 3.100 3.400 3.300 2.200C3.500 1.100 4 .500 4.700.400zM4.100 6.700L5.900 6.800C6.100 8 5.800 9.100 5 9.100C4.100 9.100 3.900 7.900 4.100 6.700z'
-function footprints(parts, ratio, seed) {
+export function footprints(parts, ratio, seed) {
   const walk = document.createElement('div'), { long, steps } = stepsIn(parts, ratio, seed)
   walk.className = 'walk'; walk.setAttribute('aria-hidden', 'true')
   steps.forEach(({ at: [x, y], turn, left }, i) => {
@@ -36,7 +36,7 @@ function footprints(parts, ratio, seed) {
 // Pictures of floors that were already fetched, so a redraw or another floor doesn't ask again.
 const pictures = new Map()
 const bytes = data => Uint8Array.from(atob(data), c => c.charCodeAt(0))
-function pictureOf(id, post) {
+export function pictureOf(id, post) {
   if (!pictures.has(id)) pictures.set(id, post('read', { id }).then(({ plan }) => { if (!plan) throw new Error('No plan'); return { ...plan, url: URL.createObjectURL(new Blob([bytes(plan.data)], { type: plan.type })) } }).catch(e => { pictures.delete(id); throw e }))
   return pictures.get(id)
 }

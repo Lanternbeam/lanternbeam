@@ -206,6 +206,7 @@ i.grid,.split .grid{background:var(--grid)}
 .signin{max-width:30rem;margin:6vh auto}
 .signin label{display:block;margin:1.25rem 0 .5rem;font-weight:600}
 .signin input{width:100%}
+.signin .look-pick{margin:0 0 .25rem}
 .signin .go{width:100%;min-height:52px;margin:1rem 0 .75rem}
 .notice{position:fixed;left:50%;bottom:1.25rem;translate:-50%;z-index:3;width:max-content;max-width:calc(100% - 2rem);padding:.85rem 1.25rem;background:#46242a;border:1px solid var(--bad);border-radius:4px}
 dialog{max-width:min(26rem,calc(100% - 2rem));padding:1.5rem;background:var(--panel);color:var(--ink);border:1px solid var(--teal);border-radius:6px}

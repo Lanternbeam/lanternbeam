@@ -25,6 +25,8 @@ To see it with your own home, put your address in a file named `.env` as `HOME_A
 | `public/model.js` and the files next to it | Turn Home Assistant's data into what is shown. No page access, so they are easy to test. |
 | `public/settings.js` | The equipment list for the Settings tab |
 | `public/map.js`, `public/mapview.js` | The Map tab: what belongs on it, and drawing it |
+| `public/look.js`, `public/command/` | The choice of look, and the second look. It uses the same files that work things out, so equipment found for one is there for both. |
+| `tests/practice/home.mjs` | A made-up home for tests |
 | `src/` | The small server part: sign-in, settings, visits, the map |
 | `server.mjs` | Runs the same thing without Cloudflare |
 
@@ -35,7 +37,7 @@ To see it with your own home, put your address in a file named `.env` as `HOME_A
 - It works for any home. Nothing may assume certain rooms, names or devices.
 - It adds no trackers, no outside scripts and no packages, unless there is a very good reason.
 - Anything that opens, unlocks or cuts power asks first.
-- It works on a phone, and with a keyboard.
+- It works on a phone, and with a keyboard. JARVIS is the exception: it is for tablets and computers.
 - Words on the page are plain and short.
 
 Be kind. Contributions are shared under the [MIT license](LICENSE).
