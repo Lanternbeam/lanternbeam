@@ -1,0 +1,9 @@
+.git
+node_modules
+tests
+docs
+examples
+data
+.env
+.dev.vars
+.wrangler

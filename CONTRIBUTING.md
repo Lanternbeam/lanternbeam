@@ -1,0 +1,41 @@
+# Help build Lanternbeam
+
+Everyone is welcome, with or without code.
+
+- **Something is wrong, or you have an idea:** [open an issue](https://github.com/lanternbeam/lanternbeam/issues/new/choose).
+- **You have equipment that isn't supported:** say which Home Assistant integration it uses, and whether you can test.
+- **You want to build something:** for anything bigger than a small fix, open an issue first so the work isn't done twice.
+
+Please never post your Nabu Casa address, passwords, tokens, or pictures of a real home. Security problems go through [a private report](SECURITY.md).
+
+## Make a change
+
+1. Press **Fork** on GitHub and make a branch.
+2. Make the change and add a test for it. There is no build step and nothing to install: it is plain JavaScript, with Node 24 for the tests.
+3. Run `npm test`.
+4. Open a pull request. The tests run by themselves, and a maintainer reads every change before it goes in.
+
+To see it with your own home, put your address in a file named `.env` as `HOME_ADDRESS=...` and run `docker compose up --build`. Git ignores that file.
+
+## Where things are
+
+| | |
+|---|---|
+| `public/app.js` | The page |
+| `public/model.js` and the files next to it | Turn Home Assistant's data into what is shown. No page access, so they are easy to test. |
+| `public/settings.js` | The equipment list for the Settings tab |
+| `public/map.js`, `public/mapview.js` | The Map tab: what belongs on it, and drawing it |
+| `src/` | The small server part: sign-in, settings, visits, the map |
+| `server.mjs` | Runs the same thing without Cloudflare |
+
+**To add equipment:** write a file like `public/solar.js` that finds it in Home Assistant's data, add it to `INTEGRATIONS` in `public/settings.js`, and give it a tab in `public/app.js`. It must stay hidden when Home Assistant doesn't have it.
+
+## What fits
+
+- It works for any home. Nothing may assume certain rooms, names or devices.
+- It adds no trackers, no outside scripts and no packages, unless there is a very good reason.
+- Anything that opens, unlocks or cuts power asks first.
+- It works on a phone, and with a keyboard.
+- Words on the page are plain and short.
+
+Be kind. Contributions are shared under the [MIT license](LICENSE).

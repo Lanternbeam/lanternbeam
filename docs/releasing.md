@@ -1,0 +1,13 @@
+# For maintainers: publish a new version
+
+1. A change is built and tried in the maintainer's private workshop first: on a test page, then on the maintainer's own live page. Contributions take the same road. Personal things such as a logo, a name, links or a floor plan stay in the maintainer's own copy.
+2. What works there comes here as one pull request for each version. Others only ever get releases.
+3. That version already has these: raise the version in `package.json` and `public/settings.js`: the last number for fixes, the middle one for features, the first one only when people have to do something. A test checks that they match. Write what is new at the top of `CHANGELOG.md`, and add new features to `docs/features.md`.
+4. Run **Actions, Publish a version**. It tests everything, tags it and writes the release with a list of changes. Every copy offers it to its owner within a week.
+
+## Promises to people who changed their copy
+
+- Never change `public/custom` after version 1.0.0. New examples go in `docs/customize.md`.
+- Don't rename or remove anything `home` offers in `public/custom.js`.
+- A new setting needs a default in `public/settings.js`, and `src/settings.mjs` must accept settings that were saved without it.
+- Avoid moving code around without a reason, because that is what makes updates clash with people's own changes.

@@ -1,0 +1,11 @@
+name: An idea or new equipment
+description: Suggest a feature or an integration
+labels: [idea]
+body:
+  - type: textarea
+    attributes: { label: "What would you like to do?" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Home Assistant integration, description: For new equipment, the name of its integration. }
+  - type: checkboxes
+    attributes: { label: "Can you help?", options: [{ label: I have this equipment and can test it }, { label: I would like to build it }] }

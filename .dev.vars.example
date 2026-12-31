@@ -1,0 +1,2 @@
+# Your Home Assistant address from Nabu Casa. Find it in Home Assistant under Settings, Home Assistant Link (called Home Assistant Cloud before December 2026).
+HOME_ADDRESS="https://your-address.ui.nabu.casa"

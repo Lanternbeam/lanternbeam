@@ -1,0 +1,13 @@
+services:
+  lanternbeam:
+    build: .
+    restart: unless-stopped
+    ports: ["8080:8080"]
+    environment:
+      # Your Nabu Casa address, kept in a file named .env next to this one.
+      HOME_ADDRESS: ${HOME_ADDRESS:?Put HOME_ADDRESS in the .env file}
+      # Set TRUST_PROXY=1 in .env only when a proxy that adds HTTPS is in front.
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+    volumes: ["data:/data"]
+volumes:
+  data:

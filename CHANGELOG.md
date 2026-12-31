@@ -1,0 +1,52 @@
+# Version log
+
+Numbered versions start with 1.0.0. Before that, Lanternbeam was one family's private page, changed several times a day and without version numbers, so those changes are listed by date.
+
+## 1.0.0 (not released yet)
+
+Made on December 30, 2026, from the private page, so that anyone can run it.
+
+- Map tab: your floor plans with your devices on them, zooming in to each room
+- Map icons in ink and parchment colors on a picture that is shown as it is, and a choice to leave out the room names
+- Fixed: a room's outline on the map jumped back after it was moved or resized, because the change was never saved
+- Footprints walk around on the map where a motion sensor or camera sees motion
+- A light or switch shows a press at once and pulses until the device confirms it. If it never does, the page says so
+- Settings tab: name, links, equipment, plugs and bed sides, without code
+- Custom folder for your own logo, colors, cards and tabs, and first settings
+- Weekly offer of new versions that keeps your changes
+- Runs on Cloudflare, or at home with Docker or Node
+- Sign-in no longer fails at random with "Home Assistant could not be reached"
+- Clearer messages when a sign-in doesn't work
+- Chart bars show on phones
+- Guides with pictures, by hand and with Claude
+
+## Before 1.0.0
+
+### December 30, 2026
+- Administrators choose which cameras view-only people see
+
+### December 29, 2026
+- Dashboard as the first page
+- One view per room, with light colors and brightness
+- Cameras play live by themselves
+- Dashboard shows cameras that saw motion in the last 10 minutes
+- Outside and weather temperatures in the header
+- Room list grouped by floor
+- Record of visits in the People tab
+
+### December 28, 2026
+- Refrigerator card
+- Printer cards fit on phones while a printer is off
+
+### December 27, 2026
+- First version: rooms and devices with controls, a printers tab, and safety questions
+- Sign-in on the page itself, with two-step codes
+- Lights, Solar and Sleep Number tabs
+- Each side of the bed named for its sleeper
+- Bambu tab with printer power switches, on and off times and energy use
+- Total printer power, and names for filament colors
+- Pick any date and break energy down, for printers and then for solar
+- Sleep history by day, week and month
+- Temperature tab, then humidity
+- People tab with view-only access
+- The name of the person signed in

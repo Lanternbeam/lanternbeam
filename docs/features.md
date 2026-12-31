@@ -1,0 +1,59 @@
+# What has been built
+
+The [version log](../CHANGELOG.md) says when each part was added. A tab shows only when Home Assistant has the equipment for it.
+
+## See your home
+
+| Part | What it does |
+|---|---|
+| **Dashboard** | Motion in the last 15 minutes by room, locks and doors, temperatures inside and out, plugs with their watts, home power use and solar now |
+| **Rooms** | One room at a time, listed by floor, with its lights, sensors, recent motion and cameras. A device shows up by itself once it has a room in Home Assistant |
+| **Map** | Your own floor plans, with lights, locks, doors, motion, cameras and printers where they are. Press a room to zoom in and control it. Rooms glow while their lights are on. Footprints walk around in a room while a sensor or camera sees motion there. Names can be left out when your picture has them. [How to set it up](map.md) |
+| **Cameras** | Play live by themselves in their room. On the dashboard, a camera appears after it sees motion and leaves again after 10 minutes |
+| **Lights** | Every light by room, for the whole house or one floor, with brightness and colors. Turn off a whole room, a floor or the house |
+| **Temperature** | Every temperature and humidity sensor by room. Printers and other equipment are listed apart |
+| **Header** | The outside temperature, the weather report, who is signed in, and links to your other pages |
+
+![A room, with made-up data](images/rooms.png)
+
+## Equipment with its own tab or card
+
+| Part | What it does |
+|---|---|
+| **Bambu Lab printers** | Progress, temperatures, filament by unit with color names, and each printer's power plug. Turning a plug off asks first and says if a print would end |
+| **Printer energy** | Any day, week, month or year, by hour, day, week or month, and when the power was on and off |
+| **Enphase solar** | All inverters added together, power now, and energy for any day, week, month or year. The Envoy's own figures are shown separately |
+| **Sleep Number beds** | Each side with its sleeper, position, presets and controls, and past nights with sleep score, restful and restless time |
+| **Refrigerator** | Whether it has power, its temperatures and doors, and whether the alert in Home Assistant is on |
+
+![The printer tab, with made-up data](images/printers.png)
+
+![The solar tab, with made-up data](images/solar.png)
+
+## People and privacy
+
+| Part | What it does |
+|---|---|
+| **Sign-in** | With your Home Assistant name, password and two-step code. The page never keeps your password |
+| **View only** | An administrator can make someone view only. Home Assistant itself then refuses their controls, everywhere |
+| **Floor plans** | Kept with the page's settings and shown only to people who are signed in. They are never among the files anyone can open |
+| **Camera choice** | An administrator picks which cameras view-only people see on this page |
+| **Record of visits** | When each person signed in, how long they used the page, and which tabs, rooms and links they opened, for 90 days. Only administrators see it. It doesn't record what someone did with a device; Home Assistant's own Activity page shows that |
+| **Safety questions** | Unlocking a door, opening a garage door, stopping a print and cutting power to equipment ask first |
+
+## Make it your own
+
+| Part | What it does |
+|---|---|
+| **Settings tab** | The name, links, equipment, plugs and bed sides, without code |
+| **Custom folder** | Your own logo, colors, cards and tabs. Updates never touch it |
+| **Updates** | Your copy looks for a new version once a week and offers it. Your changes are kept, and a clash is reported instead of overwritten |
+| **Two ways to run it** | On Cloudflare, or at home with Docker or Node |
+| **Claude and ChatGPT** | Ask about your home in a chat through Home Assistant's own connection. The page doesn't need it |
+
+## In Home Assistant, not in this app
+
+These automations run in the maintainer's Home Assistant. They are not part of Lanternbeam, but they show what goes well with it.
+
+- **Whole-house light switch:** hold the top button of one switch for all lights on, the bottom button for all off.
+- **Refrigerator power watch:** if the plug goes off, it is turned back on and an alert goes to the phone. The Refrigerator card shows whether this automation is on. [Copy it](../examples/refrigerator-automation.yaml)

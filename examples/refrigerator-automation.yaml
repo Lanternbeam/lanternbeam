@@ -1,0 +1,122 @@
+# Optional: turns a refrigerator's smart plug back on and alerts your phone when it loses power.
+# In Home Assistant: Settings, Automations & scenes, Create automation, then the three dots, Edit in YAML. Paste this in and change these to yours:
+#   switch.refrigerator_plug          the plug
+#   sensor.refrigerator_plug_power    its power in watts
+#   notify.mobile_app_your_phone      your phone, from the Home Assistant app
+# The binary_sensor names under "tripped" are how a Shelly plug reports a safety shutoff. With another plug they are simply never on.
+# Keep "refrigerator" in the name, because Lanternbeam finds it by that. Test it before you rely on it.
+alias: Refrigerator power watch
+description: >-
+  Turns the refrigerator's plug back on if it goes off, and sends an alert if
+  the refrigerator loses power. Use Run actions to send a
+  test alert.
+triggers:
+  - trigger: state
+    entity_id: switch.refrigerator_plug
+    to: "off"
+    id: plug_off
+  # Safety net: catches a plug that stayed off, or was off when Home Assistant started
+  - trigger: time_pattern
+    minutes: /5
+    id: recheck
+  - trigger: state
+    entity_id: switch.refrigerator_plug
+    to: unavailable
+    for: "00:03:00"
+    id: plug_offline
+  - trigger: state
+    entity_id: switch.refrigerator_plug
+    from: unavailable
+    to: "on"
+    id: plug_back
+  - trigger: numeric_state
+    entity_id: sensor.refrigerator_plug_power
+    below: 1
+    for: "00:15:00"
+    id: no_draw
+conditions:
+  # Only act on "off" while the plug is really off, and on "no power" while it is on
+  - condition: template
+    value_template: >-
+      {% set why = trigger.id if trigger is defined and trigger and trigger.id is defined else 'test' %}
+      {{ (why not in ['plug_off', 'recheck'] or is_state('switch.refrigerator_plug', 'off'))
+         and (why != 'no_draw' or is_state('switch.refrigerator_plug', 'on')) }}
+actions:
+  - variables:
+      plug: switch.refrigerator_plug
+      why: "{{ trigger.id if trigger is defined and trigger and trigger.id is defined else 'test' }}"
+      title: ""
+      message: ""
+      tripped: >-
+        {{ ['overheating', 'overpowering', 'overcurrent', 'overvoltage']
+           | map('regex_replace', '^', 'binary_sensor.refrigerator_plug_')
+           | select('is_state', 'on') | list | count > 0 }}
+      alert:
+        tag: refrigerator-power
+        push:
+          sound:
+            name: default
+            critical: 1
+            volume: 1
+  - choose:
+      - conditions: "{{ why in ['plug_off', 'recheck'] and tripped }}"
+        sequence:
+          - variables:
+              title: Refrigerator is OFF
+              message: >-
+                The plug shut itself off for safety (too hot, or too much power
+                or voltage). It was not turned back on. Check it now.
+      - conditions: "{{ why in ['plug_off', 'recheck'] }}"
+        sequence:
+          - repeat:
+              sequence:
+                - action: switch.turn_on
+                  continue_on_error: true
+                  target:
+                    entity_id: switch.refrigerator_plug
+                - delay: "00:00:05"
+              until: "{{ is_state(plug, 'on') or repeat.index >= 5 }}"
+          - variables:
+              title: >-
+                {{ 'Refrigerator plug was turned off' if is_state(plug, 'on')
+                   else 'Refrigerator is OFF' }}
+              message: >-
+                {{ 'It was turned back on automatically at ' ~ now().strftime('%-I:%M %p') ~ '.'
+                   if is_state(plug, 'on')
+                   else 'The plug is off and would not turn back on. Trying again every 5 minutes. Check it now.' }}
+      - conditions: "{{ why == 'plug_offline' }}"
+        sequence:
+          - variables:
+              title: Refrigerator may have lost power
+              message: >-
+                The refrigerator plug has not answered for 3 minutes. Either its
+                outlet has no power or it lost Wi-Fi.
+                Check the refrigerator.
+      - conditions: "{{ why == 'plug_back' }}"
+        sequence:
+          - if: "{{ (as_timestamp(trigger.to_state.last_changed) - as_timestamp(trigger.from_state.last_changed)) < 180 }}"
+            then:
+              - stop: Only a short dropout, no alert was sent
+          - variables:
+              title: Refrigerator plug is back
+              message: The plug is answering again and is on.
+      - conditions: "{{ why == 'no_draw' }}"
+        sequence:
+          - variables:
+              title: Refrigerator is not using power
+              message: >-
+                The plug is on, but the refrigerator has used almost no power for
+                15 minutes. Check that it is plugged in and running.
+    default:
+      - variables:
+          title: Refrigerator alert test
+          message: Alerts are working. The plug is {{ states(plug) }}.
+  # One of these for each phone. Android ignores the sound part.
+  - action: notify.mobile_app_your_phone
+    continue_on_error: true
+    data:
+      title: "{{ title }}"
+      message: "{{ message }}"
+      data: "{{ alert }}"
+mode: queued
+max: 5

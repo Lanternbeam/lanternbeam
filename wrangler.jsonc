@@ -1,0 +1,18 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4.177.0/config-schema.json",
+  "name": "lanternbeam",
+  "compatibility_date": "2026-12-27",
+  "workers_dev": true,
+  "preview_urls": false,
+  "main": "src/worker.mjs",
+  "assets": { "directory": "./public" },
+  // Sign-in tries per visitor and per name, each minute.
+  "ratelimits": [{ "name": "LOGIN_LIMIT", "namespace_id": "4101", "simple": { "limit": 8, "period": 60 } },
+    // Reports of visits and the choice of cameras, per visitor and kind, each minute.
+    { "name": "ACTIVITY_LIMIT", "namespace_id": "4102", "simple": { "limit": 60, "period": 60 } }],
+  // The record of visits and the choice of cameras for view only people. Deleting this entry deletes both.
+  "durable_objects": { "bindings": [{ "name": "ACTIVITY", "class_name": "Activity" }] },
+  "exports": { "Activity": { "type": "durable-object", "storage": "sqlite" } }
+  // HOME_ADDRESS (https://<id>.ui.nabu.casa) is a secret set in Cloudflare, so it isn't in this repository. Deploys keep it.
+  // Your own web address, if you want one, is added in Cloudflare, not here. See docs/setup.md.
+}

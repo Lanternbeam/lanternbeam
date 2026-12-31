@@ -1,0 +1,15 @@
+name: Something is not working
+description: Tell us what went wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes: { value: "This page is public. Please leave out your Nabu Casa address, passwords, tokens, and pictures that show your home or your camera." }
+  - type: textarea
+    attributes: { label: "What happened, and what did you expect?" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Lanternbeam version, description: It is at the bottom of the Settings tab. }
+  - type: dropdown
+    attributes: { label: "How do you run it?", options: [Cloudflare, Docker, Node] }
+  - type: input
+    attributes: { label: Browser and device, placeholder: Safari on an iPhone }

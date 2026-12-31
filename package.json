@@ -1,0 +1,21 @@
+{
+  "name": "lanternbeam",
+  "version": "1.0.0",
+  "description": "A simple, private home page for Home Assistant, with tabs for rooms, lights, temperature, Bambu Lab printers, Enphase solar and Sleep Number beds.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/lanternbeam/lanternbeam" },
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "deploy": "npx --yes wrangler@4.177.0 deploy",
+    "update": "node scripts/update.mjs"
+  },
+  "cloudflare": {
+    "bindings": {
+      "HOME_ADDRESS": { "description": "Your Nabu Casa address, like https://abcdef123.ui.nabu.casa. Find it in Home Assistant under Settings, Home Assistant Link (called Home Assistant Cloud before December 2026)." }
+    }
+  }
+}

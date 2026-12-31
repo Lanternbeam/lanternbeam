@@ -1,0 +1,17 @@
+// Checks what an administrator saves in the Settings tab. Gives back only what is known, or null when any of it is wrong.
+const OFF = ['bambu', 'sleep', 'solar', 'fridge']
+const words = (v, most, least = 0) => typeof v === 'string' && v.trim().length >= least && v.length <= most && !/[\u0000-\u001f\u007f]/.test(v)
+const isObject = v => !!v && typeof v === 'object' && !Array.isArray(v)
+const isDevice = v => /^[A-Za-z0-9_-]{1,64}$/.test(v), isSwitch = v => typeof v === 'string' && v.length <= 255 && /^switch\.[a-z0-9_]+$/.test(v)
+const isMap = (v, most, value) => isObject(v) && Object.keys(v).length <= most && Object.entries(v).every(([k, x]) => isDevice(k) && value(x))
+// Only web addresses, so a link can't run anything.
+function isWeb(v) {
+  if (!words(v, 300, 1)) return false
+  try { const u = new URL(v); return ['https:', 'http:'].includes(u.protocol) && !u.username && !u.password } catch { return false }
+}
+
+export function checked(v) {
+  const ok = isObject(v) && words(v.name, 40) && Array.isArray(v.links) && v.links.length <= 5 && v.links.every(l => isObject(l) && words(l.name, 30, 1) && isWeb(l.url))
+    && Array.isArray(v.off) && v.off.every(x => OFF.includes(x)) && isMap(v.plugs, 50, x => x === '' || isSwitch(x)) && (v.fridge === '' || isSwitch(v.fridge)) && isMap(v.right, 20, x => words(x, 80, 1))
+  return ok ? { name: v.name.trim(), links: v.links.map(l => ({ name: l.name.trim(), url: new URL(l.url).href })), off: [...new Set(v.off)], plugs: { ...v.plugs }, fridge: v.fridge, right: { ...v.right } } : null
+}

@@ -1,0 +1,58 @@
+# In your own copy: looks for a new version of Lanternbeam once a week and offers it to you. Nothing changes until you accept it.
+# To look now: Actions, Offer updates, Run workflow.
+name: Offer updates
+on:
+  schedule:
+    - cron: '17 14 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+concurrency: offer-updates
+jobs:
+  offer:
+    if: github.repository != 'lanternbeam/lanternbeam'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Combine the new version with your copy
+        id: new
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          node scripts/update.mjs --source https://github.com/lanternbeam/lanternbeam
+      - name: Run the tests
+        id: tests
+        if: steps.new.outputs.status == 'updated'
+        continue-on-error: true
+        run: npm test
+      - name: Offer it
+        if: steps.new.outputs.status == 'updated' || steps.new.outputs.status == 'clash'
+        env:
+          STATUS: ${{ steps.new.outputs.status }}
+          VERSION: ${{ steps.new.outputs.version }}
+          FILES: ${{ steps.new.outputs.files }}
+          TESTS: ${{ steps.tests.outcome }}
+          MAIN: ${{ github.event.repository.default_branch }}
+        run: |
+          title="Lanternbeam $VERSION is available"
+          notes="https://github.com/lanternbeam/lanternbeam/releases/tag/v$VERSION"
+          if [ "$STATUS" = clash ]; then
+            body="Version $VERSION and you both changed the same lines in: $FILES. Nothing was changed. [How to combine them](https://github.com/$GH_REPO/blob/$MAIN/docs/update.md#when-the-same-lines-were-changed). [What is new]($notes)."
+          else
+            branch="lanternbeam-$VERSION"
+            git push --force origin "HEAD:refs/heads/$branch"
+            [ "$TESTS" = success ] && checked="All tests passed." || checked="**Some tests failed, so look at this one before you accept it.**"
+            body="[What is new]($notes). Your own changes are kept. $checked"
+            [ -n "$(gh pr list --head "$branch" --state all --json number --jq '.[].number')" ] && exit 0
+            gh pr create --base "$MAIN" --head "$branch" --title "$title" --body "$body Press **Merge** to take it." && exit 0
+            # GitHub doesn't let workflows open pull requests until that is turned on, so an issue with a link does the same.
+            body="$body [Open the update](https://github.com/$GH_REPO/compare/$MAIN...$branch?expand=1), press **Create pull request**, then **Merge**."
+          fi
+          [ -n "$(gh issue list --state all --search "in:title \"$title\"" --json number --jq '.[].number')" ] || gh issue create --title "$title" --body "$body"
