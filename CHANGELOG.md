@@ -2,14 +2,15 @@
 
 Numbered versions start with 1.0.0. Before that, Lanternbeam was one family's private page, changed several times a day and without version numbers, so those changes are listed by date.
 
-## 1.0.0 (not released yet)
+## 1.0.0, December 31, 2026
 
-Made on December 30, 2026, from the private page, so that anyone can run it.
+Made in December 2026, from the private page, so that anyone can run it.
 
 - Map tab: your floor plans with your devices on them, zooming in to each room
 - Map icons in ink and parchment colors on a picture that is shown as it is, and a choice to leave out the room names
 - Fixed: a room's outline on the map jumped back after it was moved or resized, because the change was never saved
-- Footprints walk around on the map where a motion sensor or camera sees motion
+- Footprints walk around on the map where a motion sensor or camera sees motion, for 5 to 30 seconds after it (Settings tab), and the device that sees it glows
+- A door sensor glows and brings footprints when its door opens or closes, in its own room or in one you choose
 - A light or switch shows a press at once and pulses until the device confirms it. If it never does, the page says so
 - Settings tab: name, links, equipment, plugs and bed sides, without code
 - Custom folder for your own logo, colors, cards and tabs, and first settings

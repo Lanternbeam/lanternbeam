@@ -2,7 +2,7 @@
 import * as map from '/map.js'
 import { isDown, litLights, nameOf } from '/model.js'
 import { ago, buildMotion, motionNow } from '/dashboard.js'
-import { PACE, stepsIn, walksFor } from '/steps.js'
+import { doorsInto, PACE, sensorsOf, stepsIn, walksFor } from '/steps.js'
 import { buildTemps, readTemp } from '/temperature.js'
 import { byFloor } from '/lights.js'
 
@@ -97,6 +97,13 @@ export function mapPage(home) {
   let onStage = [], keepFrom = 0, drawing = null, quiet = null
   onPaint(() => onStage.forEach(f => f()))
 
+  // For how much longer motion shows, for a room or for one device. Nothing may be reported at the moment it is over, so look again then.
+  function motionLeft(list, doors) {
+    const left = home.online() && !now.setup ? Math.max(walksFor(list, home.moved(), home.states(), home.walk()), walksFor(doors, home.swung(), home.states(), home.walk())) : 0
+    if (left > 0 && left < Infinity) { clearTimeout(quiet); quiet = setTimeout(() => { if (stage.isConnected) onStage.forEach(f => f()) }, Math.min(left, 1000)) }
+    return left
+  }
+
   let shownPlan = null
   function fit(still) {
     const floor = floorNow(), wide = stage.clientWidth, high = stage.clientHeight
@@ -153,13 +160,15 @@ export function mapPage(home) {
       else side.querySelector(thing.kind === 'camera' ? '.camera' : 'h2')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
     })
     let seen = ''
+    const eyes = sensorsOf(thing, sensors, home.reg()), door = thing.kind === 'door' ? [thing] : []
     onStage.push(() => {
-      const v = map.thingNow(thing, home.states()), key = JSON.stringify(v)
+      const v = map.thingNow(thing, home.states()), sees = eyes.length + door.length > 0 && motionLeft(eyes, door) > 0, key = JSON.stringify([v, sees])
       if (key === seen) return
       seen = key
       for (const k of ['on', 'alert', 'down', 'waiting']) node.classList.toggle(k, !!v[k])
+      node.classList.toggle('sees', sees)
       const short = thing.name.startsWith(roomOf(area).name + ' ') ? thing.name.slice(roomOf(area).name.length + 1) : thing.name
-      text(says, short); node.title = v.says ? `${thing.name}: ${v.says}` : thing.name; node.setAttribute('aria-label', node.title)
+      text(says, short); node.title = [thing.name, v.says, sees && !door.length && 'sees motion'].filter(Boolean).join(': '); node.setAttribute('aria-label', node.title)
     })
     return node
   }
@@ -173,6 +182,7 @@ export function mapPage(home) {
       pictureOf(floor.plan, home.planPost).then(p => { if (shownPlan === floor.plan) sheet.src = p.url }, () => { if (shownPlan === floor.plan) { shownPlan = null; stage.classList.add('lost') } })
     }
     sheet.classList.toggle('pale', floor.pale); sheet.alt = `Floor plan, ${floor.name}`
+    const allDoors = map.doorsOn(plan(), home.rooms(), home.states(), home.reg(), home.kit())
     for (const placedRoom of floor.rooms) {
       const { area } = placedRoom
       // Moving or resizing one of its rectangles replaces these.
@@ -195,16 +205,14 @@ export function mapPage(home) {
       const things = map.placed(thingsOf(area).filter(t => map.isShown(t, plan())), parts, floor)
       for (const t of things) { const node = marker(t, area, floor); node.classList.toggle('here', here); marks.append(node) }
       for (const b of blocks) b.classList.toggle('here', here)
-      const own = sensors.filter(s => s.room === area); let walk = null
+      const own = sensors.filter(s => s.room === area), doors = doorsInto(area, allDoors, home.doorRooms()); let walk = null
       onStage.push(() => {
         const r = temps.get(area) && home.states()[temps.get(area)] && readTemp(home.states()[temps.get(area)], home.reg().unit); text(warm, r ? `${Math.round(r.value)}°` : ''); tag.classList.toggle('blank', !named && !r)
         if (now.setup) return
-        const lit = litLights(room, home.states()).length > 0, left = home.online() ? walksFor(own, home.moved(), home.states()) : 0
+        const lit = litLights(room, home.states()).length > 0, left = motionLeft(own, doors)
         for (const b of blocks) b.classList.toggle('lit', lit)
         if (left > 0 && !walk) walks.append(walk = footprints(parts, floor.ratio, area.length))
         else if (left <= 0 && walk) { const old = walk; walk = null; old.classList.add('gone'); setTimeout(() => old.remove(), 800) }
-        // Nothing may be reported at the moment the walk is over, so look again then.
-        if (left > 0 && left < Infinity) { clearTimeout(quiet); quiet = setTimeout(() => { if (stage.isConnected) onStage.forEach(f => f()) }, Math.min(left, 1000)) }
       })
     }
   }

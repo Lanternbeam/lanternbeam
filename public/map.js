@@ -28,6 +28,13 @@ export function thingsIn(room, states, reg, kit) {
 }
 export const isShown = (thing, map) => map.show[thing.id] ?? thing.usual
 
+// Every door sensor that is on the map, with the room it belongs to.
+export function doorsOn(map, rooms, states, reg, kit) {
+  const out = new Map()
+  for (const f of map.floors) for (const { area } of f.rooms) { const room = rooms.find(r => r.id === area); if (room) for (const t of thingsIn(room, states, reg, kit)) if (t.kind === 'door' && isShown(t, map)) out.set(t.id, { id: t.id, name: t.name, room: area }) }
+  return [...out.values()].sort((a, b) => a.name.localeCompare(b.name))
+}
+
 // What a device says on the map. `on` lights it up and `alert` asks for attention.
 export function thingNow({ id, kind, printer, fridge }, states) {
   if (printer) { const v = printerView(printer, states); return { on: v.active, alert: v.raw === 'failed', down: !v.online, says: v.active && v.progress !== null ? `${v.status}, ${Math.round(v.progress)}%` : v.status } }

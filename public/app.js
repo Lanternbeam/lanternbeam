@@ -13,6 +13,8 @@ import * as ppl from '/people.js'
 import { fridgeNow } from '/fridge.js'
 import { ahead, asksFor, carried, press, refused, settle } from '/pressed.js'
 import * as set from '/settings.js'
+import { doorsOn } from '/map.js'
+import { noteDoor, WALKS } from '/steps.js'
 import { cardsOf, startOf, drawn, homeFor, tabsOf } from '/custom.js'
 import * as dash from '/dashboard.js'
 import { mapPage, openAt, placeNow } from '/mapview.js'
@@ -34,7 +36,7 @@ let homeMap
 if (page === 'map') { openAt(room); room = null }
 let begin = {}, kept = null, settings = set.withDefaults(), settingsFailed = false, savingSettings = false, kit = null
 let painters = [], shape = '', floor = '', recent = '6h', bedView = 'now', pastNight = { by: 'week' }
-const opened = new Set(), looks = new Map(), moved = new Map(), cameras = new Map(), cameraKinds = new Map()
+const opened = new Set(), looks = new Map(), moved = new Map(), swung = new Map(), cameras = new Map(), cameraKinds = new Map()
 
 function el(tag, props = {}, ...kids) {
   const node = document.createElement(tag)
@@ -390,7 +392,7 @@ function roomsPage() {
 
 const drawMap = () => mapPage({
   el, text, send, notice, ask, build: () => build(), paint: () => paint(), open: to => open(to), rooms: roomList, roomView: r => roomView(r, kit.fridge), leftCameras: endCameras,
-  states: () => states, reg: () => reg, kit: () => kit, moved: () => moved, online: () => online, admin: () => me?.is_admin === true, viewOnly: () => viewOnly, quiet: () => { $('notice').hidden = true },
+  states: () => states, reg: () => reg, kit: () => kit, moved: () => moved, online: () => online, walk: () => settings.walk, swung: () => swung, doorRooms: () => settings.doors, admin: () => me?.is_admin === true, viewOnly: () => viewOnly, quiet: () => { $('notice').hidden = true },
   onPaint: f => painters.push(f), marked: () => painters.length, forget: from => { painters.length = from },
   map: () => homeMap, keep: map => { homeMap = map }, reload: loadMap, post: (act, body) => mapPost(auth, act, body), planPost: (act, body) => planPost(auth, act, body),
   note: name => recorder?.note('room', name), address: area => history.replaceState(null, '', area ? `#map/${encodeURIComponent(area)}` : '#map'),
@@ -930,12 +932,19 @@ function settingsPage() {
       el('div', { className: 'under' }, ...on && (here || one.id === 'fridge') ? more[one.id]?.() || [] : [], how))
   }))
 
+  const spots = homeMap?.floors.length ? roomList().filter(r => homeMap.floors.some(f => f.rooms.some(x => x.area === r.id))).map(r => [r.id, r.name]) : []
+  const doorPicks = spots.length ? doorsOn(homeMap, roomList(), states, reg, kit).map((d, i) => {
+    const chosen = settings.doors[d.id], own = spots.find(([id]) => id === d.room)[1], gone = chosen && !spots.some(([id]) => id === chosen) ? [[chosen, 'A room that is no longer on the map']] : []
+    return pickOne(`set-door-${i}`, `${d.name}: footprints in`, [[auto, `Its own room (${own})`], ['', 'No footprints'], ...spots.filter(([id]) => id !== d.room), ...gone], chosen ?? auto, v => saveSettings({ doors: v === auto ? without(settings.doors, d.id) : { ...settings.doors, [d.id]: v } }))
+  }) : []
+
   const link = settings.links, label = el('input', { type: 'text', id: 'link-name', maxLength: 30, required: true, autocomplete: 'off', placeholder: 'Router' }), address = el('input', { type: 'url', id: 'link-url', maxLength: 300, required: true, pattern: 'https?://.+', title: 'An address that starts with https:// or http://', placeholder: 'https://', autocomplete: 'off' })
   const add = el('form', { className: 'add', onsubmit: e => { e.preventDefault(); saveSettings({ links: [...settings.links, { name: label.value.trim(), url: address.value.trim() }] }) } }, el('div', {}, el('label', { htmlFor: 'link-name', textContent: 'Name' }), label), el('div', {}, el('label', { htmlFor: 'link-url', textContent: 'Address' }), address), el('button', { textContent: 'Add link' }))
   const panel = (heading, about, ...kids) => el('section', { className: 'panel' }, el('h2', { textContent: heading }), el('p', { className: 'sum', textContent: about }), ...kids)
   return [title, el('p', { className: 'lead', textContent: 'Only administrators see this tab. What you choose applies to everyone who signs in here, and is saved as you go.' }),
     el('div', { className: 'set' }, panel('Name', 'Shown at the top of the page.', el('div', { className: 'option' }, el('label', { htmlFor: 'set-name', textContent: 'Name of your home' }), name)),
       panel('Equipment', 'These get their own tab or card once Home Assistant has them. Turned off, their devices are listed with their rooms like any other.', gear),
+      homeMap?.floors.length ? panel('Map', 'Footprints walk around in a room while something moves there. New motion starts the time again. A door that opens or closes counts too.', pickOne('set-walk', 'Footprints stay after motion', WALKS.map(n => [String(n), `${n} seconds`]), String(settings.walk), v => saveSettings({ walk: Number(v) })), ...doorPicks) : '',
       panel('Links', `Up to ${set.MOST_LINKS} links to other pages, shown at the top.`, link.length ? el('ul', {}, ...link.map((l, i) => el('li', { className: 'row' }, el('div', { className: 'who' }, el('span', { className: 'name', textContent: l.name }), el('span', { className: 'note', textContent: l.url })), el('button', { textContent: 'Remove', 'aria-label': `Remove ${l.name}`, onclick: () => saveSettings({ links: settings.links.filter((_, n) => n !== i) }) })))) : null, link.length < set.MOST_LINKS ? add : null)), el('p', { className: 'when', textContent: `Lanternbeam ${set.VERSION}` })]
 }
 
@@ -1080,7 +1089,7 @@ async function start() {
   for (const kind of ['area', 'device', 'entity', 'floor']) conn.subscribeEvents(() => { clearTimeout(waiting); waiting = setTimeout(() => registries().then(build).catch(() => {}), 1000) }, `${kind}_registry_updated`).catch(() => {})
   let first = true
   subscribeEntities(conn, next => {
-    for (const [id, s] of Object.entries(next)) if (s !== states[id] && (id.startsWith('binary_sensor.') || id.startsWith('event.'))) dash.noteMotion(moved, id, s)
+    for (const [id, s] of Object.entries(next)) if (s !== states[id] && (id.startsWith('binary_sensor.') || id.startsWith('event.'))) { dash.noteMotion(moved, id, s); noteDoor(swung, id, s) }
     allStates = next; unanswered(); sift()
     if (first) { first = false; loadMotion() }
     if (queued) return

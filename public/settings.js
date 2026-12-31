@@ -5,8 +5,8 @@ import { buildPrinters } from './model.js'
 import { buildStations, listPlugs } from './power.js'
 import { buildSolar } from './solar.js'
 
-// plugs: printer to switch, '' for none. A printer that isn't listed is matched by name. fridge: a switch, '' to match by name. right: bed to the sleeper on its right side.
-export const DEFAULTS = { name: '', links: [], off: [], plugs: {}, fridge: '', right: {} }
+// plugs: printer to switch, '' for none. A printer that isn't listed is matched by name. fridge: a switch, '' to match by name. right: bed to the sleeper on its right side. walk: how many seconds footprints stay on the map after motion. doors: door sensor to the room its footprints are in, '' for none. One that isn't listed has them in its own room.
+export const DEFAULTS = { name: '', links: [], off: [], plugs: {}, fridge: '', right: {}, walk: 30, doors: {} }
 // start: what the custom folder begins with, until something is saved in the Settings tab.
 export const withDefaults = (kept, start) => ({ ...DEFAULTS, ...start || {}, ...kept || {} })
 export const MOST_LINKS = 5

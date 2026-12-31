@@ -8,7 +8,7 @@ The [version log](../CHANGELOG.md) says when each part was added. A tab shows on
 |---|---|
 | **Dashboard** | Motion in the last 15 minutes by room, locks and doors, temperatures inside and out, plugs with their watts, home power use and solar now |
 | **Rooms** | One room at a time, listed by floor, with its lights, sensors, recent motion and cameras. A device shows up by itself once it has a room in Home Assistant |
-| **Map** | Your own floor plans, with lights, locks, doors, motion, cameras and printers where they are. Press a room to zoom in and control it. Rooms glow while their lights are on. Footprints walk around in a room while a sensor or camera sees motion there. Names can be left out when your picture has them. [How to set it up](map.md) |
+| **Map** | Your own floor plans, with lights, locks, doors, motion, cameras and printers where they are. Press a room to zoom in and control it. Rooms glow while their lights are on. Footprints walk around in a room while a sensor or camera sees motion there or a door opens or closes, and that device glows. Names can be left out when your picture has them. [How to set it up](map.md) |
 | **Cameras** | Play live by themselves in their room. On the dashboard, a camera appears after it sees motion and leaves again after 10 minutes |
 | **Lights** | Every light by room, for the whole house or one floor, with brightness and colors. Turn off a whole room, a floor or the house |
 | **Temperature** | Every temperature and humidity sensor by room. Printers and other equipment are listed apart |
@@ -45,7 +45,7 @@ The [version log](../CHANGELOG.md) says when each part was added. A tab shows on
 
 | Part | What it does |
 |---|---|
-| **Settings tab** | The name, links, equipment, plugs and bed sides, without code |
+| **Settings tab** | The name, links, equipment, plugs, bed sides and how long footprints stay on the map, without code |
 | **Custom folder** | Your own logo, colors, cards and tabs. Updates never touch it |
 | **Updates** | Your copy looks for a new version once a week and offers it. Your changes are kept, and a clash is reported instead of overwritten |
 | **Two ways to run it** | On Cloudflare, or at home with Docker or Node |

@@ -36,7 +36,8 @@ Everything is saved as you go. Press **Done** when you are finished.
 ## Good to know
 
 - On a computer, pressing a light or switch on the floor turns it on or off right away. Locks and garage doors ask first. On a phone, press the room first.
-- Footprints walk around in a room while its motion sensor reports motion, and stop within 30 seconds after. A camera reports only the moment it saw something, so there they walk for up to 30 seconds each time. With "Reduce Motion" turned on in your device's settings, they stand still.
+- Footprints walk around in a room while its motion sensor reports motion, and the device that sees it glows red and orange. Both stop 30 seconds after the last motion, or sooner if you choose so in the Settings tab, and new motion starts the time again. A camera reports only moments, not how long something moves. Google's Nest cameras report a visit once, and nothing more until it has been quiet there for a while, so a motion sensor follows a room better. With "Reduce Motion" turned on in your device's settings, they stand still.
+- A door sensor glows and brings footprints when its door opens or closes, also for the time you chose. They are in the sensor's own room, or in another one that you choose in the Settings tab, such as the porch for the kitchen door.
 - If the names are already on your picture, press **Hide the room names** in the setup. The map then shows only each room's temperature.
 - A picture that is shown as it is gets icons in ink and parchment colors. A drawing shown light on dark gets blue ones.
 - **Save a copy** gives you a file with the whole map. **Load a saved map** brings it back, or takes it to another page. The file holds your floor plans, so keep it private.
