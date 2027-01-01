@@ -11,7 +11,7 @@ export const DEFAULTS = { name: '', links: [], off: [], plugs: {}, fridge: '', r
 export const withDefaults = (kept, start) => ({ ...DEFAULTS, ...start || {}, ...kept || {} })
 export const MOST_LINKS = 5
 // The release this copy runs. The dashboard and Settings show it in every look.
-export const VERSION = '1.6.2'
+export const VERSION = '1.6.3'
 
 const many = (n, one, more = one + 's') => `${n} ${n === 1 ? one : more}`
 export const INTEGRATIONS = [

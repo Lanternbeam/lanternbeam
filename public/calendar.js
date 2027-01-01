@@ -21,6 +21,13 @@ export const chosen = (kept, states, reg) => { const all = listCalendars(states,
 export const mayOpen = (kept, viewOnly) => !!kept?.on && (!viewOnly || kept.guests === true)
 export const flipped = (kept, id) => ({ ...kept, show: kept.show.includes(id) ? kept.show.filter(x => x !== id) : [...kept.show, id] })
 
+// The chosen calendars that someone switched off on the Calendar tab. Each browser keeps its own, so nobody changes what others see.
+export const HIDDEN = 'calendar-hidden'
+export function readHidden(store) {
+  try { const list = JSON.parse(store.getItem(HIDDEN)); return Array.isArray(list) ? list.filter(id => typeof id === 'string').slice(-30) : [] } catch { return [] }
+}
+export const withHidden = (list, id, off) => [...list.filter(x => x !== id), ...off ? [id] : []].slice(-30)
+
 // What a view covers. A month is shown in whole weeks.
 export function spanOf(view, date) {
   const p = period(view, date)

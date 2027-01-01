@@ -1,6 +1,6 @@
 # Show a calendar
 
-The calendar is optional and off until an administrator turns it on. It shows today on the dashboard, and a **Calendar** tab with a day, a week or a month. It works the same in Original, JARVIS and Wizard. It only reads your events and never changes them.
+The calendar is optional and off until an administrator turns it on. It shows today on the dashboard, and a **Calendar** tab with a day, a week or a month. It works the same in Original, JARVIS, Wizard and Galaxy. It only reads your events and never changes them.
 
 ![A month, with made-up data](images/calendar.png)
 
@@ -50,6 +50,7 @@ Each calendar Home Assistant has is a switch under **Calendars to show**. Nothin
 ## Use it
 
 - **Day, Week, Month** change the view. The arrows go back and forward, and **Today** comes back.
+- The colored buttons with the names of your calendars switch each one on or off. This changes only this tab in this browser, which remembers it. It changes nothing for other people or for **Today on the dashboard**. Which calendars have a button is chosen in Settings.
 - Choose any date, or in the month view any month and year.
 - Press a day in the week or the month to open it. Press an event to see its place and notes.
 
@@ -69,4 +70,5 @@ In Home Assistant, open **Settings, Devices & services**, choose **CalDAV** or *
 | "No calendar answered at that link" | Open the link in a browser. It should download a file. If it shows a page, look there for another link that says iCal, ICS or webcal |
 | "Your Home Assistant is too old for this" | Update Home Assistant |
 | "This calendar is already connected" | Turn it on under **Calendars to show** |
+| "Every calendar is switched off here" | Press a calendar's name above the events |
 | "Not up to date" with a calendar's name | Home Assistant can't reach it now. Look under **Settings, Devices & services** there |
