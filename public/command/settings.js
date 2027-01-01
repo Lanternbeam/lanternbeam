@@ -2,7 +2,8 @@
 import { live } from '/command/live.js'
 import { el, say } from '/command/ui.js'
 import { about, lookButtons } from '/look.js'
-import { card, soft, toggle } from '/command/controls.js'
+import { card, picks, soft, toggle } from '/command/controls.js'
+import { skin } from '/command/skin.js'
 import { sitePost as post } from '/auth.js'
 import { twoSides } from '/bed.js'
 import { doorsOn } from '/map.js'
@@ -49,14 +50,21 @@ function linksCard() {
     links.length < set.MOST_LINKS ? el('form', { className: 'add', onsubmit: e => { e.preventDefault(); save({ links: [...links, { name: name.value.trim(), url: url.value.trim() }] }) } }, name, url, el('button', { className: 'btn', textContent: 'Add link' })) : null)
 }
 
+// How this skin looks on this screen. Wizard also has its color and its creatures.
+function skinCard(mine, option) {
+  if (!skin.colors) return card('Motion', el('ul', {}, option('Calm', 'Keeps the core still. Saves battery on a tablet.', 'calm')))
+  const colors = el('div'), show = () => colors.replaceChildren(picks('Color', skin.colors, mine.choices.color || skin.colors[0][0], id => { mine.choose('color', id); skin.wear(id); show(); colors.querySelector('[aria-pressed=true]').focus() })); show()
+  return card('Color and motion', colors, el('ul', {}, option('Creatures', 'They fly and walk over the pages. They never press anything.', 'creatures', true), option('Calm', 'Keeps the castle still and the creatures away. Saves battery on a tablet.', 'calm')))
+}
+
 // `mine` has what belongs to this browser: choices, choose(key, value), pipelines, pipeNow(), newTalk(), signOut().
 export function settingsPage(sheet, mine) {
-  const { choices, pipelines } = mine, option = (name, about, key) => { const t = toggle(name, () => { mine.choose(key, !choices[key]); t.paint(choices[key]); t.node.disabled = false }); t.paint(choices[key]); t.node.disabled = false; return line(name, about, t.node) }
+  const { choices, pipelines } = mine, option = (name, about, key, usual) => { const now = () => choices[key] ?? !!usual, t = toggle(name, () => { mine.choose(key, !now()); t.paint(now()); t.node.disabled = false; skin.changed?.() }); t.paint(now()); t.node.disabled = false; return line(name, about, t.node) }
   const pick = pipelines?.list.length ? el('select', { 'aria-label': 'Assistant', onchange: () => { mine.choose('pipeline', pick.value); mine.newTalk(); said() } }, el('option', { value: '', textContent: `Home Assistant’s choice (${pipelines.list.find(p => p.id === pipelines.preferred)?.name || 'none'})` }), pipelines.list.map(p => el('option', { value: p.id, textContent: p.name }))) : null, can = el('small')
   const said = () => { const p = mine.pipeNow(); say(can, p ? `${p.stt_engine ? 'Can listen' : 'Can’t listen, typing only'}, ${p.tts_engine ? 'can speak' : 'can’t speak'}` : 'Home Assistant did not give its list of assistants. The preferred one is used.') }
   if (pick) pick.value = pipelines.list.some(p => p.id === choices.pipeline) ? choices.pipeline : ''; said()
   const own = [card('Assistant', el('ul', {}, el('li', { className: 'row' }, el('span', {}, el('b', { textContent: 'Assistant' }), can), pick), option('Speak answers', 'Answers are read out loud.', 'voice')), soft('What the assistant can reach is chosen in Home Assistant under Settings, Voice assistants, Expose. By voice or typing it won’t unlock doors, and it asks before a command that could cut power.')),
-    card('What this page looks like', soft(about(live.name)), lookButtons(el, 'command', live.name)), card('Motion', el('ul', {}, option('Calm', 'Keeps the core still. Saves battery on a tablet.', 'calm'))), card('Account', el('p', { textContent: `Signed in as ${live.me?.name || 'an unnamed user'}${live.viewOnly ? ', view only' : live.me?.is_admin ? ', administrator' : ''}.` }), el('button', { type: 'button', className: 'btn', textContent: 'Sign out', onclick: mine.signOut }))]
+    card('What this page looks like', soft(about(live.looks)), lookButtons(el, skin.id, live.looks)), skinCard(mine, option), card('Account', el('p', { textContent: `Signed in as ${live.me?.name || 'an unnamed user'}${live.viewOnly ? ', view only' : live.me?.is_admin ? ', administrator' : ''}.` }), el('button', { type: 'button', className: 'btn', textContent: 'Sign out', onclick: mine.signOut }))]
   own.push(card('Home Assistant', soft('What runs by itself, and what is connected.'), el('div', { className: 'acts start' }, el('a', { className: 'btn', href: '#automations', textContent: 'Automations' }), live.me?.is_admin ? el('a', { className: 'btn', href: '#integrations', textContent: 'Integrations' }) : null)))
   const body = [el('h3', { textContent: 'On this screen only' }), el('div', { className: 'cards' }, own)]
   if (live.me?.is_admin) {

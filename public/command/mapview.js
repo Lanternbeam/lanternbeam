@@ -1,4 +1,4 @@
-// The Map page: the home drawn as a space station, floor by floor, with its rooms and devices, zooming in to a room.
+// The Map page: the home drawn as a space station, or in Wizard as the floor's own picture, floor by floor, with its rooms and devices, zooming in to a room.
 // The floors, rooms and places of devices are set up in Original's Map tab. This page only reads them. station.js works out the drawing.
 import * as map from '/map.js'
 import { isDown, litLights } from '/model.js'
@@ -14,6 +14,7 @@ import { el, say as text, svg } from '/command/ui.js'
 import { picks as choices, soft } from '/command/controls.js'
 import { leftCameras } from '/command/cams.js'
 import { stationOf } from '/command/station.js'
+import { skin } from '/command/skin.js'
 
 // What is open now. It outlasts a redraw of the page.
 const now = { floor: null, area: null }
@@ -36,7 +37,7 @@ function stationDrawing(floor) {
 
 // `home` has rooms(), roomView(room), forget(mark), marked(), address(area) and open(page).
 export function mapPage(home) {
-  const onPaint = f => live.onPaint(f), title = el('h1', { textContent: live.settings.name || 'Map' })
+  const onPaint = f => live.onPaint(f), title = el('h1', { textContent: skin.map || live.settings.name || 'Map' })
   if (!live.map?.floors.length) {
     const failed = live.map === undefined
     return [el('div', { className: 'sheet' }, title, soft(!failed ? 'There is no map yet. An administrator sets it up in Original, in its Map tab.' : live.mapFailed ? 'The map could not be loaded. Refresh the page to try again.' : 'Loading the map'), !failed && live.me?.is_admin ? el('div', {}, el('button', { type: 'button', className: 'btn go', textContent: 'Set it up in Original', onclick: () => pick('original', '#map') })) : null)]
@@ -64,6 +65,12 @@ export function mapPage(home) {
   }
 
   let shownPlan = null
+  // Wizard shows the picture of the floor itself, as Original does.
+  function planPicture(floor) {
+    const img = el('img', { alt: '', draggable: false }); stage.classList.remove('lost', 'shown'); sheet.classList.toggle('pale', !!floor.pale)
+    pictureOf(floor.plan, (act, body) => planPost(live.auth, act, body)).then(p => { if (shownPlan === floor.id) { img.src = p.url; stage.classList.add('shown') } }, () => { if (shownPlan === floor.id) { shownPlan = null; stage.classList.add('lost') } })
+    return img
+  }
   function fit(still) {
     const floor = floorNow(), wide = stage.clientWidth, high = stage.clientHeight
     if (!floor || !wide) return
@@ -114,7 +121,7 @@ export function mapPage(home) {
     const floor = floorNow(); onStage = []
     shapes.replaceChildren(); walks.replaceChildren(); marks.replaceChildren(); whole.hidden = !now.area
     if (!floor) return
-    if (shownPlan !== floor.id) { shownPlan = floor.id; sheet.replaceChildren(stationDrawing(floor)) }
+    if (shownPlan !== floor.id) { shownPlan = floor.id; sheet.replaceChildren(skin.plan ? planPicture(floor) : stationDrawing(floor)) }
     sheet.setAttribute('aria-label', `Floor plan, ${floor.name}`)
     const allDoors = map.doorsOn(plan(), home.rooms(), live.states, live.reg, live.kit)
     for (const placedRoom of floor.rooms) {

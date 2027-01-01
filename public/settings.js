@@ -10,7 +10,7 @@ export const DEFAULTS = { name: '', links: [], off: [], plugs: {}, fridge: '', r
 // start: what the custom folder begins with, until something is saved in the Settings tab.
 export const withDefaults = (kept, start) => ({ ...DEFAULTS, ...start || {}, ...kept || {} })
 export const MOST_LINKS = 5
-export const VERSION = '1.2.0'
+export const VERSION = '1.4.0'
 
 const many = (n, one, more = one + 's') => `${n} ${n === 1 ? one : more}`
 export const INTEGRATIONS = [

@@ -55,7 +55,7 @@ export const start = { name: 'The Cottage', links: [{ name: 'Router', url: 'http
 
 ## The second look
 
-[JARVIS](jarvis.md) shows your logo. You can give it another name, or leave it out so that everyone gets Original:
+[JARVIS](jarvis.md) shows your logo. You can give it another name, or leave it out:
 
 ```js
 export const command = { name: 'Bridge' }
@@ -65,7 +65,21 @@ export const command = { name: 'Bridge' }
 export const command = false
 ```
 
-Your own tabs, cards and colors are for Original. JARVIS doesn't show them.
+## The third look
+
+[Wizard](wizard.md) works the same way:
+
+```js
+export const wizard = { name: 'The Keep' }
+```
+
+```js
+export const wizard = false
+```
+
+If JARVIS is left out and you don't mention Wizard, both are left out and everyone gets Original. To have Wizard without JARVIS, give it a name as above.
+
+Your own tabs, cards and colors are for Original. JARVIS and Wizard don't show them.
 
 ## What `home` offers
 

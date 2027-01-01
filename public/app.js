@@ -19,7 +19,7 @@ import { cardsOf, startOf, drawn, homeFor, tabsOf } from '/custom.js'
 import * as dash from '/dashboard.js'
 import { mapPage, openAt, placeNow } from '/mapview.js'
 import { liveView } from '/camera.js'
-import { about as aboutLook, lookButtons, nameFrom, pick, wants } from '/look.js'
+import { about as aboutLook, address as lookAddress, lookButtons, looksFrom, pick, wants } from '/look.js'
 import * as cams from '/cameras.js'
 import { buildTemps, goalOf, readHumidity, readTemp, showHumidity, showTemp } from '/temperature.js'
 
@@ -412,6 +412,14 @@ function showColor(from, tray) {
 // Only a scroll that moves the spool away from its box closes it.
 addEventListener('scroll', () => { const box = $('color'); if (box.matches(':popover-open') && Math.abs(colorFrom.getBoundingClientRect().top - colorTop) > 4) box.hidePopover() }, { passive: true })
 
+// The printer's picture. The lit one lies over the dark one and fades in with the light inside the printer.
+function printerImage(printer) {
+  const name = m.printerPicture(printer.model); if (!name) return null
+  const side = state => el('img', { src: `/printers/${name}-${state}.webp`, alt: '', width: 900, height: 900, decoding: 'async' }), lit = side('on'), box = el('div', { className: 'machine-pic', role: 'img' }, side('off'), lit); lit.className = 'lit'
+  painters.push(() => { const on = m.printerLit(printer, states); box.classList.toggle('on', on); box.setAttribute('aria-label', `${printer.model} with its light ${on ? 'on' : 'off'}`) })
+  return box
+}
+
 function printerPanel(printer) {
   const job = el('div', { className: 'job' })
   const p = printer.parts, status = el('p', { className: 'status' }), task = el('p', { className: 'task' }), layers = el('div', { className: 'built' }), stack = el('div', { className: 'stack', 'aria-hidden': 'true' }, layers)
@@ -430,7 +438,7 @@ function printerPanel(printer) {
     text(layer, v.layers ? `Layer ${v.layer ?? 0} of ${v.layers}` : ''); layer.hidden = !v.layers || !v.online
     pause.hidden = viewOnly || !v.canPause; resume.hidden = viewOnly || !v.canResume; stop.hidden = viewOnly || !v.canStop; none.hidden = viewOnly || !v.noControls
     if (speed) { speed.paint(); speedRow.hidden = !v.active }
-    heats.replaceChildren(...(v.online ? v.heats : []).map(h => el('div', {}, el('dt', { textContent: h.label }), el('dd', { textContent: `${h.now}°` }), h.goal ? el('dd', { className: 'goal', textContent: Math.abs(h.now - h.goal) <= 3 ? 'at target' : `target ${h.goal}°` }) : null)))
+    heats.replaceChildren(...(v.online ? v.heats : []).map(h => el('div', {}, el('dt', { textContent: h.label }), el('dd', { textContent: `${h.now}°` }), h.goal ? el('dd', { className: 'goal', textContent: Math.abs(h.now - h.goal) <= 3 ? 'at target' : `target ${h.goal}°` }) : null)), ...m.printerFacts(printer, states).map(f => el('div', { className: 'fact' }, el('dt', { textContent: f.label }), el('dd', { textContent: f.value }))))
     // Rebuilt only when a spool changes, so an open color name or keyboard focus is not lost.
     const spools = JSON.stringify(v.trays)
     if (spools === shownSpools) return
@@ -443,7 +451,7 @@ function printerPanel(printer) {
   const view = printer.camera ? picture(printer.camera, `Camera view of ${printer.name}`, true) : p.picture ? picture(p.picture, `Picture of the model on ${printer.name}`) : null
   job.append(...[stack, el('div', { className: 'facts' }, status, big, bar, task, when, layer, el('div', { className: 'controls' }, pause, resume, stop), none, speedRow), view].filter(Boolean))
   return el('section', { className: 'printer' }, el('div', { className: 'head' }, el('h2', { textContent: printer.name }), printer.model && !printer.name.includes(printer.model) ? el('span', { className: 'sum', textContent: printer.model }) : null),
-    job, heats, trays, printer.lights.length ? el('ul', {}, ...printer.lights.map(id => deviceRow(id, printer.name))) : null, extra(printer.more, 'More readings'))
+    el('div', { className: 'machine' }, printerImage(printer), heats), job, trays, printer.lights.length ? el('ul', {}, ...printer.lights.map(id => deviceRow(id, printer.name))) : null, extra(printer.more, 'More readings'))
 }
 
 const listed = names => names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]
@@ -944,15 +952,15 @@ function settingsPage() {
   const panel = (heading, about, ...kids) => el('section', { className: 'panel' }, el('h2', { textContent: heading }), el('p', { className: 'sum', textContent: about }), ...kids)
   return [title, el('p', { className: 'lead', textContent: 'Only administrators see this tab. What you choose applies to everyone who signs in here, and is saved as you go.' }),
     el('div', { className: 'set' }, panel('Name', 'Shown at the top of the page.', el('div', { className: 'option' }, el('label', { htmlFor: 'set-name', textContent: 'Name of your home' }), name)),
-      lookName ? panel('Look', aboutLook(lookName), lookButtons(el, 'original', lookName)) : '',
+      looksHere.length > 1 ? panel('Look', aboutLook(looksHere), lookButtons(el, 'original', looksHere)) : '',
       panel('Equipment', 'These get their own tab or card once Home Assistant has them. Turned off, their devices are listed with their rooms like any other.', gear),
       homeMap?.floors.length ? panel('Map', 'Footprints walk around in a room while something moves there. New motion starts the time again. A door that opens or closes counts too.', pickOne('set-walk', 'Footprints stay after motion', WALKS.map(n => [String(n), `${n} seconds`]), String(settings.walk), v => saveSettings({ walk: Number(v) })), ...doorPicks) : '',
       panel('Links', `Up to ${set.MOST_LINKS} links to other pages, shown at the top.`, link.length ? el('ul', {}, ...link.map((l, i) => el('li', { className: 'row' }, el('div', { className: 'who' }, el('span', { className: 'name', textContent: l.name }), el('span', { className: 'note', textContent: l.url })), el('button', { textContent: 'Remove', 'aria-label': `Remove ${l.name}`, onclick: () => saveSettings({ links: settings.links.filter((_, n) => n !== i) }) })))) : null, link.length < set.MOST_LINKS ? add : null)), el('p', { className: 'when', textContent: `Lanternbeam ${set.VERSION}` })]
 }
 
 const PAGES = { dash: dashPage, rooms: roomsPage, map: drawMap, lights: lightsPage, temps: tempsPage, printers: printersPage, solar: solarPage, bed: bedPage, people: peoplePage, settings: settingsPage }
-// What the second look is called, or null when it isn't offered here: see /look.js.
-let lookName = null
+// The looks that can be chosen here: see /look.js.
+let looksHere = []
 // Tabs and cards from the custom folder.
 let cards = []
 const customHome = () => homeFor({ el, row: deviceRow, readings, painters, states: () => states, reg: () => reg, send, controls: () => !viewOnly })
@@ -960,7 +968,7 @@ const customFailed = what => () => el('p', { className: 'hint', textContent: `${
 async function loadCustom() {
   let mine
   try { mine = await import('/custom/custom.js') } catch (e) { setTimeout(() => { throw e }); return notice('The custom folder has a mistake in it, so your own tabs are not shown.') }
-  lookName = nameFrom(mine); cards = cardsOf(mine); begin = startOf(mine); settings = set.withDefaults(kept, begin)
+  looksHere = looksFrom(mine); cards = cardsOf(mine); begin = startOf(mine); settings = set.withDefaults(kept, begin)
   for (const t of tabsOf(mine)) {
     const name = 'custom-' + t.id
     if (PAGES[name]) continue
@@ -976,7 +984,7 @@ function build() {
   // Before the first readings arrive, nothing has been found yet, so the page that was asked for stays.
   if ($('tab-' + page).hidden && (Object.keys(states).length || ['people', 'settings'].includes(page))) page = 'dash'
   painters = [airPainter()]; shape = outline()
-  $('look').hidden = !lookName || !!me?.is_admin; if (lookName) text($('look'), `Switch to ${lookName}`)
+  $('looks').hidden = !!me?.is_admin; if (!$('looks').childNodes.length) $('looks').append(...looksHere.slice(1).map(([look, name]) => el('button', { type: 'button', className: 'plain', textContent: `Switch to ${name}`, onclick: () => pick(look, location.hash) })))
   main.replaceChildren(...viewOnly ? [el('p', { className: 'hint viewer', textContent: `View only. Your account can look at what is here but not control it.${allowed === false ? ' The cameras could not be loaded. Refresh the page to try again.' : ''}` })] : [], ...PAGES[page]())
   for (const name of Object.keys(PAGES)) $('tab-' + name).setAttribute('aria-pressed', String(page === name))
   const tab = $('tab-' + page), row = tab.parentElement
@@ -1017,8 +1025,8 @@ function signInPage(message) {
     next.value = ''; next.focus()
   }
   main.replaceChildren(el('form', { className: 'signin', onsubmit: submit }, el('h1', { textContent: 'Home Assistant' }), el('p', { className: 'lead', textContent: 'Sign in with your Home Assistant username and password.' }), fields, error, go, el('p', { className: 'note', textContent: 'Visits and the pages opened here are recorded for the administrator.' })))
-  // The second look can be chosen here too.
-  import('/custom/custom.js').catch(() => null).then(mine => { const name = nameFrom(mine); if (name) main.querySelector('.signin .lead')?.after(lookButtons(el, 'original', name)) })
+  // The other looks can be chosen here too.
+  import('/custom/custom.js').catch(() => null).then(mine => { const all = looksFrom(mine); if (all.length > 1) main.querySelector('.signin .lead')?.after(lookButtons(el, 'original', all)) })
 }
 
 // Home Assistant refuses controls by itself. This is only so the page doesn't offer what would be refused.
@@ -1078,7 +1086,7 @@ function record() {
 }
 
 async function start() {
-  if (wants(localStorage)) return location.replace('/command/' + location.hash)
+  if (wants(localStorage)) return location.replace(lookAddress(wants(localStorage)) + location.hash)
   auth = currentLogin()
   if (!auth) return signInPage()
   main.replaceChildren(el('p', { className: 'lead', textContent: 'Connecting to Home Assistant…' }))
@@ -1110,6 +1118,5 @@ async function start() {
 }
 
 for (const name of Object.keys(PAGES)) $('tab-' + name).onclick = () => open(name)
-$('look').onclick = () => pick('command', location.hash)
 $('signout').onclick = async () => { const old = auth; recorder?.note('out', 'out'); recorder?.report(true); sessionStorage.removeItem('visit'); conn?.close(); forget(); states = allStates = {}; pressed.clear(); reg = allReg = null; try { await old.revoke() } catch { forget() } location.replace('/') }
 start()

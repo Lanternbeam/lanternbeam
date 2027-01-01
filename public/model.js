@@ -199,8 +199,10 @@ const PARTS = {
   left: ['left_nozzle_temperature', 'left_nozzle'], right: ['right_nozzle_temperature', 'right_nozzle'],
   chamber: ['chamber_temperature', 'chamber'],
   pause: ['pause', 'pause_printing'], resume: ['resume', 'resume_printing'], stop: ['stop', 'stop_printing'], speed: ['printing_speed'],
+  door: ['door_open', 'door'], tip: ['nozzle_size', 'nozzle_diameter'], tipKind: ['nozzle_type'], plate: ['print_bed_type'], used: ['total_usage'],
+  partFan: ['part_fan_speed', 'cooling_fan_speed'], exhaustFan: ['exhaust_fan_speed'], chamberFan: ['chamber_fan_speed'],
 }
-const DOMAIN = { pause: 'button', resume: 'button', stop: 'button', speed: 'select', picture: 'image' }
+const DOMAIN = { pause: 'button', resume: 'button', stop: 'button', speed: 'select', picture: 'image', door: 'binary_sensor' }
 const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
 
 export function buildPrinters(states, reg) {
@@ -234,6 +236,8 @@ export function buildPrinters(states, reg) {
     printers.push({
       id, name: main.name_by_user || main.name || 'Printer', model: main.model || '', parts, trays: units.flatMap(u => u.trays), units,
       camera: own.find(e => domainOf(e.entity_id) === 'camera')?.entity_id,
+      // Every light inside the machine, also one that is hidden from the lists, because the picture glows with it.
+      glows: own.filter(e => domainOf(e.entity_id) === 'light').map(e => e.entity_id),
       lights: visible.filter(e => ['light', 'fan'].includes(domainOf(e.entity_id))).map(e => e.entity_id),
       more: visible.filter(e => ['sensor', 'binary_sensor'].includes(domainOf(e.entity_id))).map(e => e.entity_id),
     })
@@ -271,6 +275,29 @@ export function printerView(printer, states, now = new Date()) {
       return { id, unit: printer.units.find(u => u.trays.includes(id)).name, name: isDown(s) ? 'Not responding' : a.empty ? 'Empty' : s.state === '?' ? 'Not set' : a.name && a.name !== 'Empty' ? a.name : describe(s), color: a.empty ? null : color, code: color, colorName: a.empty || isDown(s) ? '' : String(a.color_name || '').trim(), left: !a.empty && remain > 0 ? remain : null, active: a.active === true }
     }),
   }
+}
+
+// The drawn pictures in /printers, each with its light off and on. A model without one shows none, not another model's.
+const PICTURES = { x1: 'x1c', x1c: 'x1c', x1carbon: 'x1c', x1e: 'x1c', p1s: 'p1s', h3c: 'h3c' }
+export const printerPicture = model => PICTURES[String(model || '').toLowerCase().replace(/bambu ?lab|[^a-z0-9]/g, '')] || null
+// Home Assistant can keep the last light it saw, so a printer that is out of reach is never shown lit.
+export const printerLit = (printer, states) => !isDown(states[printer.parts.status]) && states[printer.parts.status].state !== 'offline' && printer.glows.some(id => states[id]?.state === 'on')
+
+// The few things worth knowing next to the picture. What can change is left out while the printer is out of reach.
+export function printerFacts(printer, states) {
+  const p = printer.parts, v = printerView(printer, states), at = k => { const s = states[p[k]]; return isDown(s) || ['unknown', ''].includes(s.state) ? null : s.state }, out = []
+  const say = (label, value) => { if (value) out.push({ label, value }) }
+  if (v.online) {
+    if (printer.glows.some(id => !isDown(states[id]))) say('Light', printerLit(printer, states) ? 'On' : 'Off')
+    say('Door', { on: 'Open', off: 'Closed' }[at('door')])
+    const fans = [['part', 'partFan'], ['exhaust', 'exhaustFan'], ['chamber', 'chamberFan']].map(([name, k]) => [name, number(states[p[k]])]).filter(([, n]) => n !== null), going = fans.filter(([, n]) => n > 0)
+    if (fans.length) say('Fans', going.length ? sentence(going.map(([name, n]) => `${name} ${Math.round(n)}%`).join(', ')) : 'Off')
+    say('Plate', at('plate') && sentence(at('plate')))
+  }
+  const size = number(states[p.tip]), used = number(states[p.used])
+  say('Nozzle size', size && [`${size} mm`, at('tipKind')?.replaceAll('_', ' ')].filter(Boolean).join(' '))
+  say('Total use', used && `${Math.round(used).toLocaleString()} ${Math.round(used) === 1 ? 'hour' : 'hours'}`)
+  return out
 }
 
 // A plain word for a spool whose maker's color name is not known.

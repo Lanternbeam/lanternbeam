@@ -1,0 +1,102 @@
+/* The Wizard skin. It is loaded after /command/styles.css, which it leaves alone, so JARVIS never changes with it. */
+@font-face { font-family: 'Pirata One'; src: url(/wizard/fonts/pirata-one.woff2) format('woff2'); font-display: block }
+@font-face { font-family: Almendra; src: url(/wizard/fonts/almendra.woff2) format('woff2'); font-weight: 400 500; font-display: swap }
+@font-face { font-family: Almendra; src: url(/wizard/fonts/almendra-bold.woff2) format('woff2'); font-weight: 600 900; font-display: swap }
+
+/* The wall, and the chosen color's cloth and metal. --cyan and --ice keep their names from styles.css: the accent and the text. */
+:root {
+  --wall: #14172e; --wall-2: #0a0b18; --main: #6f1622; --main-2: #45090f; --on: #fbeecb; --metal: #dcb558; --deep: #7d1a22;
+  --void: var(--wall-2); --panel: #ecd9ac; --line: #54503f; --edge: var(--metal); --cyan: var(--metal); --ice: #f6ead0; --soft: #c8bb9c; --ok: #a8cf86; --warn: #ffb878; --title: 'Pirata One', serif;
+  font-family: Almendra, Georgia, serif; font-size: 17px; line-height: 1.28; background: var(--wall-2)
+}
+[data-color=ruby] { --wall: #2a0c10; --wall-2: #120506; --main: #8a1418; --main-2: #560a0d; --metal: #e6b34a; --deep: #861419 }
+[data-color=emerald] { --wall: #0b2118; --wall-2: #040c08; --main: #1c5f3c; --main-2: #0d3a23; --on: #eef3ee; --metal: #c4ced0; --deep: #1a5535 }
+[data-color=sapphire] { --wall: #0f1b42; --wall-2: #060a1c; --main: #21468f; --main-2: #122a5c; --on: #f3e9da; --metal: #d19a62; --deep: #203f82 }
+[data-color=amber] { --wall: #26200f; --wall-2: #0f0c05; --main: #e2ae24; --main-2: #b98309; --on: #231703; --metal: #f0c03c; --deep: #704a00 }
+body { background: radial-gradient(ellipse 75% 80% at 50% 30%, transparent, var(--wall-2) 95%), url(/wizard/wall.svg), var(--wall); background-attachment: fixed }
+
+/* Parchment: everything that is read lies on it, in ink. */
+.panel, dialog, #color, #notice, .plot .tip, .chart .tip { --line: #b08d5a; --edge: #7a5230; --cyan: var(--deep); --ice: #2a180b; --soft: #63452a; --ok: #2f5a26; --warn: #94300c; color: var(--ice); background: radial-gradient(ellipse at 50% 45%, #fff3cf66 30%, transparent 75%), url(/wizard/paper.svg), #ead6a6 }
+.panel { border: 1px solid #6b4824; border-radius: 5px 9px 6px 10px / 9px 5px 10px 6px; box-shadow: inset 0 0 34px #8a5a2475, inset 0 0 5px #4e2e1099, 0 5px 16px #0009 }
+.panel::before { inset: 5px; height: auto; border: 1px solid #8a623055; border-radius: 3px; background: none; pointer-events: none }
+.panel h2, .sheet h3, .voice h1, .brand b, .sheet h1, .station-top h1, .one-room > h2, .signin h1 { font-family: var(--title); font-weight: 400; letter-spacing: .02em }
+.panel h2 { font-size: 23px; line-height: 1.1 } .panel h2 .icon { stroke-width: 1.7 } .panel h2 > span:first-of-type { white-space: nowrap }
+.plain { font: 400 15px/1.2 Almendra, serif; letter-spacing: 0; color: var(--soft) } h1 .plain { font-size: 18px; margin-left: 12px } .panel h2 .plain { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
+.panel .big-now { color: var(--ice) } .big-now { text-shadow: none; color: var(--ice); font-weight: 600 } .big-now.small { font-size: 34px } .big-now[data-tone=warn] { color: var(--warn) }
+.sheet h1, .station-top h1 { font-size: 34px } .sheet h3 { font-size: 22px } .one-room > h2 { font-size: 27px } .period h3 { font-size: 22px }
+
+/* The frame */
+.top { background: linear-gradient(var(--metal), var(--metal)) 0 100% / 100% 2px no-repeat, linear-gradient(var(--main), var(--main-2)); color: var(--on); box-shadow: 0 4px 14px #000a; position: relative; z-index: 2 } .top .soft, .brand small { color: inherit; opacity: .86 } .top .link { color: inherit } .top .icon { stroke: currentColor } .status > * + *, .brand span { border-color: color-mix(in srgb, var(--on) 35%, transparent) }
+.top [data-tone] { color: inherit } .brand b { font-size: 31px; line-height: 1 } .brand small { font-size: 15px; letter-spacing: 0 } .brand img { filter: drop-shadow(0 1px 3px #0009) }
+.dock { background: linear-gradient(var(--metal), var(--metal)) 0 0 / 100% 2px no-repeat, linear-gradient(#0000, #0007), url(/wizard/wall.svg), var(--wall); box-shadow: 0 -4px 14px #0009; position: relative; z-index: 2 }
+.dock button { color: var(--ice); gap: 8px } .dock button:hover { background: #ffffff14 } .dock button > span { display: grid; line-height: 1.05; text-align: left } .dock button span span { font: 400 18px/1.05 var(--title) } .dock small { font-size: 13px; color: var(--soft) }
+.dock [aria-current=true], .dock [aria-current=true]:hover { color: var(--on); background: linear-gradient(var(--main), var(--main-2)); box-shadow: inset 0 0 0 1px var(--metal) } .dock [aria-current=true] :is(small, .icon) { color: inherit; stroke: currentColor }
+
+/* Buttons, switches and fields */
+.btn { background: #00000038; border-radius: 6px } .btn:hover { background: #ffffff1f } :is(.panel, dialog) .btn { background: #fff6dc80 } :is(.panel, dialog) .btn:hover { background: #fffbeecc }
+.btn.go, .btn.go.live, :is(.panel, dialog) .btn.go, .seg [aria-pressed=true] { background: linear-gradient(var(--main), var(--main-2)); color: var(--on); border-color: var(--metal); box-shadow: inset 0 0 0 1px #0003, 0 2px 6px #0006 } .btn.go:hover { filter: brightness(1.14) } .btn.go .icon { stroke: currentColor } .btn.big { border-radius: 8px; font-size: 20px } .btn.live { outline: 2px solid var(--metal); outline-offset: 2px }
+.btn.danger { border-color: var(--warn) } .seg button { color: var(--ice); border-radius: 6px } .seg button:hover, .rooms button:hover, .tree button:hover { background: #7a523026 } .seg [aria-pressed=true]:hover { background: var(--main) }
+input:not([type=range]), select { background: #0b0c18; border-color: var(--metal); border-radius: 6px } :is(.panel, dialog, .signin) :is(input:not([type=range]), select) { background: #fff8e3; color: #2a180b; border-color: #7a5230 } input::placeholder { color: var(--soft); opacity: 1 } .panel input::placeholder { color: #63452a } option { background: #fff8e3; color: #2a180b }
+input[type=range] { accent-color: var(--deep) }
+.switch i { background: #cdb684; border-color: #7a5230 } .switch i::after { background: #7a5a38 } .switch[aria-checked=true] i { background: var(--main); border-color: #4e2e10 } .switch[aria-checked=true] i::after { background: #ffe9a8; box-shadow: 0 0 9px 2px #ffc94a }
+:is(.row, .floor-rooms li, .advice) + :is(.row, .floor-rooms li, .advice), th, td { border-color: #b08d5a99 }
+.hint { background: #fff0c9; color: #4e2408; border-color: #a35a1c } .alerts button { background: #f3dfae; color: #7c260a; border-color: #94300c; font-weight: 600 } #notice { border-color: #94300c; z-index: 7 } .error, .signin .error { color: var(--warn) }
+dialog { border: 1px solid #4e2e10; box-shadow: inset 0 0 40px #8a5a2475, 0 0 60px #000 } dialog::backdrop { background: #05060dcc } #color { border-color: #4e2e10 }
+.rooms b { font-size: 18px } .rooms [aria-current=true], .rooms [aria-current=true]:hover { background: linear-gradient(var(--main), var(--main-2)); border-color: var(--metal); color: var(--on) } .rooms [aria-current=true] small { color: inherit }
+.colors i, .chip { border-color: #7a5230 } .lock-sign .icon { filter: none } .lamp { background: var(--warn) } .lamp.on { background: #4c8a3a; box-shadow: none } .cam { border: 5px solid #5a3a1c; border-radius: 5px; box-shadow: 0 0 0 1px #c79a4a, 0 5px 16px #0009; background: #16120c } .cam:hover { border-color: #7d5528 } .cam .over { background: #1c1710; color: #e6d8b4 } .cam .over .icon { stroke: #dcb558 } .cam .grow span { color: #fff3d6; background: linear-gradient(transparent, #0f0a04e6) }
+.cam .btn { background: #0f0a04cc; color: #fff3d6; border-color: #dcb558 } .shot { background: #2a1c0e; border-color: #7a5230 }
+
+/* Great Hall */
+.stage .globe { -webkit-mask-image: none; mask-image: none; border: 5px solid #5a3a1c; border-radius: 5px; outline: 1px solid #c79a4a; box-shadow: 0 5px 16px #0009 } .alerts { top: 14px }
+.tile, .quicks button { background: #fff6dc66; border-color: #b08d5a; border-radius: 5px } .tile:hover, .quicks button:hover, .prints button:hover, .pair:hover { background-color: #fffbeeb3; border-color: #7a5230 } .quicks button { font-weight: 600; background: url(/wizard/paper.svg), #ead6a6; color: #2a180b; box-shadow: inset 0 0 18px #8a5a2475, 0 3px 9px #0008 } .quicks button:hover { background: url(/wizard/paper.svg), #f6e6bb } .quicks .icon { stroke: var(--deep) }
+.tile strong { font-size: 18px } .stat strong { font-weight: 700 } .house.dark { filter: none } .pane { transition: fill 1.2s } .house.dark .pane { fill: #2c2118 } .weather > strong { font-weight: 700 }
+.sky { background: radial-gradient(circle at 70% 45%, #7d90b855, transparent 65%) } .sky .icon { stroke: #41527e; filter: none; stroke-width: 1.2 } .sky[data-sky=sun] .icon, .sky[data-sky=cloud-sun] .icon { stroke: #a8650c; filter: none }
+.voice h1 { font-size: clamp(34px, 3vw, 48px); line-height: 1; text-shadow: 0 0 22px color-mix(in srgb, var(--metal) 60%, transparent); color: var(--metal) } .reply { font-size: clamp(20px, 1.7vw, 27px) }
+.prints > button + button { border-top-color: #b08d5a99 } .prints b { font-size: 17px } .track, .bars b { background: #b9975f66 } .track i, .bars b i { background: linear-gradient(90deg, var(--main-2), var(--main)); box-shadow: none } .machines strong { font-size: 14px }
+
+/* Charts, in ink */
+.chart svg { background: #fff6dc66; border-color: #b08d5a } .chart .grid, .plot .grid { stroke: #b08d5a80 } .chart .area { fill: color-mix(in srgb, var(--deep) 26%, transparent) } .chart .peak { background: #f6e8c6cc } .chart .mark { box-shadow: 0 0 0 2px #f6e8c6 } .chart .tip, .plot .tip { border-color: #7a5230; background: #fff3d2 }
+.plot { --mark: var(--deep) } .plot.t-made { --mark: #a8650c } .plot.t-use { --mark: #3d5a92 } .plot.t-rest { --mark: #1f7468 } .plot .part { fill: #1f7468 } .plot.t-rest .bar { --mark: #b06d10 } .key .t-sun, .shares .t-sun, .life .t-sun { background: #b06d10 } .key .t-home, .shares .t-home, .life .t-home { background: #1f7468 } .key .t-grid, .shares .t-grid, .life .t-grid { background: #3d5a92 }
+
+/* Sleep Number and Temperature */
+.bed-side { width: 100%; max-height: 120px } .bed-side path { fill: none; stroke: #7a5230; stroke-width: 6; stroke-linecap: round } .bed-side polyline { fill: none; stroke: var(--deep); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; transition: all .5s } .views { justify-self: start } .heats > div { display: grid; align-content: start } .heats { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px } .heats dd { font-size: 27px; line-height: 1.1 } .heats small { color: var(--soft); font-size: 14px } .busy { opacity: .55 } th .opens { width: auto; display: inline; text-decoration: underline; min-height: 44px }
+
+/* Enchanted Map: the floor's own picture, drawn on in ink. */
+.station-view { background: radial-gradient(ellipse at 50% 45%, #fff3cf66 30%, transparent 75%), url(/wizard/paper.svg), #dfc790; border: 1px solid #4e2e10; border-radius: 5px; box-shadow: inset 0 0 60px #7a4a1aa6, 0 5px 16px #0009 } .plan img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0 } .shown .plan img { opacity: 1; animation: ink 2.6s ease-out } .plan.pale img { mix-blend-mode: multiply }
+@keyframes ink { 0% { opacity: 0; clip-path: circle(0 at 50% 55%); filter: blur(5px) contrast(1.6) } 25% { opacity: .5 } 100% { opacity: 1; clip-path: circle(90% at 50% 55%) } }
+.lost::after { content: 'The floor picture could not be loaded. The rooms and devices still work.'; position: absolute; inset: auto 12px 12px; text-align: center; color: #63260a; font-weight: 600 }
+.block:hover { background: #7a523026; border-color: #7a5230 } .block.lit { background: #f0a92e33 } .block.lit:hover { background: #f0a92e59 } .block.here { border-color: #94271e } .walk svg { fill: #3b2110 }
+.tag { background: #f6e8c6e6; border-color: #7a5230; color: #7a1f17; font-size: 15px; border-radius: 3px } .tag span { color: #3b2110 } .mark-on { background: #f6e8c6f2; border-color: #7a5230; color: #3b2110; border-radius: 50%; box-shadow: 0 1px 3px #3b211059 } .near .mark-on { border-radius: 50% }
+.mark-on.on { background: #f0a92e; border-color: #7a4a10; color: #3b2110; box-shadow: 0 0 0 3px #f0a92e59 } .mark-on.on:not(.is-light) { background: #5f6f3c; border-color: #3c4825; color: #f6e8c6; box-shadow: 0 1px 3px #3b211059 } .mark-on.alert, .mark-on.on.alert { background: #94271e; border-color: #5c1410; color: #f6e8c6; box-shadow: none } .near .mark-on .says { background: #f6e8c6f2; color: #3b2110 }
+.mark-on.sees { border-color: #7a1f17; box-shadow: 0 0 0 3px #a83a2a, 0 0 18px 6px #a83a2a88; animation-name: seen } @keyframes seen { to { box-shadow: 0 0 0 4px #a83a2a, 0 0 28px 11px #a83a2a55 } } .station-view .whole { background: #f6e8c6; color: #3b2110; border-color: #7a5230 }
+
+/* Sign-in */
+.signin { grid-template-columns: minmax(0, 1fr) } .signin .globe { width: min(760px, 100%); justify-self: center; height: min(48vh, 440px) } .signin h1 { font-size: 54px; line-height: 1; color: var(--metal) }
+
+/* A page opens like a sheet that is unrolled, and the open tab's sign moves. */
+.turn main :is(.panel, .cam, .station-view) { animation: unroll .55s cubic-bezier(.2, .8, .3, 1) backwards } .turn main :is(.panel, .cam):nth-child(2n) { animation-delay: .06s } .turn main :is(.panel, .cam):nth-child(3n) { animation-delay: .12s } @keyframes unroll { from { clip-path: inset(0 0 100% 0); translate: 0 -8px } to { clip-path: inset(-12px); translate: 0 0 } }
+.dock [aria-current=true] .icon { animation: bob 2.6s ease-in-out infinite; transform-origin: 50% 90% } @keyframes bob { 50% { transform: translateY(-2.500px) rotate(4deg) } }
+:is([data-page=map], [data-page=people]) .dock [aria-current=true] .icon { animation-name: tread } @keyframes tread { 0%, 50%, 100% { transform: none } 25% { transform: translate(-2px, -2px) rotate(-9deg) } 75% { transform: translate(2px, -2px) rotate(9deg) } }
+:is([data-page=devices], [data-page=insights]) .dock [aria-current=true] .icon { animation-name: swish } @keyframes swish { 0%, 60%, 100% { transform: none } 72% { transform: rotate(-24deg) } 84% { transform: rotate(16deg) } }
+:is([data-page=temps], [data-page=dash]) .dock [aria-current=true] .icon { animation: flicker 1.7s ease-in-out infinite } @keyframes flicker { 0%, 100% { transform: none; opacity: 1 } 30% { transform: scale(.94, 1.08); opacity: .82 } 62% { transform: scale(1.05, .95) } }
+[data-page=solar] .dock [aria-current=true] .icon { animation: spin 14s linear infinite; transform-origin: 50% 50% } @keyframes spin { to { transform: rotate(1turn) } }
+
+/* Creatures. They lie over the page and take no presses. */
+.air { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 4 } .beast { position: absolute; inset: auto; will-change: translate } .beast .body { height: 100% } .beast.turned .reel { scale: -1 1 } .peeks { overflow: hidden }
+.reel { width: 100%; height: 100%; overflow: hidden } .reel img { display: block; width: 400%; height: auto; max-width: none; will-change: transform } .spider::before { content: ''; position: absolute; left: 50%; bottom: 84%; width: 1px; height: 100vh; background: #e9e4d6aa }
+@media (prefers-reduced-motion: reduce) { .dock .icon, .turn main *, .shown .plan img, .bed-side polyline { animation: none !important; transition: none } .air { display: none } }
+
+/* Narrower screens. Twelve tabs stand under their icons, and slide sideways where they no longer fit. */
+#app, .middle { grid-template-columns: minmax(0, 1fr) } .middle input { min-width: 0 } .typing { max-width: calc(100vw - 28px) }
+@media (max-width: 1640px) { .dock button { flex-direction: column; gap: 1px; min-height: 60px } .dock button > span { text-align: center } .dock button span span { font-size: 16.500px } .dock .icon { width: 24px; height: 24px } }
+@media (max-width: 1300px) and (orientation: landscape) { :root { font-size: 15.500px } .panel h2 { font-size: 19px; gap: 8px } .panel h2 .plain { font-size: 13px } .dock { gap: 1px; padding-inline: 4px } .dock button span span { font-size: 14.500px } .dock small { font-size: 12px } .brand b { font-size: 27px } .prints b { font-size: 15px } .tile strong { font-size: 16px } }
+@media (orientation: portrait), (max-width: 1000px), (max-height: 560px) {
+  #app { padding-bottom: 0 } .top, .dock { position: sticky; z-index: 5 } .top { top: 0 } .dock { bottom: 0; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; padding-bottom: calc(9px + env(safe-area-inset-bottom)) } .dock::-webkit-scrollbar { display: none } .dock button { flex: 1 0 auto; max-width: none; padding-inline: 10px } #notice { bottom: calc(92px + env(safe-area-inset-bottom)) } .air { z-index: 6 }
+}
+@media (max-width: 680px), (max-height: 560px) { input:not([type=range]), select { font-size: 16px } }
+@media (max-height: 560px) and (orientation: landscape) { #app { height: auto; min-height: 100dvh } main, main.dash, main.map { overflow: visible } .deck { height: auto; grid-template-columns: 1fr 1fr; align-items: start } .middle { grid-column: 1 / -1; order: -1; grid-template-rows: none } .left, .right { grid-template-rows: none; align-content: start } .stage { height: 62vh } .home .house { height: auto; flex: none; aspect-ratio: 2.2 } .weather { min-height: 160px } .pair .art { height: 96px; flex: none } .three > div { min-height: 100px } .machines > div { min-height: 96px } .prints > button { min-height: 62px } .energy .chart { height: 170px } main.map { grid-template-rows: auto auto } .station-view { height: 88vh } }
+@media (max-width: 680px) {
+  .top { padding: 0 12px } .brand { gap: 10px } .brand span { padding-left: 10px } .brand b { font-size: 26px } .brand small { font-size: 13px } .status { gap: 10px; font-size: 15px } main { padding-inline: 10px } .quicks { grid-template-columns: repeat(2, 1fr) } .stage { height: min(44vh, 92vw) } .sheet > header { flex-wrap: wrap } h1 .plain { font-size: 16px }
+  .rooms { display: flex; gap: 8px; overflow-x: auto; margin-inline: -10px; padding: 2px 10px 6px; scrollbar-width: none } .rooms::-webkit-scrollbar { display: none } .rooms h3 { display: none } .rooms button { flex: none; min-height: 48px; border-color: var(--line) } .station-view { height: min(60vh, 96vw) }
+}
+@media (max-width: 680px) { .sheet h1, .station-top h1 { font-size: 27px } h1 .plain { font-size: 15px; margin-left: 8px } .sheet > header { gap: 8px } .sheet > header .btn { padding: 0 12px } }

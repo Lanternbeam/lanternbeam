@@ -1,15 +1,23 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { address, NAME, nameFrom, wants } from '../public/look.js'
+import { readFile, stat } from 'node:fs/promises'
+import { about, address, looksFrom, nameOf, wants } from '../public/look.js'
 import { stationOf } from '../public/command/station.js'
+import { CREATURES, ceiling, seats, frames, lasts, when } from '../public/wizard/beasts.js'
+import { SIZE, cover, dim, upTo } from '../public/wizard/scene.js'
+import { forRoom, whoComes } from '../public/wizard/who.js'
 
-const store = look => ({ getItem: () => look })
+const store = look => ({ getItem: () => look }), ids = mine => looksFrom(mine).map(([id]) => id)
 test('Original is what everyone starts with, and everyone can choose', () => {
-  assert.equal(wants(store(null)), false); assert.equal(wants(store('nonsense')), false); assert.equal(wants(store('original')), false); assert.equal(wants(store('command')), true)
-  assert.equal(address('command'), '/command/'); assert.equal(address('original'), '/')
+  for (const none of [null, 'nonsense', 'original', 'toString']) assert.equal(wants(store(none)), null)
+  for (const look of ['command', 'wizard']) { assert.equal(wants(store(look)), look); assert.equal(address(look), `/${look}/`) }
+  assert.equal(address('original'), '/'); assert.match(about(looksFrom(null)), /JARVIS and Wizard work /); assert.match(about(looksFrom({ wizard: false })), /JARVIS works /)
 })
-test('the custom folder can rename the second look or leave it out', () => {
-  assert.equal(nameFrom(null), NAME); assert.equal(nameFrom({ tabs: [] }), NAME); assert.equal(nameFrom({ command: { name: ' Bridge ' } }), 'Bridge'); assert.equal(nameFrom({ command: { name: 7 } }), NAME); assert.equal(nameFrom({ command: false }), null)
+test('the custom folder can rename the other looks or leave them out', () => {
+  const name = (look, mine) => nameOf(looksFrom(mine), look)
+  assert.equal(name('command', null), 'JARVIS'); assert.equal(name('command', { tabs: [] }), 'JARVIS'); assert.equal(name('command', { command: { name: ' Bridge ' } }), 'Bridge'); assert.equal(name('command', { command: { name: 7 } }), 'JARVIS'); assert.equal(name('wizard', { wizard: { name: 'Keep' } }), 'Keep')
+  assert.deepEqual(ids(null), ['original', 'command', 'wizard']); assert.deepEqual(ids({ wizard: false }), ['original', 'command'])
+  assert.deepEqual(ids({ command: false }), ['original'], 'who left the second look out before Wizard existed still has only Original'); assert.deepEqual(ids({ command: false, wizard: {} }), ['original', 'wizard'])
 })
 
 test('a floor becomes a station around its own rooms', () => {
@@ -19,3 +27,36 @@ test('a floor becomes a station around its own rooms', () => {
   assert.equal(stationOf(floor).wings.length, 0, 'no wings without solar'); assert.deepEqual(stationOf(floor).stars, s.stars)
 })
 test('a floor without rooms still has a deck', () => assert.equal(stationOf({ ratio: 1, rooms: [] }).rooms.length, 1))
+
+test('a page or room is visited by a creature that belongs there first', () => {
+  assert.equal(whoComes('printers', '', 0, .9), 'dragon'); assert.equal(whoComes('devices', 'Front Yard', 0, .9), 'hippogriff'); assert.equal(forRoom('Front Yard'), 'hippogriff'); assert.equal(forRoom(''), null)
+})
+test('every creature that can come has a drawing', () => {
+  for (const page of ['dash', 'map', 'security', 'devices', 'solar', 'printers', 'bed', 'temps', 'people', 'insights', 'settings', 'lights', 'automations', 'integrations', 'unknown page']) for (let n = 0; n < 6; n++) for (const luck of [0, .9]) assert.ok(CREATURES[whoComes(page, '', n, luck)], page)
+  for (const room of ['Kitchen', 'Garage', 'Office', 'Studio', 'Bedroom', 'Front Yard', 'Living Room', 'Bathroom', 'Laundry', 'Basement', 'Entry']) assert.ok(CREATURES[whoComes('devices', room, 0)], room)
+})
+// Wizard's own first page has to keep the parts that command/app.js looks for.
+test('both first pages have the same body', async () => {
+  const body = async f => (await readFile(new URL(f, import.meta.url), 'utf8')).match(/<body>[\s\S]*<\/body>/)[0]
+  assert.equal(await body('../public/wizard/index.html'), await body('../public/command/index.html'))
+})
+test('every creature has its sheet in both sizes, and its reel shows only poses that are on it', async () => {
+  for (const [name, c] of Object.entries(CREATURES)) {
+    for (const size of ['', '-s']) assert.ok((await stat(new URL(`../public/wizard/art/${name}${size}.webp`, import.meta.url))).size < 450000, name)
+    assert.ok(c.reel.every(([pose, ms]) => pose >= 0 && pose < c.poses && ms > 0), name); const list = frames(c); assert.equal(list[0].offset, 0); assert.equal(list.at(-1).offset, 1); assert.ok(list.every((f, i) => !i || f.offset >= list[i - 1].offset), name)
+  }
+  assert.equal(when([[0, 100], [1, 50], [2, 50]], 2), 150); assert.equal(lasts([[0, 100], [1, 50]]), 150)
+})
+test('as many windows are lit as lights are on, and the lake mirrors only those', () => {
+  assert.equal(upTo(0), 0); assert.equal(upTo(1), 255); assert.ok(upTo(.01) >= 2)
+  // Two windows side by side above two rows of water, 200 wide. The left has number 10, the right 200.
+  const wide = 200, light = new Uint8ClampedArray(wide * 4 * 4).fill(100), numbers = new Uint8ClampedArray(wide * 4 * 4); for (let y = 0; y < 2; y++) for (let x = 0; x < wide; x++) numbers[(y * wide + x) * 4] = x < 100 ? 10 : 200
+  const half = dim(light.slice(), numbers, wide, 128, 2), at = (x, y) => half[(y * wide + x) * 4]; assert.equal(at(20, 0), 100); assert.equal(at(180, 0), 0); assert.equal(at(20, 3), 100); assert.equal(at(180, 3), 0)
+  assert.ok(dim(light.slice(), numbers, wide, 255, 2).every(v => v === 100))
+})
+test('a picture fills its frame without bending', () => { for (const [w, h] of [[900, 560], [370, 350], [400, 200]]) { const { k, x, y } = cover(w, h); assert.ok(x <= .001 && y <= .001 && x + SIZE[0] * k >= w - .001 && y + SIZE[1] * k >= h - .001) } })
+test('nobody looks over a panel so high up that its head would be cut off', () => {
+  const at = (top, width = 300) => ({ top, width }), panels = [at(90), at(260), at(420), at(420, 100), at(800)]
+  assert.deepEqual(seats(panels, 210, 66, 830).map(r => r.top), [420]); assert.deepEqual(seats(panels, 153, 66, 830).map(r => r.top), [260, 420]); assert.deepEqual(seats(panels, 900, 66, 830), [])
+  assert.ok(ceiling(430, 900, 66) > 66 + 45)
+})

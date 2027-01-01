@@ -24,6 +24,14 @@ function showColor(from, tray) {
   box.showPopover({ source: from }); box.style.left = `${Math.max(12, Math.min(at.left, innerWidth - box.offsetWidth - 12))}px`; box.style.top = `${at.bottom + 6 + box.offsetHeight > innerHeight ? at.top - box.offsetHeight - 6 : at.bottom + 6}px`
 }
 
+// The printer's picture. The lit one lies over the dark one and fades in with the light inside the printer.
+function machine(printer) {
+  const name = m.printerPicture(printer.model); if (!name) return null
+  const side = state => el('img', { src: `/printers/${name}-${state}.webp`, alt: '', width: 900, height: 900, decoding: 'async' }), lit = side('on'), box = el('div', { className: 'machine-pic', role: 'img' }, side('off'), lit); lit.className = 'lit'
+  live.onPaint(() => { const on = m.printerLit(printer, live.states); box.classList.toggle('on', on); box.setAttribute('aria-label', `${printer.model} with its light ${on ? 'on' : 'off'}`) })
+  return box
+}
+
 function printerCard(printer) {
   const p = printer.parts, is = el('strong'), pct = el('p', { className: 'big-now' }), fill = el('i'), track = el('span', { className: 'track' }, fill), task = el('p', { className: 'task' }), when = soft(), layer = soft(), heats = el('dl'), units = el('div', { className: 'units' })
   const act = (key, label, confirm) => el('button', { type: 'button', className: `btn${key === 'stop' ? ' danger' : ''}`, textContent: label, onclick: () => live.control(p[key], { domain: 'button', label, confirm }, 'press') })
@@ -35,7 +43,7 @@ function printerCard(printer) {
     pct.hidden = track.hidden = !on; say(pct, `${Math.round(v.progress ?? 0)}%`); fill.style.width = `${v.progress ?? 0}%`; say(task, v.task || ''); task.hidden = !v.task
     say(when, v.left ? `${m.duration(v.left)} left, done about ${m.clock(v.done)}` : ''); when.hidden = !v.left; say(layer, v.layers ? `Layer ${v.layer ?? 0} of ${v.layers}` : ''); layer.hidden = !v.layers || !v.online
     pause.hidden = live.viewOnly || !v.canPause; resume.hidden = live.viewOnly || !v.canResume; stop.hidden = live.viewOnly || !v.canStop; none.hidden = live.viewOnly || !v.noControls; if (speed) { speed.paint(); speedRow.hidden = !v.active }
-    const temps = JSON.stringify(v.online && v.heats); if (temps !== hot) { hot = temps; heats.replaceChildren(...(v.online ? v.heats : []).map(x => el('div', {}, el('dt', { textContent: x.label }), el('dd', { textContent: `${x.now}°` }), x.goal ? el('dd', { className: 'soft', textContent: Math.abs(x.now - x.goal) <= 3 ? 'at target' : `target ${x.goal}°` }) : null))) }
+    const facts = m.printerFacts(printer, live.states), temps = JSON.stringify([v.online && v.heats, facts]); if (temps !== hot) { hot = temps; heats.replaceChildren(...(v.online ? v.heats : []).map(x => el('div', {}, el('dt', { textContent: x.label }), el('dd', { textContent: `${x.now}°` }), x.goal ? el('dd', { className: 'soft', textContent: Math.abs(x.now - x.goal) <= 3 ? 'at target' : `target ${x.goal}°` }) : null)), ...facts.map(f => el('div', { className: 'fact' }, el('dt', { textContent: f.label }), el('dd', { textContent: f.value })))) }
     // Rebuilt only when a spool changes, so an open color name or keyboard focus is not lost.
     const spools = JSON.stringify(v.trays); if (spools === shown) return; shown = spools
     units.replaceChildren(...printer.units.map(u => el('section', {}, el('h3', { textContent: u.name }), el('ul', { className: 'spools' }, v.trays.filter(t => u.trays.includes(t.id)).map(t => {
@@ -43,9 +51,9 @@ function printerCard(printer) {
       return el('li', { className: t.active ? 'active' : '' }, t.color ? el('button', { type: 'button', 'aria-label': `Color of ${t.name}`, 'aria-haspopup': 'dialog', onclick: e => showColor(e.currentTarget, t) }, chip) : chip, el('span', {}, el('b', { textContent: t.name }), el('small', { textContent: [t.active && 'in use', t.left && `${t.left}% left`].filter(Boolean).join(', ') })))
     })))))
   })
-  const view = printer.camera && live.states[printer.camera] ? picture(printer.camera, `Camera view of ${printer.name}`, true) : p.picture ? picture(p.picture, `Picture of the model on ${printer.name}`) : null
-  return card(printer.model && !printer.name.includes(printer.model) ? `${printer.name}, ${printer.model}` : printer.name, el('div', { className: 'job' }, el('div', {}, is, pct, track, task, when, layer, el('div', { className: 'acts' }, pause, resume, stop), none, speedRow), view || art('printer')),
-    heats, units, printer.lights.length ? el('ul', {}, printer.lights.map(id => deviceRow(id, printer.name))) : null, extra(printer.more, 'More readings'))
+  const view = printer.camera && live.states[printer.camera] ? picture(printer.camera, `Camera view of ${printer.name}`, true) : p.picture ? picture(p.picture, `Picture of the model on ${printer.name}`) : null, looks = machine(printer)
+  return card(printer.model && !printer.name.includes(printer.model) ? `${printer.name}, ${printer.model}` : printer.name, el('div', { className: 'machine' }, looks, heats), el('div', { className: view || !looks ? 'job' : 'job alone' }, el('div', {}, is, pct, track, task, when, layer, el('div', { className: 'acts' }, pause, resume, stop), none, speedRow), view || (looks ? null : art('printer'))),
+    units, printer.lights.length ? el('ul', {}, printer.lights.map(id => deviceRow(id, printer.name))) : null, extra(printer.more, 'More readings'))
 }
 
 // The plug: its switch and live draw, and a part that opens with on and off times and energy use.

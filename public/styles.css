@@ -118,6 +118,13 @@ figcaption{font-size:.9375rem;color:var(--soft)}
 .times li{display:grid;grid-template-columns:5rem 1fr auto;gap:.25rem .75rem;padding:.6rem 0;border-top:1px solid var(--line)}
 .times .on strong{color:var(--teal)}
 .times .long{font-weight:600}
+.machine{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.75rem;padding:.75rem 0;border-bottom:1px solid var(--line)}
+.machine-pic{position:relative;flex:1 1 12rem;max-width:19rem}
+.machine-pic img{display:block;width:100%;height:auto}
+.machine-pic .lit{position:absolute;inset:0;opacity:0;transition:opacity .9s}
+.machine-pic.on .lit{opacity:1}
+.machine .heats{flex:1 1 13rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5rem,1fr));gap:.75rem 1.25rem;border:0;padding:0}
+.machine .fact dd{font-size:1.0625rem;font-weight:500;overflow-wrap:anywhere}
 .job{display:grid;grid-template-columns:3.5rem minmax(0,1fr) minmax(0,.8fr);gap:1.25rem;padding:.75rem 0 1.25rem}
 .stack{position:relative;min-height:13rem;border-bottom:4px solid var(--soft)}
 .stack:before,.built{position:absolute;inset:auto 0 0;content:""}

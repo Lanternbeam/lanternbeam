@@ -2,6 +2,18 @@
 
 Numbered versions start with 1.0.0. Before that, Lanternbeam was one family's private page, changed several times a day and without version numbers, so those changes are listed by date.
 
+## 1.4.0, January 1, 2027
+
+- A third look, called Wizard: everything JARVIS does, on parchment in an old castle. The castle's windows light with your lights, outside it is day or night as at home, and animals walk and fly over the pages. Everyone picks Original, JARVIS or Wizard for their own browser. [What it does](docs/wizard.md)
+- Wizard also has Sleep Number with past nights, and every temperature, which JARVIS leaves to Original
+- The custom folder can rename Wizard or leave it out. Who had left JARVIS out keeps only Original, until they ask for Wizard
+
+## 1.3.0, December 31, 2026
+
+- Bambu Lab X1 Carbon, P1S and H3C have a picture on their page, in Original and in JARVIS. Its inside lights up when the printer's own light is on
+- Next to it: temperatures, light, door, fans, plate, nozzle and total use, as far as the printer reports them. While a printer is off or out of reach, only what doesn't change stays
+- The pictures are drawn for this project with `scripts/printers.py`, where other models can be added
+
 ## 1.2.0, December 31, 2026
 
 - Phones can choose JARVIS too, when signing in and in Settings, with a layout that fits. Before, they always got Original. What you chose stays as it is

@@ -6,7 +6,7 @@ JARVIS shows the whole home on one screen, for a tablet on the wall or a compute
 
 ## Choose it
 
-- **When you sign in:** press **Original** or **JARVIS** above the username.
+- **When you sign in:** press **Original**, **JARVIS** or [**Wizard**](wizard.md) above the username.
 - **Later:** open **Settings**. View-only people have no Settings tab in Original, so they get a button at the top instead.
 
 The choice counts for that browser only, and you stay signed in. So you can use JARVIS on a tablet and Original on your phone, or the other way around. If you don't see the choice on a phone, your copy is older than 1.2.0: [update it](update.md).
@@ -29,7 +29,7 @@ JARVIS draws your home as a space station from the rooms you outlined in Origina
 ## Good to know
 
 - Sleep Number history and your own tabs from the custom folder are only in Original. The bed itself is not shown in JARVIS.
-- Settings, the map, the camera choice and the record of visits are the same in both looks.
+- Settings, the map, the camera choice and the record of visits are the same in every look.
 - **Calm**, in JARVIS's Settings, keeps the middle still and saves battery on a tablet.
 - The name comes from the assistant in Marvel's films. This project has no connection with Marvel or Disney.
 - You can [give JARVIS another name or leave it out](customize.md#the-second-look).

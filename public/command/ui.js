@@ -1,5 +1,6 @@
 // Small helpers to draw with. Nothing here knows about the home.
 import { ICONS } from '/command/icons.js'
+import { skin } from '/command/skin.js'
 export function el(tag, props = {}, ...kids) {
   const node = document.createElement(tag)
   for (const [k, v] of Object.entries(props)) {
@@ -14,7 +15,7 @@ export const say = (node, value) => { if (node.textContent !== String(value)) no
 const NS = 'http://www.w3.org/2000/svg'
 export function svg(tag, props = {}, ...kids) { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(props)) n.setAttribute(k, v); n.append(...kids); return n }
 export const icon = name => svg('svg', { viewBox: '0 0 24 24', class: 'icon', 'aria-hidden': 'true' }, ...ICONS[name].map(([t, a]) => svg(t, a)))
-export const art = (name, alt = '') => el('img', { src: `/command/art/${name}.webp`, alt, className: `art ${name}`, draggable: false })
+export const art = (name, alt = '') => skin.art?.(name, alt) || el('img', { src: `/command/art/${name}.webp`, alt, className: `art ${name}`, draggable: false })
 
 // A line over time with a filled area. Pointing at it says the time and the value.
 export function areaChart({ label, show, empty }) {

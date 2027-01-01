@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { buildPrinters, buildRooms, controlsFor, describe, litLights, minutesLeft, normalizeAddress, plainColor, printerView, roomSummary } from '../public/model.js'
+import { buildPrinters, buildRooms, controlsFor, describe, litLights, minutesLeft, normalizeAddress, plainColor, printerFacts, printerLit, printerPicture, printerView, roomSummary } from '../public/model.js'
 
 const st = (entity_id, state, attributes = {}) => ({ entity_id, state, attributes: { friendly_name: entity_id.split('.')[1], ...attributes } })
 const map = (...list) => Object.fromEntries(list.map(s => [s.entity_id, s]))
@@ -78,6 +78,22 @@ test('a printer collects its own and its AMS values', () => {
 test('a printer out of reach shows no old progress and no controls', () => {
   const [p] = buildPrinters(states, reg), v = printerView(p, { ...states, 'sensor.x_print_status': st('sensor.x_print_status', 'unavailable') })
   assert.deepEqual([v.online, v.progress, v.canPause, v.canStop], [false, null, false, false])
+})
+
+test('only a model with its own picture gets one', async () => {
+  assert.deepEqual(['X1C', 'X1 Carbon', 'Bambu Lab X1E', 'P1S', 'h3c', 'H2D', 'P2S', 'A1 mini', '', undefined].map(printerPicture), ['x1c', 'x1c', 'x1c', 'p1s', 'h3c', null, null, null, null, null])
+  for (const name of ['x1c', 'p1s', 'h3c']) for (const side of ['off', 'on']) assert.ok((await readFile(new URL(`../public/printers/${name}-${side}.webp`, import.meta.url))).length > 5000)
+})
+
+test('the picture lights up with the printer’s own light, and never from an old value', () => {
+  const more = [['light.x_chamber_light', 'on', { hidden_by: 'user' }], ['binary_sensor.x_door', 'off'], ['sensor.x_nozzle_size', '0.4'], ['sensor.x_nozzle_type', 'hardened_steel'], ['sensor.x_total_usage', '26.06'], ['sensor.x_part_fan_speed', '70'], ['sensor.x_exhaust_fan_speed', '0'], ['sensor.x_print_bed_type', 'textured_plate']]
+  const s = { ...states, ...map(...more.map(([id, v]) => st(id, v))) }, [p] = buildPrinters(s, { ...reg, entities: [...reg.entities, ...more.map(([id, , x]) => ent(id, 'p1', x))] }), facts = s => Object.fromEntries(printerFacts(p, s).map(f => [f.label, f.value]))
+  assert.equal(printerLit(p, s), true); assert.deepEqual(p.lights, [], 'a hidden light stays out of the list')
+  assert.deepEqual(facts(s), { Light: 'On', Door: 'Closed', Fans: 'Part 70%', Plate: 'Textured plate', 'Nozzle size': '0.4 mm hardened steel', 'Total use': '26 hours' })
+  assert.equal(printerLit(p, { ...s, 'light.x_chamber_light': st('light.x_chamber_light', 'off') }), false)
+  assert.equal(facts({ ...s, 'light.x_chamber_light': st('light.x_chamber_light', 'unavailable') }).Light, undefined)
+  for (const gone of ['offline', 'unavailable']) { const off = { ...s, 'sensor.x_print_status': st('sensor.x_print_status', gone) }; assert.equal(printerLit(p, off), false); assert.deepEqual(Object.keys(facts(off)), ['Nozzle size', 'Total use']) }
+  const [plain] = buildPrinters(states, reg); assert.deepEqual([printerLit(plain, states), printerFacts(plain, states)], [false, []])
 })
 
 test('a spool shows the color name Home Assistant gives, and none when there is none', () => {

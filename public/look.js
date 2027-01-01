@@ -1,11 +1,18 @@
-// The two looks of this page: Original, and a second one in /command/. Each browser remembers its own choice, and one sign-in works for both.
+// The looks of this page: Original, and JARVIS and Wizard, which are one page in two skins. Each browser remembers its own choice, and one sign-in works for all.
 const KEY = 'look'
-export const NAME = 'JARVIS'
-// The custom folder can give the second look another name, or leave it out: see docs/customize.md. null when it is left out.
-export const nameFrom = mine => { if (mine?.command === false) return null; const name = mine?.command?.name; return typeof name === 'string' && name.trim() ? name.trim().slice(0, 20) : NAME }
-export const wants = store => store.getItem(KEY) === 'command'
-export const about = name => `Only changes what this browser shows. ${name} works everywhere and shows the most at once on a tablet or computer.`
-export const address = look => look === 'command' ? '/command/' : '/'
+const HOMES = { original: '/', command: '/command/', wizard: '/wizard/' }, NAMES = { command: 'JARVIS', wizard: 'Wizard' }
+// What can be chosen, as [look, name]. The custom folder can give JARVIS and Wizard another name or leave them out: see docs/customize.md.
+// A home that left JARVIS out before Wizard existed wanted Original for everyone, so it gets Wizard only when it asks for it.
+export function looksFrom(mine) {
+  const named = look => { const own = mine?.[look]; if (own === false || look === 'wizard' && own === undefined && mine?.command === false) return []; const name = own?.name; return [[look, typeof name === 'string' && name.trim() ? name.trim().slice(0, 20) : NAMES[look]]] }
+  return [['original', 'Original'], ...named('command'), ...named('wizard')]
+}
+export const nameOf = (looks, look) => looks.find(([id]) => id === look)?.[1] || null
+export const isUsual = (look, name) => NAMES[look] === name
+// The chosen look, when it isn't Original.
+export const wants = store => { const look = store.getItem(KEY); return look !== 'original' && Object.hasOwn(HOMES, look ?? '') ? look : null }
+export const about = looks => `Only changes what this browser shows. ${looks.slice(1).map(([, name]) => name).join(' and ')} ${looks.length > 2 ? 'work everywhere and show' : 'works everywhere and shows'} the most at once on a tablet or computer.`
+export const address = look => HOMES[look] || '/'
 export function pick(look, hash = '') { localStorage.setItem(KEY, look); location.replace(address(look) + hash) }
-// Two buttons, the current one pressed. Both pages have a style for `seg`.
-export const lookButtons = (el, now, name) => el('div', { className: 'seg look-pick', role: 'group', 'aria-label': 'What this page looks like' }, ...[['original', 'Original'], ['command', name]].map(([look, label]) => el('button', { type: 'button', textContent: label, 'aria-pressed': String(look === now), onclick: () => { if (look !== now) pick(look) } })))
+// One button for each, the current one pressed. Both pages have a style for `seg`.
+export const lookButtons = (el, now, looks) => el('div', { className: 'seg look-pick', role: 'group', 'aria-label': 'What this page looks like' }, ...looks.map(([look, label]) => el('button', { type: 'button', textContent: label, 'aria-pressed': String(look === now), onclick: () => { if (look !== now) pick(look) } })))

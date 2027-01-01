@@ -18,7 +18,7 @@ The [version log](../CHANGELOG.md) says when each part was added. A tab shows on
 
 ## JARVIS, the second look
 
-Everyone chooses Original or JARVIS for their own browser, when they sign in or in Settings. It works on a phone, a tablet and a computer. [More about it](jarvis.md)
+Everyone chooses Original, JARVIS or [Wizard](wizard.md) for their own browser, when they sign in or in Settings. It works on a phone, a tablet and a computer. [More about it](jarvis.md)
 
 | Part | What it does |
 |---|---|
@@ -29,11 +29,26 @@ Everyone chooses Original or JARVIS for their own browser, when they sign in or 
 
 ![JARVIS, with made-up data](images/jarvis.png)
 
+## Wizard, the third look
+
+The same page as JARVIS in an old castle, on a phone, a tablet and a computer. [More about it](wizard.md)
+
+| Part | What it does |
+|---|---|
+| **The castle** | As many of its windows are lit as lights at home. It is day or night there as outside, with the rain, snow or fog of your weather report |
+| **Enchanted Map** | Your own floor pictures on parchment, with your devices on them |
+| **Everything else** | The assistant and all pages of JARVIS, and also Sleep Number with past nights and every temperature |
+| **Creatures** | An owl, a cat, a dragon and others visit the page or room they belong to. They never press anything, and can be turned off |
+| **Colors** | Midnight, Ruby, Emerald, Sapphire or Amber, for each browser |
+
+![Wizard, with made-up data](images/wizard.webp)
+
 ## Equipment with its own tab or card
 
 | Part | What it does |
 |---|---|
 | **Bambu Lab printers** | Progress, temperatures, filament by unit with color names, and each printer's power plug. Turning a plug off asks first and says if a print would end |
+| **Printer pictures** | The X1 Carbon, P1S and H3C as they look, with the inside lit while the printer's light is on. Beside them the temperatures, door, fans, plate, nozzle and total use |
 | **Printer energy** | Any day, week, month or year, by hour, day, week or month, and when the power was on and off |
 | **Enphase solar** | All inverters added together, power now, and energy for any day, week, month or year. The Envoy's own figures are shown separately |
 | **Sleep Number beds** | Each side with its sleeper, position, presets and controls, and past nights with sleep score, restful and restless time |
