@@ -14,6 +14,7 @@ import { fridgeNow } from '/fridge.js'
 import { ahead, asksFor, carried, press, refused, settle } from '/pressed.js'
 import * as set from '/settings.js'
 import { fold, many } from '/folds.js'
+import { aboutLogo, loadLogo, logoSettings, logoState, openLogo } from '/logoview.js'
 import { doorsOn } from '/map.js'
 import { noteDoor, WALKS } from '/steps.js'
 import { cardsOf, startOf, drawn, homeFor, tabsOf } from '/custom.js'
@@ -964,6 +965,7 @@ function settingsPage() {
   const panel = (heading, state, about, ...kids) => el('section', { className: 'panel' }, fold(el, { id: heading.toLowerCase(), title: heading, state }, el('p', { className: 'sum', textContent: about }), ...kids))
   return [title, el('p', { className: 'lead', textContent: 'Only administrators see this tab. What you choose applies to everyone who signs in here, and is saved as you go.' }), versionLine(forUpdates),
     el('div', { className: 'set' }, panel('Name', settings.name || 'Not set', 'Shown at the top of the page.', el('div', { className: 'option' }, el('label', { htmlFor: 'set-name', textContent: 'Name of your home' }), name)),
+      panel('Logo', logoState(), aboutLogo, ...logoSettings(forCalendar)),
       looksHere.length > 1 ? panel('Look', 'Original', aboutLook(looksHere), lookButtons(el, 'original', looksHere)) : '',
       panel('Equipment', `${found.length} found${off ? `, ${off} turned off` : ''}`, 'These get their own tab or card once Home Assistant has them. Turned off, their devices are listed with their rooms like any other.', gear),
       panel('Calendar', calendarState(), 'Optional. Shows an Apple, Google or public calendar, or any other calendar in Home Assistant.', ...calendarSettings(forCalendar)),
@@ -1102,8 +1104,9 @@ async function start() {
   if (wants(localStorage)) return location.replace(lookAddress(wants(localStorage)) + location.hash)
   auth = currentLogin()
   if (!auth) return signInPage()
+  openLogo()
   main.replaceChildren(el('p', { className: 'lead', textContent: 'Connecting to Home Assistant…' }))
-  try { conn = await createConnection({ auth, setupRetry: 2 }); await Promise.all([registries(), whoAmI(), loadSettings(), loadMap(), loadCustom(), loadCalendar(auth)]) }
+  try { conn = await createConnection({ auth, setupRetry: 2 }); await Promise.all([registries(), whoAmI(), loadSettings(), loadMap(), loadCustom(), loadCalendar(auth), loadLogo(auth)]) }
   catch (e) {
     if (e === ERR_INVALID_AUTH) { forget(); return signInPage('Your sign-in ended. Sign in again.') }
     main.replaceChildren(el('p', { className: 'lead', textContent: 'Home Assistant could not be reached. Check that it is running and that remote access is on.' }), el('div', { className: 'controls' }, el('button', { className: 'go', textContent: 'Try again', onclick: () => location.reload() }), el('button', { textContent: 'Sign in again', onclick: () => { forget(); signInPage() } })))

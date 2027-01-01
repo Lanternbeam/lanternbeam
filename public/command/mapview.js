@@ -14,25 +14,36 @@ import { el, say as text, svg } from '/command/ui.js'
 import { picks as choices, soft } from '/command/controls.js'
 import { leftCameras } from '/command/cams.js'
 import { stationOf } from '/command/station.js'
+import { linesOf } from '/command/plan.js'
 import { skin } from '/command/skin.js'
 
 // What is open now. It outlasts a redraw of the page.
 const now = { floor: null, area: null }
 export const openAt = area => { now.area = area || null }
 
-// The drawing of one floor. A plan with dark lines on white lies over the rooms as lines of light. Any other picture would hide the station, so only its outlines are used.
 const box = ([x, y, width, height], more = {}) => svg('rect', { x, y, width, height, ...more })
-function stationDrawing(floor) {
-  const s = stationOf(floor, !!live.kit.solar), [cx, cy] = s.middle, layer = (name, ...kids) => svg('g', { class: name }, ...kids), all = name => layer(name, ...s.rooms.map(r => box(r)))
-  const node = svg('svg', { viewBox: `0 0 ${s.wide} ${s.high}`, class: 'station' }, layer('st-stars', ...s.stars.map(([x, y, r]) => svg('circle', { cx: x, cy: y, r }))), layer('st-orbit', ...s.orbits.map(r => svg('circle', { cx, cy, r }))),
+// The picture of a floor as lines in the color of the look, and which part of it is drawn. Done here dot by dot: Safari ignores a filter on a picture inside a drawing.
+const lit = new Map()
+function linesIn(plan, color) {
+  const key = `${plan} ${color}`
+  if (!lit.has(key)) lit.set(key, pictureOf(plan, (act, body) => planPost(live.auth, act, body)).then(async p => {
+    const img = new Image(); img.src = p.url; await img.decode()
+    const sheet = el('canvas', { width: img.naturalWidth, height: img.naturalHeight }), pen = sheet.getContext('2d', { willReadFrequently: true })
+    pen.fillStyle = '#fff'; pen.fillRect(0, 0, sheet.width, sheet.height); pen.drawImage(img, 0, 0)
+    const { dots, box: drawn } = linesOf(pen.getImageData(0, 0, sheet.width, sheet.height).data, sheet.width, sheet.height)
+    pen.putImageData(new ImageData(dots, sheet.width), 0, 0); pen.globalCompositeOperation = 'source-in'; pen.fillStyle = color; pen.fillRect(0, 0, sheet.width, sheet.height)
+    return { url: URL.createObjectURL(await new Promise((ok, no) => sheet.toBlob(b => b ? ok(b) : no(new Error('No picture'))))), drawn: drawn || [0, 0, 1, 1] }
+  }).catch(e => { lit.delete(key); throw e }))
+  return lit.get(key)
+}
+
+// The drawing of one floor: the whole picture as lines of light in the hull, with the rooms on it. Without `lines`, only the rooms' outlines.
+function stationDrawing(floor, lines) {
+  const s = stationOf(floor, !!live.kit.solar, lines?.drawn), [cx, cy] = s.middle, layer = (name, ...kids) => svg('g', { class: name }, ...kids), all = name => layer(name, ...s.rooms.map(r => box(r))), around = name => layer(name, ...s.hull.map(r => box(r)))
+  return svg('svg', { viewBox: `0 0 ${s.wide} ${s.high}`, class: `station${lines ? ' drawn' : ''}` }, layer('st-stars', ...s.stars.map(([x, y, r]) => svg('circle', { cx: x, cy: y, r }))), layer('st-orbit', ...s.orbits.map(r => svg('circle', { cx, cy, r }))),
     layer('st-truss', ...s.truss.map(([from, y, to]) => svg('path', { d: `M${from} ${y - 7}H${to}M${from} ${y + 7}H${to}` }))), layer('st-wings', ...s.wings.map(w => box(w)), svg('path', { d: s.wings.map(([x, y, w, h]) => `M${x + w / 2} ${y}v${h}` + [1, 2, 3, 4, 5].map(i => `M${x} ${y + h * i / 6}h${w}`).join('')).join('') || 'M0 0' })),
-    all('st-hull-edge'), all('st-hull'), all('st-ribs'), all('st-field'), all('st-deck'))
-  if (floor.pale) {
-    const id = `st-clip-${floor.id}`, image = svg('image', { width: s.wide, height: s.high, preserveAspectRatio: 'none', 'clip-path': `url(#${id})`, class: 'st-plan' })
-    node.append(svg('clipPath', { id }, ...s.rooms.map(r => box(r))), image)
-    pictureOf(floor.plan, (act, body) => planPost(live.auth, act, body)).then(p => image.setAttribute('href', p.url), () => image.remove())
-  }
-  node.append(all('st-glow wide'), all('st-glow'), all('st-walls')); return node
+    around('st-hull-edge'), around('st-hull'), around('st-ribs'), around('st-field'), all('st-deck'),
+    ...lines ? [svg('image', { width: s.wide, height: s.high, preserveAspectRatio: 'none', class: 'st-plan', href: lines.url })] : [], all('st-glow wide'), all('st-glow'), all('st-walls'))
 }
 
 // `home` has rooms(), roomView(room), forget(mark), marked(), address(area) and open(page).
@@ -70,6 +81,11 @@ export function mapPage(home) {
     const img = el('img', { alt: '', draggable: false }); stage.classList.remove('lost', 'shown'); sheet.classList.toggle('pale', !!floor.pale)
     pictureOf(floor.plan, (act, body) => planPost(live.auth, act, body)).then(p => { if (shownPlan === floor.id) { img.src = p.url; stage.classList.add('shown') } }, () => { if (shownPlan === floor.id) { shownPlan = null; stage.classList.add('lost') } })
     return img
+  }
+  // The station waits for its picture, so it doesn't grow while you look at it. If the picture can't be had, the rooms still make one.
+  function planStation(floor) {
+    const put = lines => { if (shownPlan === floor.id) { sheet.replaceChildren(stationDrawing(floor, lines)); stage.classList.toggle('lost', !lines) } }
+    stage.classList.remove('lost'); sheet.replaceChildren(); linesIn(floor.plan, getComputedStyle(document.documentElement).getPropertyValue('--plan').trim()).then(put, () => put(null))
   }
   function fit(still) {
     const floor = floorNow(), wide = stage.clientWidth, high = stage.clientHeight
@@ -121,7 +137,7 @@ export function mapPage(home) {
     const floor = floorNow(); onStage = []
     shapes.replaceChildren(); walks.replaceChildren(); marks.replaceChildren(); whole.hidden = !now.area
     if (!floor) return
-    if (shownPlan !== floor.id) { shownPlan = floor.id; sheet.replaceChildren(skin.plan ? planPicture(floor) : stationDrawing(floor)) }
+    if (shownPlan !== floor.id) { shownPlan = floor.id; if (skin.plan) sheet.replaceChildren(planPicture(floor)); else planStation(floor) }
     sheet.setAttribute('aria-label', `Floor plan, ${floor.name}`)
     const allDoors = map.doorsOn(plan(), home.rooms(), live.states, live.reg, live.kit)
     for (const placedRoom of floor.rooms) {

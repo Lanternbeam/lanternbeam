@@ -2,13 +2,14 @@ import { homeAddress } from './address.mjs'
 import { whoIs } from './activity.mjs'
 import { checkedCalendar, connect } from './calendar.mjs'
 import { openLine } from './line.mjs'
+import { checkedLogo, MOST_LOGO } from './logo.mjs'
 import { checkedMap, checkedPlan, isPlan, MOST_PLAN } from './map.mjs'
 import { checked } from './settings.mjs'
 import { latest } from './updates.mjs'
 export { Activity } from './activity.mjs'
 
 // Passes a sign-in from the page to Home Assistant, which only accepts one from its own pages.
-// The password and code go straight on and are never stored or logged. Also keeps the record of visits, which cameras view only people see, the choices in the Settings tab, which calendars are shown, and the map of the home. Everything else is static files.
+// The password and code go straight on and are never stored or logged. Also keeps the record of visits, which cameras view only people see, the choices in the Settings tab, which calendars are shown, the logo, and the map of the home. Everything else is static files.
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'" } })
 const text = v => typeof v === 'string' && v.length > 0 && v.length <= 1024
 
@@ -72,6 +73,16 @@ async function plan(act, input, request, env) {
   const picture = checkedPlan(input)
   return picture ? json(await record(env, { act: 'addPlan', ...picture })) : json({ error: 'Not allowed.' }, 400)
 }
+// The logo an administrator chose. It may hold a name, so it isn't among the site's own files either. Saving null goes back to the one in the custom folder.
+async function logo(act, input, request, env) {
+  if (!(await env.ACTIVITY_LIMIT.limit({ key: `logo-${act}:${request.headers.get('CF-Connecting-IP')}` })).success) return json({ error: 'Too many requests.' }, 429)
+  const who = await asker(request, env)
+  if (!who) return json({ error: 'Sign in first.' }, 401)
+  if (act === 'read') return json(await record(env, { act: 'logo' }))
+  if (!who.admin) return json({ error: 'Only administrators can change this.' }, 403)
+  const picture = checkedLogo(input.logo)
+  return picture || input.logo === null ? json(await record(env, { act: 'wear', logo: picture })) : json({ error: 'Not allowed.' }, 400)
+}
 // Which calendars are shown. What a calendar holds is never kept here: the page reads it from Home Assistant. Connecting one passes the sign-in on to Home Assistant, which checks for itself that an administrator asks.
 async function calendar(act, input, request, env) {
   if (!(await env[act === 'connect' ? 'LOGIN_LIMIT' : 'ACTIVITY_LIMIT'].limit({ key: `calendar-${act}:${request.headers.get('CF-Connecting-IP')}` })).success) return json({ error: 'Too many requests.', problem: 'Too many tries. Wait a minute, then try again.' }, 429)
@@ -92,14 +103,14 @@ async function updates(act, input, request, env) {
   const { version, log, versions = [], failed } = await latest((await record(env, { act: 'release' })).release, release => record(env, { act: 'noteRelease', release }), input.again === true)
   return json({ version, log, versions, failed: !!failed })
 }
-const PARTS = { updates, calendar, activity, cameras, settings, map: mapOf, plan }
+const PARTS = { updates, calendar, activity, cameras, settings, map: mapOf, plan, logo }
 // The longest message each part takes. A map holds many places, and a plan is a picture.
-const LONGEST = { '/map/save': 131072, '/plan/save': MOST_PLAN + 200 }
+export const LONGEST = { '/map/save': 131072, '/plan/save': MOST_PLAN + 200, '/logo/save': MOST_LOGO + 200 }
 
 export default {
   async fetch(request, env) {
     const { pathname, origin } = new URL(request.url)
-    const [, part, act] = pathname.match(/^\/(activity)\/(start|beat|read)$/) || pathname.match(/^\/(cameras|settings|map|plan|calendar)\/(read|save)$/) || pathname.match(/^\/(calendar)\/(connect)$/) || pathname.match(/^\/(updates)\/(read)$/) || []
+    const [, part, act] = pathname.match(/^\/(activity)\/(start|beat|read)$/) || pathname.match(/^\/(cameras|settings|map|plan|calendar|logo)\/(read|save)$/) || pathname.match(/^\/(calendar)\/(connect)$/) || pathname.match(/^\/(updates)\/(read)$/) || []
     if (pathname !== '/login' && !act) return new Response('Not found', { status: 404 })
     if (request.method !== 'POST') return json({ error: 'Not allowed.' }, 405)
     if (request.headers.get('Origin') !== origin || !request.headers.get('Content-Type')?.startsWith('application/json')) return json({ error: 'Not allowed.' }, 403)

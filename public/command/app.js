@@ -19,6 +19,7 @@ import { ask as askHome, listen, wordsFor } from '/command/assist.js'
 import { microphone, micWords } from '/command/mic.js'
 import { check, guarded } from '/command/guard.js'
 import { skin } from '/command/skin.js'
+import { loadLogo, openLogo, showLogo } from '/logoview.js'
 import { fridgeCard, sleepPage, tempsPage } from '/command/rest.js'
 import { areaChart, art, barList, el, icon, say } from '/command/ui.js'
 import * as h from '/command/house.js'
@@ -315,7 +316,7 @@ const has = to => to === 'map' ? !!me?.is_admin || !!live.map?.floors.length : t
 function shell() {
   frame.home = el('small'); frame.clock = el('time'); frame.link = el('span', { className: 'link', role: 'status' }); frame.main = el('main')
   frame.tabs = TABS.map(([to, name, sign, plain]) => el('button', { onclick: () => go(to), 'aria-label': plain && plain !== name ? `${name}, ${plain}` : null }, icon(sign), plain ? el('span', {}, el('span', { textContent: name }), el('small', { textContent: plain })) : el('span', { textContent: name })))
-  app.replaceChildren(el('header', { className: 'top' }, el('a', { href: HOME, className: 'brand', onclick: e => { e.preventDefault(); go('dash') } }, el('img', { src: '/custom/logo.svg', alt: '', width: 40, height: 40 }), el('span', {}, el('b', { textContent: brand() }), frame.home)), el('div', { className: 'status' }, frame.clock, el('span', { className: 'now' }, frame.link, el('small', { textContent: `Version ${running}` }), updateBadge({ el, open: () => go('settings') }, 'Update')))), frame.main, el('nav', { className: 'dock', 'aria-label': 'Pages' }, frame.tabs)); tick()
+  app.replaceChildren(el('header', { className: 'top' }, el('a', { href: HOME, className: 'brand', onclick: e => { e.preventDefault(); go('dash') } }, el('img', { src: '/custom/logo.svg', alt: '', width: 40, height: 40 }), el('span', {}, el('b', { textContent: brand() }), frame.home)), el('div', { className: 'status' }, frame.clock, el('span', { className: 'now' }, frame.link, el('small', { textContent: `Version ${running}` }), updateBadge({ el, open: () => go('settings') }, 'Update')))), frame.main, el('nav', { className: 'dock', 'aria-label': 'Pages' }, frame.tabs)); showLogo(); tick()
 }
 const outline = () => [page, room, viewOnly, !!live.map?.floors.length, Object.keys(states).length].join('|')
 function build(keep = false) {
@@ -377,7 +378,8 @@ async function start() {
   const mine = await import('/custom/custom.js').catch(() => null); looks = looksFrom(mine); name = nameOf(looks, skin.id); begin = startOf(mine)
   if (!name) return pick('original', location.hash);
   skin.begin?.({ choices, choose, notice }); auth = currentLogin(); if (!auth) return signInPage()
-  try { conn = await createConnection({ auth, setupRetry: 2 }); live.settings = withDefaults(null, begin); await Promise.all([registries(), whoAmI(), loadPipelines(), loadSettings(), loadCalendar(auth)]) }
+  openLogo()
+  try { conn = await createConnection({ auth, setupRetry: 2 }); live.settings = withDefaults(null, begin); await Promise.all([registries(), whoAmI(), loadPipelines(), loadSettings(), loadCalendar(auth), loadLogo(auth)]) }
   catch (e) {
     if (e === ERR_INVALID_AUTH) { forget(); return signInPage('Your sign-in ended. Sign in again.') }
     return app.replaceChildren(el('div', { className: 'opening' }, el('p', { textContent: 'Home Assistant could not be reached. Check that it is running and that remote access is on.' }), el('button', { className: 'btn go', textContent: 'Try again', onclick: () => location.reload() }), el('button', { className: 'btn', textContent: 'Sign in again', onclick: () => { forget(); signInPage() } })))

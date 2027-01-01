@@ -22,7 +22,7 @@ It is Home Assistant's own assistant, so nothing else has to be set up or paid f
 
 ## The map
 
-JARVIS draws your home as a space station from the rooms you outlined in Original. [Set up your map](map.md) there first. A plan with dark lines on white also shows inside the rooms. Any other picture is left out, because it would cover the station.
+JARVIS draws your home as a space station around your whole floor picture. [Set up your map](map.md) in Original first. The picture is drawn in lines of light, whatever its colors: what differs from the paper shines. A clean drawing works best, and a photo or a plan with colored areas looks busier. Rooms without an outline show too, but only the ones with an outline light up and open.
 
 ![The map in JARVIS, with made-up data](images/jarvis-map.png)
 
