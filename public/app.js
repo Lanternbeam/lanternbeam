@@ -309,7 +309,7 @@ function dashPage() {
   }
   for (const card of cards) panels.push(...drawn(card, customHome(), customFailed('A card of your own')))
   const live = motionCameras()
-  return [el('h1', { textContent: 'Dashboard' }), ...top ? [top] : [], ...live ? [live] : [], ...panels.length ? [el('div', { className: 'rooms dash' }, ...panels)] : top || live ? [] : [el('p', { className: 'lead', textContent: 'Home Assistant has nothing to show here yet.' })]]
+  return [el('h1', { textContent: 'Dashboard' }), el('p', { className: 'when', textContent: `Version ${set.VERSION}` }), ...top ? [top] : [], ...live ? [live] : [], ...panels.length ? [el('div', { className: 'rooms dash' }, ...panels)] : top || live ? [] : [el('p', { className: 'lead', textContent: 'Home Assistant has nothing to show here yet.' })]]
 }
 
 // Live video of each camera that saw motion in the last 10 minutes. A camera keeps its place while it is shown, so its video isn't disturbed.
@@ -955,13 +955,13 @@ function settingsPage() {
   const link = settings.links, label = el('input', { type: 'text', id: 'link-name', maxLength: 30, required: true, autocomplete: 'off', placeholder: 'Router' }), address = el('input', { type: 'url', id: 'link-url', maxLength: 300, required: true, pattern: 'https?://.+', title: 'An address that starts with https:// or http://', placeholder: 'https://', autocomplete: 'off' })
   const add = el('form', { className: 'add', onsubmit: e => { e.preventDefault(); saveSettings({ links: [...settings.links, { name: label.value.trim(), url: address.value.trim() }] }) } }, el('div', {}, el('label', { htmlFor: 'link-name', textContent: 'Name' }), label), el('div', {}, el('label', { htmlFor: 'link-url', textContent: 'Address' }), address), el('button', { textContent: 'Add link' }))
   const panel = (heading, about, ...kids) => el('section', { className: 'panel' }, el('h2', { textContent: heading }), el('p', { className: 'sum', textContent: about }), ...kids)
-  return [title, el('p', { className: 'lead', textContent: 'Only administrators see this tab. What you choose applies to everyone who signs in here, and is saved as you go.' }),
+  return [title, el('p', { className: 'lead', textContent: 'Only administrators see this tab. What you choose applies to everyone who signs in here, and is saved as you go.' }), el('p', { className: 'when', textContent: `Lanternbeam version ${set.VERSION}` }),
     el('div', { className: 'set' }, panel('Name', 'Shown at the top of the page.', el('div', { className: 'option' }, el('label', { htmlFor: 'set-name', textContent: 'Name of your home' }), name)),
       looksHere.length > 1 ? panel('Look', aboutLook(looksHere), lookButtons(el, 'original', looksHere)) : '',
       panel('Equipment', 'These get their own tab or card once Home Assistant has them. Turned off, their devices are listed with their rooms like any other.', gear),
-      panel('Calendar', 'Optional. Shows an Apple or Google calendar, or any other calendar in Home Assistant.', ...calendarSettings(forCalendar)),
+      panel('Calendar', 'Optional. Shows an Apple, Google or public calendar, or any other calendar in Home Assistant.', ...calendarSettings(forCalendar)),
       homeMap?.floors.length ? panel('Map', 'Footprints walk around in a room while something moves there. New motion starts the time again. A door that opens or closes counts too.', pickOne('set-walk', 'Footprints stay after motion', WALKS.map(n => [String(n), `${n} seconds`]), String(settings.walk), v => saveSettings({ walk: Number(v) })), ...doorPicks) : '',
-      panel('Links', `Up to ${set.MOST_LINKS} links to other pages, shown at the top.`, link.length ? el('ul', {}, ...link.map((l, i) => el('li', { className: 'row' }, el('div', { className: 'who' }, el('span', { className: 'name', textContent: l.name }), el('span', { className: 'note', textContent: l.url })), el('button', { textContent: 'Remove', 'aria-label': `Remove ${l.name}`, onclick: () => saveSettings({ links: settings.links.filter((_, n) => n !== i) }) })))) : null, link.length < set.MOST_LINKS ? add : null)), el('p', { className: 'when', textContent: `Lanternbeam ${set.VERSION}` })]
+      panel('Links', `Up to ${set.MOST_LINKS} links to other pages, shown at the top.`, link.length ? el('ul', {}, ...link.map((l, i) => el('li', { className: 'row' }, el('div', { className: 'who' }, el('span', { className: 'name', textContent: l.name }), el('span', { className: 'note', textContent: l.url })), el('button', { textContent: 'Remove', 'aria-label': `Remove ${l.name}`, onclick: () => saveSettings({ links: settings.links.filter((_, n) => n !== i) }) })))) : null, link.length < set.MOST_LINKS ? add : null))]
 }
 
 const PAGES = { dash: dashPage, rooms: roomsPage, map: drawMap, lights: lightsPage, temps: tempsPage, printers: printersPage, solar: solarPage, bed: bedPage, people: peoplePage, settings: settingsPage, calendar: () => [el('h1', { textContent: 'Calendar' }), calendarPage(forCalendar)] }

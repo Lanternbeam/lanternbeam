@@ -8,7 +8,7 @@ The calendar is optional and off until an administrator turns it on. It shows to
 
 Open **Settings**, go to **Calendar** and turn on **Show a calendar**.
 
-## 2. Connect Apple or Google
+## 2. Connect a calendar
 
 You need to be an administrator. If your calendar is already in Home Assistant, skip this step.
 
@@ -31,6 +31,15 @@ Anyone who has that address can read the calendar, so treat it like a password. 
 
 Home Assistant fetches a calendar with an address once a day. While an administrator or another person who may control the home has the calendar open here, the page asks for it again every 15 minutes. Google itself can also take a while to put a change in that address. If you need changes sooner, connect Home Assistant's own [Google Calendar](https://www.home-assistant.io/integrations/google/) integration. It takes more steps, and its calendars can be chosen here too.
 
+### Public calendar
+
+For holidays, a team's games, a school or anything else that is published for everyone to follow.
+
+1. On the calendar's page, look for **Subscribe**, **iCal** or **Add to calendar**, and copy its link. It starts with `webcal://` or ends with `.ics`. For a calendar that someone shared publicly from an iPhone or Mac, that is the link they send.
+2. In Settings here, choose **Public calendar**, give it a name and paste the link.
+
+It has to work without a sign-in and over a secure connection (https). Home Assistant fetches it as often as a Google address, see above.
+
 ## 3. Choose what to show
 
 Each calendar Home Assistant has is a switch under **Calendars to show**. Nothing is shown until you turn one on. What you turn on is shown to everyone who signs in here and isn't view only.
@@ -50,13 +59,14 @@ What you enter goes once, over the secure connection, through this page's own se
 
 ## Disconnect
 
-In Home Assistant, open **Settings, Devices & services**, choose **CalDAV** or **Remote calendar** and delete the entry. Then remove the app-specific password at Apple, or reset the secret address at Google. To only hide the calendar, turn off **Show a calendar**.
+In Home Assistant, open **Settings, Devices & services**, choose **CalDAV** or **Remote calendar** and delete the entry. For Apple or Google, then remove the app-specific password at Apple, or reset the secret address at Google. To only hide the calendar, turn off **Show a calendar**.
 
 ## If something is wrong
 
 | What you see | What to do |
 |---|---|
 | "Apple did not accept that" | Check the email address and make a new app-specific password |
+| "No calendar answered at that link" | Open the link in a browser. It should download a file. If it shows a page, look there for another link that says iCal, ICS or webcal |
 | "Your Home Assistant is too old for this" | Update Home Assistant |
 | "This calendar is already connected" | Turn it on under **Calendars to show** |
 | "Not up to date" with a calendar's name | Home Assistant can't reach it now. Look under **Settings, Devices & services** there |

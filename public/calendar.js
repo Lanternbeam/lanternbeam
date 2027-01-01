@@ -9,7 +9,7 @@ export const VIEWS = [['day', 'Day'], ['week', 'Week'], ['month', 'Month']]
 export const COLORS = 6
 
 // Where a calendar comes from, by the integration that made it.
-const FROM = { caldav: 'Apple or other CalDAV', google: 'Google', remote_calendar: 'Google or other address', local_calendar: 'Kept in Home Assistant', holiday: 'Public holidays' }
+const FROM = { caldav: 'Apple or other CalDAV', google: 'Google', remote_calendar: 'Google or calendar link', local_calendar: 'Kept in Home Assistant', holiday: 'Public holidays' }
 export function listCalendars(states, reg) {
   const entries = new Map(reg.entities.map(e => [e.entity_id, e]))
   return Object.keys(states).filter(id => domainOf(id) === 'calendar' && !entries.get(id)?.hidden_by && !entries.get(id)?.disabled_by)
@@ -107,6 +107,16 @@ export function googleFields({ name, url }) {
   if (!called) return { problem: 'Give this calendar a name.' }
   if (!isGoogle(address)) return { problem: 'That is not the secret address. It starts with https://calendar.google.com/calendar/ical/ and ends with .ics.' }
   return { kind: 'google', name: called.slice(0, 40), url: address }
+}
+// Any calendar that is published at an address, such as holidays or a team. Home Assistant reads it, over a secure connection only.
+export function linkFields({ name, url }) {
+  const called = String(name || '').trim(), address = String(url || '').trim().replace(/^(webcals?|http):/i, 'https:')
+  if (!called) return { problem: 'Give this calendar a name.' }
+  if (!isLink(address)) return { problem: 'That is not a calendar link. It starts with webcal:// or https://. Copy the whole link from “Subscribe” or “iCal” on the calendar’s page.' }
+  return { kind: 'link', name: called.slice(0, 40), url: address }
+}
+function isLink(v) {
+  try { const u = new URL(v); return u.protocol === 'https:' && !u.username && !u.password && u.hostname.includes('.') && v.length <= 1000 } catch { return false }
 }
 export function isGoogle(v) {
   try { const u = new URL(v); return u.origin === 'https://calendar.google.com' && !u.username && !u.password && /^\/calendar\/ical\/[^/]+\/(private-[^/]+|public)\/(basic|full)\.ics$/.test(u.pathname) && v.length <= 500 } catch { return false }
