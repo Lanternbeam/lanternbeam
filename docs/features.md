@@ -76,8 +76,8 @@ The same page as JARVIS in an old castle, on a phone, a tablet and a computer. [
 |---|---|
 | **Settings tab** | The name, links, equipment, plugs, bed sides and how long footprints stay on the map, without code |
 | **Custom folder** | Your own logo, colors, cards and tabs. Updates never touch it |
-| **Version number** | On the dashboard and at the top of Settings, in every look, so you can see which version your copy runs |
-| **Updates** | Your copy looks for a new version once a week and offers it. Your changes are kept, and a clash is reported instead of overwritten |
+| **Version number** | On the dashboard and at the top of Settings, in every look, so you can see which version your copy runs. When a newer one is out, administrators see it there, with what is new and how to update |
+| **Updates** | Your copy looks for a new version once a week and offers it. You can also choose any other version, and go back to an older one. Your changes are kept, and a clash is reported instead of overwritten |
 | **Two ways to run it** | On Cloudflare, or at home with Docker or Node |
 | **Claude and ChatGPT** | Ask about your home in a chat through Home Assistant's own connection. The page doesn't need it |
 

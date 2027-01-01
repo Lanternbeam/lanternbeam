@@ -26,7 +26,7 @@ export class Activity {
 
   // Only the Worker can reach this, after it has checked who is asking.
   async fetch(request) {
-    const input = await request.json(), act = { start: this.start, beat: this.beat, read: this.read, cameras: this.cameras, allow: this.allow, settings: this.settings, set: this.set, map: this.map, draw: this.draw, plan: this.plan, addPlan: this.addPlan, calendar: this.calendar, mark: this.mark }[input.act]
+    const input = await request.json(), act = { start: this.start, beat: this.beat, read: this.read, cameras: this.cameras, allow: this.allow, settings: this.settings, set: this.set, map: this.map, draw: this.draw, plan: this.plan, addPlan: this.addPlan, calendar: this.calendar, mark: this.mark, release: this.release, noteRelease: this.noteRelease }[input.act]
     return Response.json(act ? act.call(this, input) : {})
   }
 
@@ -55,6 +55,13 @@ export class Activity {
   mark({ calendar }) {
     this.keep('calendar', calendar)
     return this.calendar()
+  }
+
+  // The newest release of Lanternbeam and when GitHub was asked, so it isn't asked for every visit.
+  release() { return { release: this.kept('release') } }
+  noteRelease({ release }) {
+    this.keep('release', release)
+    return this.release()
   }
 
   // Pictures that no floor uses any more go when the map is saved. A new one gets an hour, because its floor is saved right after it.

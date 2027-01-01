@@ -11,6 +11,7 @@ import { card, deviceRow, extra, reading, toggle } from '/command/controls.js'
 import { solarPage } from '/command/energy.js'
 import { mapPage, openAt } from '/command/mapview.js'
 import { calendarHere, calendarPage, loadCalendar, todayCard, todayHere } from '/calview.js'
+import { lookForUpdate, running, updateBadge } from '/updateview.js'
 import { forgetPeople, peoplePage } from '/command/people.js'
 import { plugSwitch, printersPage } from '/command/printers.js'
 import { forCalendar, loadSettings, settingsPage } from '/command/settings.js'
@@ -28,7 +29,7 @@ import { byFloor } from '/lights.js'
 import { period } from '/periods.js'
 import { accessCheck, isRefusal } from '/people.js'
 import { withoutHidden } from '/cameras.js'
-import { VERSION, equipment, withDefaults } from '/settings.js'
+import { equipment, withDefaults } from '/settings.js'
 import { noteDoor } from '/steps.js'
 import { ahead, asksFor, carried, press, refused, settle } from '/pressed.js'
 import { readHumidity, readTemp, showHumidity, showTemp } from '/temperature.js'
@@ -312,7 +313,7 @@ const has = to => to === 'map' ? !!me?.is_admin || !!live.map?.floors.length : t
 function shell() {
   frame.home = el('small'); frame.clock = el('time'); frame.link = el('span', { className: 'link', role: 'status' }); frame.main = el('main')
   frame.tabs = TABS.map(([to, name, sign, plain]) => el('button', { onclick: () => go(to), 'aria-label': plain && plain !== name ? `${name}, ${plain}` : null }, icon(sign), plain ? el('span', {}, el('span', { textContent: name }), el('small', { textContent: plain })) : el('span', { textContent: name })))
-  app.replaceChildren(el('header', { className: 'top' }, el('a', { href: HOME, className: 'brand', onclick: e => { e.preventDefault(); go('dash') } }, el('img', { src: '/custom/logo.svg', alt: '', width: 40, height: 40 }), el('span', {}, el('b', { textContent: brand() }), frame.home)), el('div', { className: 'status' }, frame.clock, el('span', { className: 'now' }, frame.link, el('small', { textContent: `Version ${VERSION}` })))), frame.main, el('nav', { className: 'dock', 'aria-label': 'Pages' }, frame.tabs)); tick()
+  app.replaceChildren(el('header', { className: 'top' }, el('a', { href: HOME, className: 'brand', onclick: e => { e.preventDefault(); go('dash') } }, el('img', { src: '/custom/logo.svg', alt: '', width: 40, height: 40 }), el('span', {}, el('b', { textContent: brand() }), frame.home)), el('div', { className: 'status' }, frame.clock, el('span', { className: 'now' }, frame.link, el('small', { textContent: `Version ${running}` }), updateBadge({ el, open: () => go('settings') }, 'Update')))), frame.main, el('nav', { className: 'dock', 'aria-label': 'Pages' }, frame.tabs)); tick()
 }
 const outline = () => [page, room, viewOnly, !!live.map?.floors.length, Object.keys(states).length].join('|')
 function build(keep = false) {
@@ -379,7 +380,7 @@ async function start() {
     if (e === ERR_INVALID_AUTH) { forget(); return signInPage('Your sign-in ended. Sign in again.') }
     return app.replaceChildren(el('div', { className: 'opening' }, el('p', { textContent: 'Home Assistant could not be reached. Check that it is running and that remote access is on.' }), el('button', { className: 'btn go', textContent: 'Try again', onclick: () => location.reload() }), el('button', { className: 'btn', textContent: 'Sign in again', onclick: () => { forget(); signInPage() } })))
   }
-  shell(); setOnline(true); header(); record(); if (page === 'map') openAt(room); loadMap(); if (viewOnly) loadAllowed().then(() => { if (kit) { shape = ''; refresh() } })
+  shell(); setOnline(true); header(); record(); if (me?.is_admin) lookForUpdate(() => auth); if (page === 'map') openAt(room); loadMap(); if (viewOnly) loadAllowed().then(() => { if (kit) { shape = ''; refresh() } })
   conn.addEventListener('ready', () => { setOnline(true); restartCameras(); forgetPeople(); Promise.all([registries(), whoAmI(), loadPipelines(), loadSettings(), loadCalendar(auth), live.map === undefined && loadMap(), viewOnly && loadAllowed()]).then(() => { shape = ''; refresh(); loadMotion(); header() }).catch(() => {}) })
   conn.addEventListener('disconnected', () => setOnline(false))
   conn.addEventListener('reconnect-error', (_, e) => { if (e === ERR_INVALID_AUTH) { forget(); signInPage('Your sign-in ended. Sign in again.') } })

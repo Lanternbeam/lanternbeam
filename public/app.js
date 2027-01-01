@@ -19,6 +19,7 @@ import { cardsOf, startOf, drawn, homeFor, tabsOf } from '/custom.js'
 import * as dash from '/dashboard.js'
 import { mapPage, openAt, placeNow } from '/mapview.js'
 import { calendarHere, calendarPage, calendarSettings, loadCalendar, todayCard, todayHere } from '/calview.js'
+import { lookForUpdate, running, updateBadge, versionLine } from '/updateview.js'
 import { liveView } from '/camera.js'
 import { about as aboutLook, address as lookAddress, lookButtons, looksFrom, pick, wants } from '/look.js'
 import * as cams from '/cameras.js'
@@ -271,6 +272,8 @@ function tempFact(t) {
 
 // What the calendar borrows from this page.
 const forCalendar = { el, btn: '', notice, flip: (name, on, press) => el('button', { className: 'switch', role: 'switch', 'aria-checked': String(on), 'aria-label': name, onclick: press }, el('span')), conn: () => conn, auth: () => auth, states: () => states, reg: () => reg, viewOnly: () => viewOnly, onPaint: f => painters.push(f), build: () => build(), open: () => open('calendar') }
+// What the notice of a new version borrows.
+const forUpdates = { el, btn: '', open: () => open('settings') }
 
 function dashPage() {
   const { fridge, solar } = kit, sensors = dash.buildMotion(states, reg), stations = kit.stations.filter(s => s.plug)
@@ -309,7 +312,7 @@ function dashPage() {
   }
   for (const card of cards) panels.push(...drawn(card, customHome(), customFailed('A card of your own')))
   const live = motionCameras()
-  return [el('h1', { textContent: 'Dashboard' }), el('p', { className: 'when', textContent: `Version ${set.VERSION}` }), ...top ? [top] : [], ...live ? [live] : [], ...panels.length ? [el('div', { className: 'rooms dash' }, ...panels)] : top || live ? [] : [el('p', { className: 'lead', textContent: 'Home Assistant has nothing to show here yet.' })]]
+  return [el('h1', { textContent: 'Dashboard' }), el('div', { className: 'version-line' }, el('span', { textContent: `Version ${running}` }), updateBadge(forUpdates)), ...top ? [top] : [], ...live ? [live] : [], ...panels.length ? [el('div', { className: 'rooms dash' }, ...panels)] : top || live ? [] : [el('p', { className: 'lead', textContent: 'Home Assistant has nothing to show here yet.' })]]
 }
 
 // Live video of each camera that saw motion in the last 10 minutes. A camera keeps its place while it is shown, so its video isn't disturbed.
@@ -955,7 +958,7 @@ function settingsPage() {
   const link = settings.links, label = el('input', { type: 'text', id: 'link-name', maxLength: 30, required: true, autocomplete: 'off', placeholder: 'Router' }), address = el('input', { type: 'url', id: 'link-url', maxLength: 300, required: true, pattern: 'https?://.+', title: 'An address that starts with https:// or http://', placeholder: 'https://', autocomplete: 'off' })
   const add = el('form', { className: 'add', onsubmit: e => { e.preventDefault(); saveSettings({ links: [...settings.links, { name: label.value.trim(), url: address.value.trim() }] }) } }, el('div', {}, el('label', { htmlFor: 'link-name', textContent: 'Name' }), label), el('div', {}, el('label', { htmlFor: 'link-url', textContent: 'Address' }), address), el('button', { textContent: 'Add link' }))
   const panel = (heading, about, ...kids) => el('section', { className: 'panel' }, el('h2', { textContent: heading }), el('p', { className: 'sum', textContent: about }), ...kids)
-  return [title, el('p', { className: 'lead', textContent: 'Only administrators see this tab. What you choose applies to everyone who signs in here, and is saved as you go.' }), el('p', { className: 'when', textContent: `Lanternbeam version ${set.VERSION}` }),
+  return [title, el('p', { className: 'lead', textContent: 'Only administrators see this tab. What you choose applies to everyone who signs in here, and is saved as you go.' }), versionLine(forUpdates),
     el('div', { className: 'set' }, panel('Name', 'Shown at the top of the page.', el('div', { className: 'option' }, el('label', { htmlFor: 'set-name', textContent: 'Name of your home' }), name)),
       looksHere.length > 1 ? panel('Look', aboutLook(looksHere), lookButtons(el, 'original', looksHere)) : '',
       panel('Equipment', 'These get their own tab or card once Home Assistant has them. Turned off, their devices are listed with their rooms like any other.', gear),
@@ -1104,6 +1107,7 @@ async function start() {
   }
   $('bar').hidden = false; setOnline(true); record()
   if (viewOnly) loadAllowed().then(() => build())
+  if (me?.is_admin) lookForUpdate(() => auth)
   conn.addEventListener('ready', () => { setOnline(true); people = null; for (const cam of cameras.values()) if (cam.view.state !== 'idle') cam.view.stop(); Promise.all([registries(), whoAmI(), savingSettings ? null : loadSettings(), homeMap === undefined ? loadMap() : null, loadCalendar(auth)]).then(() => { build(); loadMotion(); if (viewOnly) return loadAllowed().then(changed => { if (changed) build() }) }).catch(() => {}) })
   conn.addEventListener('disconnected', () => setOnline(false))
   conn.addEventListener('reconnect-error', (_, e) => { if (e === ERR_INVALID_AUTH) { forget(); signInPage('Your sign-in ended. Sign in again.') } })
