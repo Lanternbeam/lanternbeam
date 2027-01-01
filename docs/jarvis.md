@@ -6,7 +6,7 @@ JARVIS shows the whole home on one screen, for a tablet on the wall or a compute
 
 ## Choose it
 
-- **When you sign in:** press **Original**, **JARVIS** or [**Wizard**](wizard.md) above the username.
+- **When you sign in:** press **Original**, **JARVIS**, [**Wizard**](wizard.md) or [**Galaxy**](galaxy.md) above the username.
 - **Later:** open **Settings**. View-only people have no Settings tab in Original, so they get a button at the top instead.
 
 The choice counts for that browser only, and you stay signed in. So you can use JARVIS on a tablet and Original on your phone, or the other way around. If you don't see the choice on a phone, your copy is older than 1.2.0: [update it](update.md).

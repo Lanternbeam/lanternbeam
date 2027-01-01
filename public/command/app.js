@@ -1,4 +1,4 @@
-// The page that JARVIS and Wizard share; skin.js says which it is: signing in, following Home Assistant, and drawing. What things mean is worked out in house.js, guard.js and assist.js, which are tested.
+// The page that JARVIS, Wizard and Galaxy share; skin.js says which it is: signing in, following Home Assistant, and drawing. What things mean is worked out in house.js, guard.js and assist.js, which are tested.
 import { callService, createConnection, subscribeEntities } from '/vendor/haws/index.js'
 import { ERR_INVALID_AUTH } from '/vendor/haws/errors.js'
 import { currentLogin, forget, signIn, sitePost } from '/auth.js'
@@ -7,7 +7,7 @@ import { startOf } from '/custom.js'
 import { address, isUsual, lookButtons, looksFrom, nameOf, pick } from '/look.js'
 import { live } from '/command/live.js'
 import { cameraView, leftCameras, restartCameras, tickCameras } from '/command/cams.js'
-import { card, deviceRow, extra, reading, toggle } from '/command/controls.js'
+import { card, deviceRow, extra, picks, reading, toggle } from '/command/controls.js'
 import { solarPage } from '/command/energy.js'
 import { mapPage, openAt } from '/command/mapview.js'
 import { calendarHere, calendarPage, loadCalendar, todayCard, todayHere } from '/calview.js'
@@ -189,7 +189,7 @@ function dashPage() {
   const plugs = el('div', { className: 'machines' })
   painters.push(() => {
     const list = h.plugsNow(kit, states).slice(0, 4), key = JSON.stringify(list); if (key === plugs.dataset.key) return; plugs.dataset.key = key
-    plugs.replaceChildren(...list.map(p => { const is = el('strong', { textContent: p.on === null ? 'Not responding' : p.on ? power(p.w) : 'Off' }); tone(is, p.on === null ? 'warn' : p.on ? 'ok' : ''); return el('div', {}, icon('plug'), el('span', { textContent: p.name, title: p.name }), is) }))
+    plugs.replaceChildren(...list.map(p => { const is = el('strong', { textContent: p.on === null ? 'Not responding' : p.on ? power(p.w) : 'Off' }); tone(is, p.on === null ? 'warn' : p.on ? 'ok' : ''); return el('div', {}, skin.art?.('plug') || icon('plug'), el('span', { textContent: p.name, title: p.name }), is) }))
   })
   const motion = el('ul', { className: 'motions' }); let motions = ''
   painters.push(() => { const rows = dash.motionNow(dash.buildMotion(states, reg), moved, states).recent.slice(0, 5).map(r => [r.name, r.on ? 'Now' : dash.ago(r.at)]), key = JSON.stringify(rows); if (key === motions) return; motions = key; motion.replaceChildren(...rows.length ? rows.map(([n, w]) => el('li', { className: 'row' }, el('span', {}, el('b', { textContent: n })), el('strong', { textContent: w }))) : [el('li', { className: 'soft', textContent: 'No motion in the last 15 minutes.' })]) })
@@ -214,7 +214,9 @@ function dashPage() {
 const modeWords = mode => { const words = mode === 'heat_cool' ? 'heat/cool' : mode.replaceAll('_', ' '); return words.charAt(0).toUpperCase() + words.slice(1) }
 
 // ---- The other pages ----
-const sheet = (title, note, ...kids) => [el('div', { className: 'sheet' }, el('header', {}, el('div', {}, el('h1', {}, titled(title)), note ? el('p', { className: 'soft', textContent: note }) : null), el('button', { className: 'btn', onclick: () => go('dash') }, icon('x'), el('span', { textContent: 'Close' }))), ...kids)]
+// A skin can put a picture beside the title of a page.
+const signOf = title => { const sign = skin.art?.(title); sign?.classList.add('sign'); return sign || null }
+const sheet = (title, note, ...kids) => [el('div', { className: 'sheet' }, el('header', {}, signOf(title), el('div', {}, el('h1', {}, titled(title)), note ? el('p', { className: 'soft', textContent: note }) : null), el('button', { className: 'btn', onclick: () => go('dash') }, icon('x'), el('span', { textContent: 'Close' }))), ...kids)]
 function lightsPage() {
   const groups = byFloor(kit.lights.rooms, reg), off = el('button', { className: 'btn', textContent: 'Turn all lights off', onclick: () => { const ids = kit.lights.rooms.flatMap(r => r.lights).filter(id => states[id]?.state === 'on'); if (ids.length) send(ids, 'light', 'turn_off', {}, `Turn off all ${ids.length} lights that are on?`) } }), count = el('p', { className: 'lead' })
   painters.push(() => { const l = h.lightsNow(kit, states); say(count, `${l.on} of ${l.count} lights are on${l.known < l.count ? `, ${l.count - l.known} not responding` : ''}`); off.hidden = viewOnly || !l.on })
@@ -340,7 +342,7 @@ function signInPage(message = '') {
     if (answer.flow && !flow) { flow = answer.flow; if (!answer.whole) first = null; pass.input.value = ''; fields.replaceChildren(code.box) } else if (answer.restart) { flow = first = null; fields.replaceChildren(user.box, pass.box) }
     const next = flow ? code.input : pass.input; next.value = ''; next.focus()
   }
-  document.body.classList.remove('stale'); app.replaceChildren(el('div', { className: 'signin' }, globe, el('form', { onsubmit: submit }, el('h1', { textContent: brand() }), el('p', { textContent: 'Sign in with your Home Assistant username and password.' }), lookButtons(el, skin.id, looks), fields, error, press, el('p', { className: 'soft', textContent: 'Visits and the pages opened here are recorded for the administrator.' })))); core = skin.drawCore(globe); core.calm(choices.calm); core.set('idle'); core.home?.({ night: new Date().getHours() < 7 || new Date().getHours() > 18, icon: '', share: .6 })
+  document.body.classList.remove('stale'); app.replaceChildren(el('div', { className: 'signin' }, globe, el('form', { onsubmit: submit }, el('h1', { textContent: brand() }), el('p', { textContent: 'Sign in with your Home Assistant username and password.' }), lookButtons(el, skin.id, looks), skin.signInMore?.(picks), fields, error, press, el('p', { className: 'soft', textContent: 'Visits and the pages opened here are recorded for the administrator.' })))); core = skin.drawCore(globe); core.calm(choices.calm); core.set('idle'); core.home?.({ night: new Date().getHours() < 7 || new Date().getHours() > 18, icon: '', share: .6 })
 }
 
 // ---- Following Home Assistant ----
@@ -374,7 +376,7 @@ async function start() {
   // A mistake in the custom folder is reported by Original.
   const mine = await import('/custom/custom.js').catch(() => null); looks = looksFrom(mine); name = nameOf(looks, skin.id); begin = startOf(mine)
   if (!name) return pick('original', location.hash);
-  skin.begin?.({ choices }); auth = currentLogin(); if (!auth) return signInPage()
+  skin.begin?.({ choices, choose, notice }); auth = currentLogin(); if (!auth) return signInPage()
   try { conn = await createConnection({ auth, setupRetry: 2 }); live.settings = withDefaults(null, begin); await Promise.all([registries(), whoAmI(), loadPipelines(), loadSettings(), loadCalendar(auth)]) }
   catch (e) {
     if (e === ERR_INVALID_AUTH) { forget(); return signInPage('Your sign-in ended. Sign in again.') }

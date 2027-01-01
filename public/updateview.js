@@ -1,8 +1,8 @@
 // Shows the version, and says when a newer one is out, in every look. What a release means is worked out in updates.js.
 // `ui` is what a page lends: el, btn (its class for buttons), auth, and open (goes to Settings).
 import { sitePost } from '/auth.js'
-import { VERSION } from '/settings.js'
-import { KINDS, LISTED, PROJECT, actsAs, isNewer, kindOf, newsSince, promptFor, stepsTo } from '/updates.js'
+import { VERSION } from './settings.js'
+import { KINDS, LISTED, PROJECT, actsAs, isNewer, kindOf, newsSince, promptFor, stepsTo } from './updates.js'
 
 export const running = actsAs(location.search, VERSION)
 const EVERY = 6 * 3600000

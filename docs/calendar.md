@@ -6,7 +6,7 @@ The calendar is optional and off until an administrator turns it on. It shows to
 
 ## 1. Turn it on
 
-Open **Settings**, go to **Calendar** and turn on **Show a calendar**.
+Open **Settings**, press **Calendar** to open it, and turn on **Show a calendar**. **Calendars to show** and **Connect a calendar** open below it in the same way.
 
 ## 2. Connect a calendar
 

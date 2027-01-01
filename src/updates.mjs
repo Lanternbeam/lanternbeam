@@ -4,8 +4,8 @@ const HOUR = 3600000, WAIT = 8000
 const RAW = PROJECT.replace('https://github.com/', 'https://raw.githubusercontent.com/')
 export const MOST_LOG = 60000
 
-// A good answer counts for 12 hours, and a failed try for one.
-export const isOld = (kept, now = Date.now()) => !kept || now - kept.at >= (kept.failed ? 1 : 12) * HOUR || kept.at > now
+// A good answer counts for 10 minutes, so a new release shows the next time the page is opened, and a failed try for an hour.
+export const isOld = (kept, now = Date.now()) => !kept || now - kept.at >= (kept.failed ? HOUR : HOUR / 6) || kept.at > now
 
 // The releases in git's own list of tags, newest first. A tag newer than the newest release isn't published yet.
 export const releases = (refs, newest) => [...new Set([newest, ...[...refs.matchAll(/ refs\/tags\/v(\d+\.\d+\.\d+)$/gm)].map(m => m[1])])].filter(v => isVersion(v) && !isNewer(v, newest)).sort(byNumber).slice(0, 100)

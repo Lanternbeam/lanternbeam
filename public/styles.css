@@ -74,7 +74,7 @@ ul{list-style:none;margin:0;padding:0}
 .readings .down dd{font-weight:400}
 summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--soft);border-top:1px solid var(--line)}
 summary:before{content:"+";width:1.25rem;font-size:1.25rem;color:var(--teal)}
-details[open] summary:before{content:"−"}
+details[open]>summary:before{content:"−"}
 figure{margin:0 0 .75rem}
 figcaption{font-size:.9375rem;color:var(--soft)}
 .shot{display:block;width:100%;border-radius:3px;background:var(--navy)}
@@ -339,7 +339,16 @@ dialog p{margin:0 0 1.5rem;font-size:1.25rem;font-weight:600}
 }
 .panel a{color:var(--teal)}
 .set .panel{max-width:52rem}
-.set .panel>ul,.set .panel>.option{margin-top:.75rem}
+.set{margin-top:1rem}
+.set .panel{padding-block:.5rem;margin-bottom:.75rem}
+.fold>summary{border:0;min-height:52px;color:var(--ink)}
+.fold-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .75rem;min-width:0}
+.fold-top small{color:var(--soft);font-size:.9375rem;font-weight:400}
+.fold-in{padding-bottom:.75rem}
+.fold-in>ul,.fold-in>.option{margin-top:.75rem}
+.fold.part>summary{min-height:44px}
+.fold.part>summary h3{margin:0}
+.fold.part>.fold-in{padding:0 0 .5rem 1.25rem}
 .option{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem 1rem;padding:.35rem 0}
 .option label{flex:1 1 12rem;color:var(--soft)}
 .option select,.option input{flex:0 1 20rem;min-width:0;width:20rem;max-width:100%}

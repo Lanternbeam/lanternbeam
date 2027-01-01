@@ -13,7 +13,7 @@ A simple, private home page for [Home Assistant](https://www.home-assistant.io/)
 
 You choose what to show in the Settings tab. No code is needed.
 
-**It comes in three looks.** Original is simple and works on every screen. JARVIS has everything on one screen and an assistant you can talk to, and is at its best on a tablet or computer. Wizard does the same in an old castle whose windows light with your lights. Everyone picks their own. [See JARVIS](docs/jarvis.md), [see Wizard](docs/wizard.md)
+**It comes in four looks.** Original is simple and works on every screen. JARVIS has everything on one screen and an assistant you can talk to, and is at its best on a tablet or computer. Wizard does the same in an old castle whose windows light with your lights. Galaxy takes it to the stars, on a pale or a dark side. Everyone picks their own. [See JARVIS](docs/jarvis.md), [see Wizard](docs/wizard.md), [see Galaxy](docs/galaxy.md)
 
 **It is private.** Your browser talks straight to Home Assistant through Nabu Casa. Your password is passed on to Home Assistant and never kept. The page itself keeps only your settings and a record of visits that administrators can see.
 
@@ -42,6 +42,7 @@ The button makes a copy in your own GitHub account and puts it online. It asks f
 | [Show a calendar](docs/calendar.md) | Apple, Google or another calendar, today and by day, week or month |
 | [JARVIS, the second look](docs/jarvis.md) | Everything on one screen, with an assistant |
 | [Wizard, the third look](docs/wizard.md) | The same in an old castle |
+| [Galaxy, the fourth look](docs/galaxy.md) | The same among the stars, in two sides |
 | [Make it your own](docs/customize.md) | Your logo, colors, tabs and cards |
 | [Get new versions](docs/update.md) | And keep everything you changed |
 | [What has been built](docs/features.md) | Every feature, and the [version log](CHANGELOG.md) |

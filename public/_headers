@@ -17,3 +17,9 @@
 
 /wizard/art/*
   Cache-Control: public, max-age=86400
+
+/galaxy/fonts/*.woff2
+  Cache-Control: public, max-age=31536000, immutable
+
+/galaxy/art/*
+  Cache-Control: public, max-age=86400

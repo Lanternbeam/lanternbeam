@@ -5,7 +5,7 @@
 3. That version already has these: raise the version in `package.json` and `public/settings.js`, see [Which number to raise](#which-number-to-raise). A test checks that they match. Write what is new at the top of `CHANGELOG.md`, and add new features to `docs/features.md`.
 4. Run **Actions, Publish a version**. It tests everything, tags it and writes the release with that version's part of `CHANGELOG.md`. Every copy offers it to its owner within a week.
 
-To see the notice of a new version as an older copy shows it, sign in and open the page with `?as=1.5.0` at the end of its address. For JARVIS, use `/command/?as=1.5.0`, and for Wizard, `/wizard/?as=1.5.0`.
+To see the notice of a new version as an older copy shows it, sign in and open the page with `?as=1.5.0` at the end of its address. For JARVIS, use `/command/?as=1.5.0`, for Wizard, `/wizard/?as=1.5.0`, and for Galaxy, `/galaxy/?as=1.5.0`.
 
 ## Which number to raise
 

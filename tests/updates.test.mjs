@@ -55,8 +55,8 @@ test('the newest release and its log come from the project, and nothing is told 
   assert.deepEqual(calls.map(c => c[0]), ['https://github.com/lanternbeam/lanternbeam/releases/latest', 'https://raw.githubusercontent.com/lanternbeam/lanternbeam/v1.6.0/CHANGELOG.md', 'https://github.com/lanternbeam/lanternbeam.git/info/refs?service=git-upload-pack'])
   for (const [, init] of calls) assert.deepEqual(init.headers, { 'User-Agent': 'Lanternbeam' })
 })
-test('GitHub is asked twice a day at most, and a failed try keeps what was known', async t => {
-  const H = 3600000, now = 1e12; assert.ok(isOld(null, now)); assert.ok(!isOld({ at: now - 11 * H }, now)); assert.ok(isOld({ at: now - 12 * H }, now)); assert.ok(!isOld({ at: now - H / 2, failed: true }, now)); assert.ok(isOld({ at: now - H, failed: true }, now))
+test('GitHub is asked every 10 minutes at most, and a failed try keeps what was known', async t => {
+  const H = 3600000, now = 1e12; assert.ok(isOld(null, now)); assert.ok(!isOld({ at: now - H / 7 }, now)); assert.ok(isOld({ at: now - H / 6 }, now)); assert.ok(!isOld({ at: now - H / 2, failed: true }, now)); assert.ok(isOld({ at: now - H, failed: true }, now))
   const calls = github(t, { down: true }), kept = []; const old = { version: '1.5.2', log: 'x', at: now - 20 * H }
   assert.deepEqual(await latest({ ...old, at: now }, k => kept.push(k), false, now), { ...old, at: now }); assert.equal(calls.length, 0)
   await latest({ ...old, at: now - 30000 }, k => kept.push(k), true, now); assert.equal(calls.length, 0, 'not twice within a minute'); await latest({ ...old, at: now - 61000 }, () => {}, true, now); assert.equal(calls.length, 1, 'someone asked to check')

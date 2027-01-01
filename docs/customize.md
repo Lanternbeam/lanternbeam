@@ -79,7 +79,21 @@ export const wizard = false
 
 If JARVIS is left out and you don't mention Wizard, both are left out and everyone gets Original. To have Wizard without JARVIS, give it a name as above.
 
-Your own tabs, cards and colors are for Original. JARVIS and Wizard don't show them.
+## The fourth look
+
+[Galaxy](galaxy.md) too:
+
+```js
+export const galaxy = { name: 'Outer Space' }
+```
+
+```js
+export const galaxy = false
+```
+
+If JARVIS is left out and you don't mention Galaxy, it is left out as well.
+
+Your own tabs, cards and colors are for Original. JARVIS, Wizard and Galaxy don't show them.
 
 ## What `home` offers
 
