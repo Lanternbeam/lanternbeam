@@ -28,7 +28,7 @@ ul, dl { list-style: none; padding: 0 }
 .status { display: flex; align-items: center; gap: 18px; font-size: 16px }
 .status > * + * { border-left: 1px solid var(--line); padding-left: 18px }
 .link { color: var(--cyan) }
-.now { display: grid; line-height: 1.25 } .now small { font-size: 13px; color: var(--soft); white-space: nowrap }
+.now { display: grid; line-height: 1.25; column-gap: 14px } .now .update-badge { grid-area: 1 / 2 / 3; align-self: center; white-space: nowrap } .sheet > .version-line { margin: -12px 0 -8px } .now small { font-size: 13px; color: var(--soft); white-space: nowrap }
 .stale .deck .col.left, .stale .deck .col.right, .stale .sheet { opacity: .55 }
 main { min-height: 0; padding: 12px 14px; overflow: auto }
 main.dash { overflow: hidden }
@@ -131,6 +131,7 @@ dialog { margin: auto; max-width: min(480px, 90vw); padding: 22px; border: 1px s
   #app { height: auto; min-height: 100dvh; grid-template-rows: auto 1fr auto } .top, .dock { position: sticky; z-index: 3 } .top { top: 0; background-color: #03101d } .dock { bottom: 0; gap: 2px } .dock button { flex-direction: column; gap: 2px; font-size: 13px; min-height: 54px } .split { grid-template-columns: 200px minmax(0, 1fr) } .cards.wide { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)) } main { overflow: visible }
 }
 @media (max-width: 680px) { .deck, .split { grid-template-columns: minmax(0, 1fr) } .status time { display: none } .status > .now { border: 0 } .two { columns: 1 } .cards, .cards.wide, .cams { grid-template-columns: minmax(0, 1fr) } }
+@media (max-width: 680px) { .now { column-gap: 8px } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
 
 .row > select { flex: 0 1 62%; text-overflow: ellipsis }

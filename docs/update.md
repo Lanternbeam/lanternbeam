@@ -35,6 +35,17 @@ The updater compares three things: the version you started from, the new version
 - Changes you made in other files are combined with the new version.
 - If you and the new version changed **the same lines**, nothing is changed at all, and you are told which files.
 
+## Choose a version
+
+Every release stays on GitHub, so you can also take an update that isn't the newest, or go back to an older version. In **Settings**, pick one under **Choose a version** and press **Show how**. By hand:
+
+- **On GitHub:** **Actions, Offer updates, Run workflow**, type the number under **Version**, such as 1.5.0, and run it. Then merge what it offers.
+- **On your own computer:** `npm run update -- --to 1.5.0`
+
+Going back takes out what Lanternbeam added after that version. Your settings, `public/custom` and your own changes stay. Versions before 1.5.2 don't have the list in Settings. To come back from one, run the workflow with **Version** empty, or run `npm run update`.
+
+**If there is no box for Version:** your copy was made before 1.5.2, and updates never touch your workflows. Open `.github/workflows/update.yml` in your copy, press the pencil, replace everything with [the new file](../.github/workflows/update.yml), and commit. You do this once.
+
 ## Undo an update
 
 On GitHub, open the merged pull request and press **Revert**. On your computer, run `git revert HEAD`. Your settings stay.
@@ -46,6 +57,8 @@ Pick one:
 1. **Let Claude do it.** Open your copy in [Claude Code](https://claude.ai/code) and ask: "Run `npm run update`. It will name files that clash. Combine my changes in those files with the new version, keep what mine does, run the tests, and show me the result before you save it."
 2. **Move your change.** Put it in `public/custom`, undo it in the other file, and run the update again. Then it never happens again for that change.
 3. **Let it go.** Undo your change in that file and run the update again.
+
+When a newer version is out, administrators see it next to the version number. In **Settings**, press the **i** for what is new, these steps, and a text you can give to an AI assistant that works on your copy.
 
 The dashboard and Settings show the version the page runs. If it is still the old one after an update, refresh the page.
 

@@ -2,6 +2,12 @@
 
 Numbered versions start with 1.0.0. Before that, Lanternbeam was one family's private page, changed several times a day and without version numbers, so those changes are listed by date.
 
+## 1.5.2, January 1, 2027
+
+- When a newer version is out, administrators see it next to the version number. In Settings, the i button says what is new and how to update: step by step on GitHub, or with a text to copy for an AI assistant
+- Settings has a list of all versions. Choose a newer or an older one to see what would change and how to get there. Your settings and your own changes stay. A copy made before this version needs [one new file](docs/update.md#choose-a-version) to do it on GitHub
+- To know this, the server part of your copy asks GitHub for the newest release, about twice a day while an administrator uses the page, or when one presses Check now. It sends nothing about your home
+
 ## 1.5.1, January 1, 2027
 
 - The version number shows on the dashboard and at the top of Settings, in every look. Use it to check that an update reached your copy

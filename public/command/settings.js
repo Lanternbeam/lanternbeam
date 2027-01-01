@@ -6,6 +6,7 @@ import { card, picks, soft, toggle } from '/command/controls.js'
 import { skin } from '/command/skin.js'
 import { sitePost as post } from '/auth.js'
 import { calendarSettings } from '/calview.js'
+import { versionLine } from '/updateview.js'
 import { twoSides } from '/bed.js'
 import { doorsOn } from '/map.js'
 import * as power from '/power.js'
@@ -70,10 +71,10 @@ export function settingsPage(sheet, mine) {
   const own = [card('Assistant', el('ul', {}, el('li', { className: 'row' }, el('span', {}, el('b', { textContent: 'Assistant' }), can), pick), option('Speak answers', 'Answers are read out loud.', 'voice')), soft('What the assistant can reach is chosen in Home Assistant under Settings, Voice assistants, Expose. By voice or typing it won’t unlock doors, and it asks before a command that could cut power.')),
     card('What this page looks like', soft(about(live.looks)), lookButtons(el, skin.id, live.looks)), skinCard(mine, option), card('Account', el('p', { textContent: `Signed in as ${live.me?.name || 'an unnamed user'}${live.viewOnly ? ', view only' : live.me?.is_admin ? ', administrator' : ''}.` }), el('button', { type: 'button', className: 'btn', textContent: 'Sign out', onclick: mine.signOut }))]
   own.push(card('Home Assistant', soft('What runs by itself, and what is connected.'), el('div', { className: 'acts start' }, el('a', { className: 'btn', href: '#automations', textContent: 'Automations' }), live.me?.is_admin ? el('a', { className: 'btn', href: '#integrations', textContent: 'Integrations' }) : null)))
-  const body = [el('h3', { textContent: 'On this screen only' }), el('div', { className: 'cards' }, own)]
+  const body = [versionLine({ el, btn: 'btn' }), el('h3', { textContent: 'On this screen only' }), el('div', { className: 'cards' }, own)]
   if (live.me?.is_admin) {
     const name = el('input', { type: 'text', id: 'set-name', maxLength: 40, value: live.settings.name, placeholder: 'My home', autocomplete: 'off', onchange: () => save({ name: name.value.trim() }) })
     body.push(el('h3', { textContent: 'For everyone, also in Original' }), live.settingsFailed ? el('p', { textContent: 'The shared settings could not be loaded. Refresh the page to try again.' }) : el('div', { className: 'cards halves' }, equipmentCard(), el('div', { className: 'pile' }, card('Calendar', soft('Optional. Shows an Apple, Google or public calendar, or any other calendar in Home Assistant.'), ...calendarSettings(forCalendar)), mapCard(), card('Name', el('div', { className: 'option' }, el('label', { htmlFor: 'set-name', textContent: 'Name of your home' }), name)), linksCard())))
   }
-  return sheet('Settings', `Saved as you go. Lanternbeam version ${set.VERSION}`, body)
+  return sheet('Settings', 'Saved as you go.', body)
 }

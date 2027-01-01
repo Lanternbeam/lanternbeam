@@ -52,4 +52,16 @@ test('changes that are not saved stop it, and previews lead on to the release', 
   save(source, { 'package.json': pack('1.1.0') }, 'v1.1.0'); assert.equal(go().status, 'updated')
 })
 
+test('a chosen version can be newer or older, and your own changes stay both ways', t => {
+  const { source, mine, read, go } = setup(t)
+  save(mine, { 'public/custom/custom.js': 'my tab\n', 'app.js': lines([18, 'my own line']) })
+  save(source, { 'package.json': pack('1.1.0'), 'app.js': lines([2, 'one']), 'new.js': 'new\n' }, 'v1.1.0'); save(source, { 'package.json': pack('1.2.0'), 'app.js': lines([2, 'one'], [5, 'two']) }, 'v1.2.0')
+  assert.deepEqual(go({ to: '1.1.0' }), { status: 'updated', now: '1.0.0', version: '1.1.0' }); assert.equal(read('app.js'), lines([2, 'one'], [18, 'my own line']), 'not the newest')
+  assert.equal(go().version, '1.2.0'); save(mine, { 'app.js': lines([2, 'one'], [5, 'two'], [12, 'mine later'], [18, 'my own line']) })
+  assert.deepEqual(go({ to: '1.0.0' }), { status: 'updated', now: '1.2.0', version: '1.0.0', back: true })
+  assert.equal(read('app.js'), lines([12, 'mine later'], [18, 'my own line'])); assert.throws(() => read('new.js')); assert.equal(read('public/custom/custom.js'), 'my tab\n'); assert.match(git(mine, 'log', '-1', '--format=%s'), /Go back to Lanternbeam 1\.0\.0/)
+  assert.equal(go({ to: '1.0.0' }).status, 'same'); for (const to of ['1.9.0', 'main', '--all', '']) if (to) assert.equal(go({ to }).status, 'missing', to)
+  assert.deepEqual(go(), { status: 'updated', now: '1.0.0', version: '1.2.0' }); assert.equal(read('app.js'), lines([2, 'one'], [5, 'two'], [12, 'mine later'], [18, 'my own line'])); assert.equal(read('new.js'), 'new\n')
+})
+
 test('the newest release is found by number, not by spelling', () => { assert.equal(newest(['v1.9.0', 'v1.10.0', 'v1.2.9', 'v2.0.0-beta', 'main']), 'v1.10.0') })

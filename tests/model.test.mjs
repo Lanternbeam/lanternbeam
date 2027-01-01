@@ -115,7 +115,7 @@ test('the page can only talk to Nabu Casa, and holds no addresses or secrets', a
   const csp = (await read('public/_headers')).match(/Content-Security-Policy: (.*)/)[1]
   assert.match(csp, /default-src 'none'; script-src 'self';/)
   assert.match(csp, /connect-src 'self' https:\/\/\*\.ui\.nabu\.casa wss:\/\/\*\.ui\.nabu\.casa;/)
-  for (const f of ['public/app.js', 'public/auth.js', 'public/model.js', 'public/lights.js', 'public/solar.js', 'public/bed.js', 'public/chart.js', 'public/power.js', 'public/periods.js', 'public/temperature.js', 'public/dashboard.js', 'public/camera.js', 'public/activity.js', 'public/settings.js', 'public/custom.js', 'src/settings.mjs', 'public/index.html', 'src/worker.mjs', 'src/activity.mjs']) {
+  for (const f of ['public/app.js', 'public/auth.js', 'public/model.js', 'public/lights.js', 'public/solar.js', 'public/bed.js', 'public/chart.js', 'public/power.js', 'public/periods.js', 'public/temperature.js', 'public/dashboard.js', 'public/camera.js', 'public/activity.js', 'public/settings.js', 'public/custom.js', 'public/updates.js', 'public/updateview.js', 'src/updates.mjs', 'src/settings.mjs', 'public/index.html', 'src/worker.mjs', 'src/activity.mjs']) {
     const text = await read(f)
     assert.doesNotMatch(text, /\b\d{1,3}(\.\d{1,3}){3}\b|innerHTML|console\.|[a-z0-9]{20,}\.ui\.nabu/)
   }

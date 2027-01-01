@@ -4,6 +4,7 @@ import { checkedCalendar, connect } from './calendar.mjs'
 import { openLine } from './line.mjs'
 import { checkedMap, checkedPlan, isPlan, MOST_PLAN } from './map.mjs'
 import { checked } from './settings.mjs'
+import { latest } from './updates.mjs'
 export { Activity } from './activity.mjs'
 
 // Passes a sign-in from the page to Home Assistant, which only accepts one from its own pages.
@@ -82,14 +83,23 @@ async function calendar(act, input, request, env) {
   const wanted = checkedCalendar(input.calendar)
   return wanted ? json(await record(env, { act: 'mark', calendar: wanted })) : json({ error: 'Not allowed.' }, 400)
 }
-const PARTS = { calendar, activity, cameras, settings, map: mapOf, plan }
+// Whether a newer release is out. Administrators only, because only they can do something about it.
+async function updates(act, input, request, env) {
+  if (!(await env.ACTIVITY_LIMIT.limit({ key: `updates-${act}:${request.headers.get('CF-Connecting-IP')}` })).success) return json({ error: 'Too many requests.' }, 429)
+  const who = await asker(request, env)
+  if (!who) return json({ error: 'Sign in first.' }, 401)
+  if (!who.admin) return json({ error: 'Only administrators can see this.' }, 403)
+  const { version, log, versions = [], failed } = await latest((await record(env, { act: 'release' })).release, release => record(env, { act: 'noteRelease', release }), input.again === true)
+  return json({ version, log, versions, failed: !!failed })
+}
+const PARTS = { updates, calendar, activity, cameras, settings, map: mapOf, plan }
 // The longest message each part takes. A map holds many places, and a plan is a picture.
 const LONGEST = { '/map/save': 131072, '/plan/save': MOST_PLAN + 200 }
 
 export default {
   async fetch(request, env) {
     const { pathname, origin } = new URL(request.url)
-    const [, part, act] = pathname.match(/^\/(activity)\/(start|beat|read)$/) || pathname.match(/^\/(cameras|settings|map|plan|calendar)\/(read|save)$/) || pathname.match(/^\/(calendar)\/(connect)$/) || []
+    const [, part, act] = pathname.match(/^\/(activity)\/(start|beat|read)$/) || pathname.match(/^\/(cameras|settings|map|plan|calendar)\/(read|save)$/) || pathname.match(/^\/(calendar)\/(connect)$/) || pathname.match(/^\/(updates)\/(read)$/) || []
     if (pathname !== '/login' && !act) return new Response('Not found', { status: 404 })
     if (request.method !== 'POST') return json({ error: 'Not allowed.' }, 405)
     if (request.headers.get('Origin') !== origin || !request.headers.get('Content-Type')?.startsWith('application/json')) return json({ error: 'Not allowed.' }, 403)
