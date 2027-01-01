@@ -7,8 +7,7 @@ import { createHash } from 'node:crypto'
 import { extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
-import worker, { Activity } from './src/worker.mjs'
-import { MOST_PLAN } from './src/map.mjs'
+import worker, { Activity, LONGEST } from './src/worker.mjs'
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webp': 'image/webp', '.wav': 'audio/wav', '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8' }
 const MOST = 131072
@@ -63,7 +62,7 @@ export function site({ home, data, trustProxy = false }) {
         res.writeHead(same ? 304 : 200, file.headers); return res.end(same || req.method === 'HEAD' ? undefined : file.body)
       }
       const parts = []; let size = 0
-      for await (const part of req) { size += part.length; if (size > (path === '/plan/save' ? MOST_PLAN + 200 : MOST)) { res.writeHead(413, { Connection: 'close' }); return res.end() } parts.push(part) }
+      for await (const part of req) { size += part.length; if (size > Math.max(MOST, LONGEST[path] || 0)) { res.writeHead(413, { Connection: 'close' }); return res.end() } parts.push(part) }
       // The visitor's address comes from the connection, never from what the visitor sends.
       const headers = new Headers({ 'CF-Connecting-IP': first('x-forwarded-for') || req.socket.remoteAddress || '' })
       for (const name of ['origin', 'content-type', 'authorization']) if (req.headers[name]) headers.set(name, req.headers[name])

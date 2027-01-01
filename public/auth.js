@@ -1,10 +1,11 @@
 // Signs in through this site's /login, which passes the password to Home Assistant and keeps nothing. The login that comes back stays in this browser.
 import { Auth } from '/vendor/haws/auth.js'
+import { rememberLogo } from '/logo.js'
 import { normalizeAddress } from '/model.js'
 
 const KEY = 'ha-login'
 const save = data => data ? localStorage.setItem(KEY, JSON.stringify(data)) : localStorage.removeItem(KEY)
-export const forget = () => save(null)
+export const forget = () => { save(null); rememberLogo(localStorage, null) }
 
 // Gives { done }, { flow } when a code is needed, or { error }.
 export async function signIn(fields) {

@@ -4,7 +4,7 @@ There are three levels. The first two always survive updates.
 
 | | What | Survives updates |
 |---|---|---|
-| 1 | The **Settings** tab: name, links, equipment | Always. It isn't in the code at all. |
+| 1 | The **Settings** tab: name, logo, links, equipment | Always. It isn't in the code at all. |
 | 2 | The folder **`public/custom`**: logo, colors, your own tabs and cards | Always. Updates never touch this folder. |
 | 3 | Changes to any other file | Kept, unless a new version changed the same lines. Then you are asked, and nothing is overwritten. |
 
@@ -14,7 +14,8 @@ You can edit these files on GitHub in the browser: open the file and press the p
 
 ## Logo and colors
 
-- Replace `logo.svg` with your own, under the same name.
+- **Logo:** in **Settings**, open **Logo** and press **Choose a picture**. A PNG, JPEG or SVG works, and one with a see-through background looks best. Only people who signed in see it, so the sign-in page and the small picture on the browser tab keep `logo.svg`.
+- To change those too, replace `logo.svg` in this folder with your own, under the same name. Anyone who knows your page's address can see that one. A logo chosen in Settings goes before it.
 - Put your styles in `custom.css`. It loads last, so it wins:
 
 ```css

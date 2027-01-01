@@ -28,7 +28,7 @@ Every page keeps its plain name beside its own.
 | The Rebels | The Empire | What it is |
 |---|---|---|
 | **Hidden Base** | **The Tower** | Home |
-| **Star Chart** | **Tactical Map** | Your rooms as a space station with your devices. [Set up your map](map.md) in Original first |
+| **Star Chart** | **Tactical Map** | Your whole floor picture as a space station with your devices. [Set up your map](map.md) in Original first |
 | **Star Log** | **Battle Plans** | The [calendar](calendar.md), if it is turned on |
 | **Base Watch** | **The Garrison** | Security: locks, doors, motion and cameras |
 | **Robot Bay** | **Magnet Beam** | Devices, by room |

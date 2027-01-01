@@ -25,7 +25,7 @@ Everyone chooses Original, JARVIS, [Wizard](wizard.md) or [Galaxy](galaxy.md) fo
 |---|---|
 | **One screen** | Lights, climate, doors, cameras, weather, plugs, printers and solar together. What your home doesn't have is left out |
 | **Assistant** | Talk or type to Home Assistant's own assistant. It never unlocks or opens a door, and it asks before a command that could cut power to equipment |
-| **Map as a station** | Your own rooms as a space station with your devices on it. With solar panels, it has solar wings that light up while they make power |
+| **Map as a station** | Your whole floor picture as a space station, drawn in lines of light, with your devices on it. Rooms you haven't set up show too. With solar panels, it has solar wings that light up while they make power |
 | **Pages** | Security, Devices, Solar, Bambu, People, Insights, Automations, Integrations and Settings |
 
 ![JARVIS, with made-up data](images/jarvis.png)
@@ -90,6 +90,7 @@ The same page as JARVIS, far out among the stars, on a phone, a tablet and a com
 | Part | What it does |
 |---|---|
 | **Settings tab** | The name, links, equipment, plugs, bed sides and how long footprints stay on the map, without code. Each section opens and closes, and closed it says what is chosen |
+| **Your own logo** | In Settings, choose a picture from your device. It stands in the top left corner, in every look and for everyone who signs in. One press brings the standard logo back |
 | **Custom folder** | Your own logo, colors, cards and tabs. Updates never touch it |
 | **Version number** | On the dashboard and at the top of Settings, in every look, so you can see which version your copy runs. When a newer one is out, administrators see it there, with what is new and how to update |
 | **Updates** | Your copy looks for a new version once a week and offers it. You can also choose any other version, and go back to an older one. Your changes are kept, and a clash is reported instead of overwritten |

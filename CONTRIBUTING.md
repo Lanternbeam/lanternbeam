@@ -27,6 +27,7 @@ To see it with your own home, put your address in a file named `.env` as `HOME_A
 | `public/folds.js` | The sections in Settings that open and close, for every look |
 | `public/map.js`, `public/mapview.js` | The Map tab: what belongs on it, and drawing it |
 | `public/calendar.js`, `public/calview.js`, `public/calendar.css` | The calendar: what falls on which day, and drawing it for every look. `src/calendar.mjs` connects one through Home Assistant and must never keep or log a sign-in |
+| `public/logo.js`, `public/logoview.js` | The logo chosen in Settings, for every look. `src/logo.mjs` checks it |
 | `public/updates.js`, `public/updateview.js`, `public/updates.css` | The notice of a newer version, for every look. `src/updates.mjs` asks GitHub for it |
 | `public/look.js`, `public/command/` | The choice of look, and the page that JARVIS, Wizard and Galaxy share. It uses the same files that work things out, so equipment found for one is there for both. |
 | `public/command/skin.js`, `public/wizard/`, `public/galaxy/` | What only looks different in JARVIS, Wizard or Galaxy: names, drawings, colors, creatures. Galaxy also uses `scene.js` and `creatures.js` of Wizard. Look at all three, and at both sides of Galaxy, after a change in `public/command/` |

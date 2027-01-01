@@ -7,6 +7,9 @@ body{margin:0;min-height:100vh;background:var(--navy);color:var(--ink);font:400 
 header{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:0 2rem;padding:.6rem var(--gutter) 0;background:var(--navy);border-bottom:1px solid var(--line)}
 .mark{display:flex;align-items:center;gap:.75rem;min-width:0;min-height:44px;color:var(--ink);text-decoration:none;font-weight:650;font-size:1.1875rem;letter-spacing:-.01em}
 .mark img{flex:none;display:block;width:2.75rem;height:auto}
+.mark img.own{width:auto;height:2.75rem;max-width:8.25rem;object-fit:contain}
+.logo-set{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;margin-top:.75rem}
+.logo-now{display:block;height:3.5rem;width:auto;max-width:100%;object-fit:contain}
 .mark span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 nav{display:flex;gap:0 1.5rem}
 .air{display:flex;gap:0 1.25rem;margin:0 0 0 auto}
@@ -248,6 +251,7 @@ dialog p{margin:0 0 1.5rem;font-size:1.25rem;font-weight:600}
   header{gap:0 .5rem;padding-bottom:.2rem}
   .mark{flex:0 1 auto;max-width:55%;font-size:1.0625rem;gap:.5rem}
   .mark img{width:2.25rem}
+  .mark img.own{height:2.25rem;max-width:6.5rem}
   nav{min-width:0;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
   nav{gap:0 1rem;font-size:.9375rem}
   /* The two temperatures don't fit beside the links, so they share the line with the name. */

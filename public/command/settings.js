@@ -7,6 +7,7 @@ import { skin } from '/command/skin.js'
 import { sitePost as post } from '/auth.js'
 import { calendarSettings, calendarState } from '/calview.js'
 import { fold, many } from '/folds.js'
+import { aboutLogo, logoSettings, logoState } from '/logoview.js'
 import { versionLine } from '/updateview.js'
 import { twoSides } from '/bed.js'
 import { doorsOn } from '/map.js'
@@ -80,7 +81,7 @@ export function settingsPage(sheet, mine) {
   const body = [versionLine({ el, btn: 'btn' }), el('h3', { textContent: 'On this screen only' }), el('div', { className: 'cards' }, own)]
   if (live.me?.is_admin) {
     const name = el('input', { type: 'text', id: 'set-name', maxLength: 40, value: live.settings.name, placeholder: 'My home', autocomplete: 'off', onchange: () => save({ name: name.value.trim() }) })
-    body.push(el('h3', { textContent: 'For everyone, also in Original' }), live.settingsFailed ? el('p', { textContent: 'The shared settings could not be loaded. Refresh the page to try again.' }) : el('div', { className: 'cards halves' }, equipmentCard(), el('div', { className: 'pile' }, card('calendar', 'Calendar', calendarState(), soft('Optional. Shows an Apple, Google or public calendar, or any other calendar in Home Assistant.'), ...calendarSettings(forCalendar)), mapCard(), card('name', 'Name', live.settings.name || 'Not set', el('div', { className: 'option' }, el('label', { htmlFor: 'set-name', textContent: 'Name of your home' }), name)), linksCard())))
+    body.push(el('h3', { textContent: 'For everyone, also in Original' }), live.settingsFailed ? el('p', { textContent: 'The shared settings could not be loaded. Refresh the page to try again.' }) : el('div', { className: 'cards halves' }, equipmentCard(), el('div', { className: 'pile' }, card('calendar', 'Calendar', calendarState(), soft('Optional. Shows an Apple, Google or public calendar, or any other calendar in Home Assistant.'), ...calendarSettings(forCalendar)), mapCard(), card('name', 'Name', live.settings.name || 'Not set', el('div', { className: 'option' }, el('label', { htmlFor: 'set-name', textContent: 'Name of your home' }), name)), card('logo', 'Logo', logoState(), soft(aboutLogo), ...logoSettings(forCalendar)), linksCard())))
   }
   return sheet('Settings', 'Saved as you go.', body)
 }

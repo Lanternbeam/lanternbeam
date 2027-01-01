@@ -2,6 +2,13 @@
 
 Numbered versions start with 1.0.0. Before that, Lanternbeam was one family's private page, changed several times a day and without version numbers, so those changes are listed by date.
 
+## 1.6.2, January 1, 2027
+
+- Fixed: the map in JARVIS and Galaxy showed only the rooms that were set up. It now shows the whole floor picture, in the colors of the look, and the station goes around all of it. Rooms that are set up still light up and open
+- Fixed: in Safari, that map showed the floor picture as bright gray areas instead of lines of light
+- A floor picture that isn't dark on white now shows there too, such as white lines on blue
+- Your own logo in the top left corner, in every look: in Settings, open Logo and choose a picture. It is for everyone who signs in, and one press brings the standard logo back. [How to](docs/customize.md#logo-and-colors)
+
 ## 1.6.1, January 1, 2027
 
 - A fourth look, called Galaxy, with two sides. The Rebels have a hidden base among giant trees and an ice base as their home, in cream, orange and green. The Empire has a city of towers, in black steel and red light. Each side has its own names, lettering, pictures and crew. The first time you choose a side, and later you change it in Settings. [What it does](docs/galaxy.md)

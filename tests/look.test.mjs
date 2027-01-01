@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile, stat } from 'node:fs/promises'
 import { about, address, looksFrom, nameOf, wants } from '../public/look.js'
 import { stationOf } from '../public/command/station.js'
+import { linesOf } from '../public/command/plan.js'
 import { BALL, CREATURES, ceiling, seats, frames, lasts, when } from '../public/wizard/beasts.js'
 import { SIZE, cover, dim, upTo } from '../public/wizard/scene.js'
 import { forRoom, whoComes } from '../public/wizard/who.js'
@@ -25,6 +26,27 @@ test('a floor becomes a station around its own rooms', () => {
   assert.deepEqual(s.rooms, [[150, 200, 450, 400], [600, 200, 600, 400]]); assert.deepEqual(s.middle, [675, 400]); assert.equal(s.wings.length, 16)
   for (const [x, , w] of s.wings) assert.ok(x + w < 150 - 42 || x > 1200 + 42, 'the wings stay clear of the hull')
   assert.equal(stationOf(floor).wings.length, 0, 'no wings without solar'); assert.deepEqual(stationOf(floor).stars, s.stars)
+})
+// A made-up drawing, 40 dots wide and 30 high: a house with walls from (5, 6) to (34, 25).
+function drawing(paper, ink) {
+  const data = new Uint8ClampedArray(40 * 30 * 4)
+  for (let y = 0; y < 30; y++) for (let x = 0; x < 40; x++) { const wall = x >= 5 && x <= 34 && y >= 6 && y <= 25 && (x === 5 || x === 34 || y === 6 || y === 25); data.set([...wall ? ink : paper, 255], (y * 40 + x) * 4) }
+  return linesOf(data, 40, 30)
+}
+test('a floor picture becomes lines of light, whatever its colors', () => {
+  for (const [paper, ink] of [[[255, 255, 255], [0, 0, 0]], [[236, 214, 170], [40, 30, 20]], [[20, 40, 90], [230, 240, 255]], [[250, 250, 250], [150, 150, 150]]]) {
+    const { dots, box } = drawing(paper, ink), at = (x, y) => dots[(y * 40 + x) * 4 + 3]
+    assert.equal(at(5, 10), 255, 'a wall shines'); assert.equal(at(20, 15), 0, 'paper is clear inside'); assert.equal(at(1, 1), 0, 'and outside')
+    assert.deepEqual(box.map(v => Math.round(v * 1000)), [125, 200, 750, 667])
+  }
+})
+test('a picture with nothing on it has no lines', () => { const { dots, box } = drawing([240, 240, 240], [238, 240, 240]); assert.equal(box, null); assert.ok(dots.every((v, i) => i % 4 < 3 || v === 0)) })
+test('the station goes around the whole drawing, also where no room is set up', () => {
+  const floor = { ratio: 1, rooms: [{ area: 'a', parts: [[.2, .2, .2, .2]] }] }, s = stationOf(floor, true, [.1, .1, .8, .7])
+  assert.deepEqual(s.hull, [[100, 100, 800, 700]]); assert.deepEqual(s.rooms, [[200, 200, 200, 200]], 'the rooms stay as they were drawn'); assert.deepEqual(s.middle, [500, 450])
+  for (const [x, , w] of s.wings) assert.ok(x + w < 100 - 42 || x > 900 + 42, 'the wings stay clear of the hull')
+  assert.deepEqual(stationOf(floor, false, [.3, .3, .5, .5]).hull, [[200, 200, 600, 600]], 'a room that sticks out is inside too')
+  assert.deepEqual(stationOf(floor).hull, stationOf(floor).rooms, 'without a picture it follows the rooms'); assert.deepEqual(stationOf({ ratio: 1, rooms: [] }, false, [0, 0, 1, 1]).rooms, [], 'no room is made up')
 })
 test('a floor without rooms still has a deck', () => assert.equal(stationOf({ ratio: 1, rooms: [] }).rooms.length, 1))
 
