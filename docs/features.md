@@ -19,7 +19,7 @@ The [version log](../CHANGELOG.md) says when each part was added. A tab shows on
 
 ## JARVIS, the second look
 
-Everyone chooses Original, JARVIS or [Wizard](wizard.md) for their own browser, when they sign in or in Settings. It works on a phone, a tablet and a computer. [More about it](jarvis.md)
+Everyone chooses Original, JARVIS, [Wizard](wizard.md) or [Galaxy](galaxy.md) for their own browser, when they sign in or in Settings. It works on a phone, a tablet and a computer. [More about it](jarvis.md)
 
 | Part | What it does |
 |---|---|
@@ -39,10 +39,25 @@ The same page as JARVIS in an old castle, on a phone, a tablet and a computer. [
 | **The castle** | As many of its windows are lit as lights at home. It is day or night there as outside, with the rain, snow or fog of your weather report |
 | **Enchanted Map** | Your own floor pictures on parchment, with your devices on them |
 | **Everything else** | The assistant and all pages of JARVIS, and also Sleep Number with past nights and every temperature |
-| **Creatures** | An owl, a cat, a dragon and others visit the page or room they belong to. They never press anything, and can be turned off |
+| **Creatures** | House elves, an owl, a cat, a dragon and others visit the page or room they belong to, and a golden ball to catch flies in the Great Hall. They never press anything, and can be turned off |
 | **Colors** | Midnight, Ruby, Emerald, Sapphire or Amber, for each browser |
 
 ![Wizard, with made-up data](images/wizard.webp)
+
+## Galaxy, the fourth look
+
+The same page as JARVIS, far out among the stars, on a phone, a tablet and a computer. [More about it](galaxy.md)
+
+| Part | What it does |
+|---|---|
+| **Two sides** | The Rebels, cream, orange and green, or the Empire, black steel and red light. Each has its own names, lettering and pictures. Each browser chooses |
+| **The forest base or the city** | As many windows are lit as lights at home, with the day, night and weather outside. The rim of the dish or a red blade on the tower shows when the assistant listens, thinks or speaks |
+| **Everything else** | The assistant and all pages of JARVIS, and also Sleep Number with past nights and every temperature |
+| **Ships and robots** | They visit the page or room they belong to and never press anything. Press a flying one and it jumps away. They can be turned off |
+
+![Galaxy, the Rebels, with made-up data](images/galaxy-accord.webp)
+
+![Galaxy, the Empire, with made-up data](images/galaxy-bastion.webp)
 
 ## Equipment with its own tab or card
 
@@ -74,7 +89,7 @@ The same page as JARVIS in an old castle, on a phone, a tablet and a computer. [
 
 | Part | What it does |
 |---|---|
-| **Settings tab** | The name, links, equipment, plugs, bed sides and how long footprints stay on the map, without code |
+| **Settings tab** | The name, links, equipment, plugs, bed sides and how long footprints stay on the map, without code. Each section opens and closes, and closed it says what is chosen |
 | **Custom folder** | Your own logo, colors, cards and tabs. Updates never touch it |
 | **Version number** | On the dashboard and at the top of Settings, in every look, so you can see which version your copy runs. When a newer one is out, administrators see it there, with what is new and how to update |
 | **Updates** | Your copy looks for a new version once a week and offers it. You can also choose any other version, and go back to an older one. Your changes are kept, and a clash is reported instead of overwritten |

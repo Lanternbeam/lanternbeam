@@ -13,12 +13,13 @@ import * as ppl from '/people.js'
 import { fridgeNow } from '/fridge.js'
 import { ahead, asksFor, carried, press, refused, settle } from '/pressed.js'
 import * as set from '/settings.js'
+import { fold, many } from '/folds.js'
 import { doorsOn } from '/map.js'
 import { noteDoor, WALKS } from '/steps.js'
 import { cardsOf, startOf, drawn, homeFor, tabsOf } from '/custom.js'
 import * as dash from '/dashboard.js'
 import { mapPage, openAt, placeNow } from '/mapview.js'
-import { calendarHere, calendarPage, calendarSettings, loadCalendar, todayCard, todayHere } from '/calview.js'
+import { calendarHere, calendarPage, calendarSettings, calendarState, loadCalendar, todayCard, todayHere } from '/calview.js'
 import { lookForUpdate, running, updateBadge, versionLine } from '/updateview.js'
 import { liveView } from '/camera.js'
 import { about as aboutLook, address as lookAddress, lookButtons, looksFrom, pick, wants } from '/look.js'
@@ -941,12 +942,15 @@ function settingsPage() {
     sleep: () => all.beds.filter(twoSides).map((b, i) => pickOne(`set-side-${i}`, `Right side of ${all.beds.length > 1 ? b.name : 'the bed'}`, [['', 'Not chosen'], ...b.people.map(p => [p.name, p.name]).sort((a, z) => a[1].localeCompare(z[1]))], b.paired ? settings.right[b.id] : '', v => saveSettings({ right: v ? { ...settings.right, [b.id]: v } : without(settings.right, b.id) }))),
     fridge: () => plugs.length ? [pickOne('set-fridge', 'Power plug for the refrigerator', [['', 'By name'], ...plugs, ...settings.fridge && !all.plugs.some(x => x.id === settings.fridge) ? [[settings.fridge, 'A plug that is no longer there']] : []], settings.fridge, v => saveSettings({ fridge: v }))] : [],
   }
+  const part = (id, title, state, ...kids) => fold(el, { id, title, state, part: true }, ...kids), parts = { bambu: ['Power plugs', n => many(n, 'printer')], sleep: ['Sides of the bed', n => many(n, 'bed')], fridge: ['Power plug', () => '1 choice'] }
+  const found = set.INTEGRATIONS.filter(one => set.found(one.id, all)), off = found.filter(one => settings.off.includes(one.id)).length
   const gear = el('ul', {}, ...set.INTEGRATIONS.map(one => {
     const here = set.found(one.id, all), on = !settings.off.includes(one.id), id = `set-${one.id}`
     const flip = here ? el('button', { id, className: 'switch', role: 'switch', 'aria-checked': String(on), 'aria-label': `Show ${one.name}`, onclick: () => { saveSettings({ off: on ? [...settings.off, one.id] : settings.off.filter(x => x !== one.id) }); $(id)?.focus() } }, el('span')) : null
-    const how = here ? null : el('details', {}, el('summary', { textContent: 'How to add it' }), el('p', {}, one.how, one.guide ? ' ' : '', one.guide ? el('a', { href: one.guide, target: '_blank', rel: 'noreferrer', textContent: 'Read its guide' }) : ''))
+    const how = here ? null : part(`add-${one.id}`, 'How to add it', '', el('p', {}, one.how, one.guide ? ' ' : '', one.guide ? el('a', { href: one.guide, target: '_blank', rel: 'noreferrer', textContent: 'Read its guide' }) : ''))
+    const inner = on && (here || one.id === 'fridge') ? more[one.id]?.() || [] : [], [title, count] = parts[one.id] || []
     return el('li', { className: 'row' }, el('div', { className: 'who' }, el('span', { className: 'name', textContent: one.name }), el('span', { className: 'note', textContent: here ? `${one.count(all)} in Home Assistant` : 'Not found in Home Assistant' })), flip,
-      el('div', { className: 'under' }, ...on && (here || one.id === 'fridge') ? more[one.id]?.() || [] : [], how))
+      el('div', { className: 'under' }, inner.length ? part(`equipment-${one.id}`, title, count(inner.length), ...inner) : null, how))
   }))
 
   const spots = homeMap?.floors.length ? roomList().filter(r => homeMap.floors.some(f => f.rooms.some(x => x.area === r.id))).map(r => [r.id, r.name]) : []
@@ -957,14 +961,14 @@ function settingsPage() {
 
   const link = settings.links, label = el('input', { type: 'text', id: 'link-name', maxLength: 30, required: true, autocomplete: 'off', placeholder: 'Router' }), address = el('input', { type: 'url', id: 'link-url', maxLength: 300, required: true, pattern: 'https?://.+', title: 'An address that starts with https:// or http://', placeholder: 'https://', autocomplete: 'off' })
   const add = el('form', { className: 'add', onsubmit: e => { e.preventDefault(); saveSettings({ links: [...settings.links, { name: label.value.trim(), url: address.value.trim() }] }) } }, el('div', {}, el('label', { htmlFor: 'link-name', textContent: 'Name' }), label), el('div', {}, el('label', { htmlFor: 'link-url', textContent: 'Address' }), address), el('button', { textContent: 'Add link' }))
-  const panel = (heading, about, ...kids) => el('section', { className: 'panel' }, el('h2', { textContent: heading }), el('p', { className: 'sum', textContent: about }), ...kids)
+  const panel = (heading, state, about, ...kids) => el('section', { className: 'panel' }, fold(el, { id: heading.toLowerCase(), title: heading, state }, el('p', { className: 'sum', textContent: about }), ...kids))
   return [title, el('p', { className: 'lead', textContent: 'Only administrators see this tab. What you choose applies to everyone who signs in here, and is saved as you go.' }), versionLine(forUpdates),
-    el('div', { className: 'set' }, panel('Name', 'Shown at the top of the page.', el('div', { className: 'option' }, el('label', { htmlFor: 'set-name', textContent: 'Name of your home' }), name)),
-      looksHere.length > 1 ? panel('Look', aboutLook(looksHere), lookButtons(el, 'original', looksHere)) : '',
-      panel('Equipment', 'These get their own tab or card once Home Assistant has them. Turned off, their devices are listed with their rooms like any other.', gear),
-      panel('Calendar', 'Optional. Shows an Apple, Google or public calendar, or any other calendar in Home Assistant.', ...calendarSettings(forCalendar)),
-      homeMap?.floors.length ? panel('Map', 'Footprints walk around in a room while something moves there. New motion starts the time again. A door that opens or closes counts too.', pickOne('set-walk', 'Footprints stay after motion', WALKS.map(n => [String(n), `${n} seconds`]), String(settings.walk), v => saveSettings({ walk: Number(v) })), ...doorPicks) : '',
-      panel('Links', `Up to ${set.MOST_LINKS} links to other pages, shown at the top.`, link.length ? el('ul', {}, ...link.map((l, i) => el('li', { className: 'row' }, el('div', { className: 'who' }, el('span', { className: 'name', textContent: l.name }), el('span', { className: 'note', textContent: l.url })), el('button', { textContent: 'Remove', 'aria-label': `Remove ${l.name}`, onclick: () => saveSettings({ links: settings.links.filter((_, n) => n !== i) }) })))) : null, link.length < set.MOST_LINKS ? add : null))]
+    el('div', { className: 'set' }, panel('Name', settings.name || 'Not set', 'Shown at the top of the page.', el('div', { className: 'option' }, el('label', { htmlFor: 'set-name', textContent: 'Name of your home' }), name)),
+      looksHere.length > 1 ? panel('Look', 'Original', aboutLook(looksHere), lookButtons(el, 'original', looksHere)) : '',
+      panel('Equipment', `${found.length} found${off ? `, ${off} turned off` : ''}`, 'These get their own tab or card once Home Assistant has them. Turned off, their devices are listed with their rooms like any other.', gear),
+      panel('Calendar', calendarState(), 'Optional. Shows an Apple, Google or public calendar, or any other calendar in Home Assistant.', ...calendarSettings(forCalendar)),
+      homeMap?.floors.length ? panel('Map', `Footprints stay ${settings.walk} seconds`, 'Footprints walk around in a room while something moves there. New motion starts the time again. A door that opens or closes counts too.', pickOne('set-walk', 'Footprints stay after motion', WALKS.map(n => [String(n), `${n} seconds`]), String(settings.walk), v => saveSettings({ walk: Number(v) })), doorPicks.length ? part('map-doors', 'Footprints at doors', many(doorPicks.length, 'door'), ...doorPicks) : null) : '',
+      panel('Links', link.length ? many(link.length, 'link') : 'None', `Up to ${set.MOST_LINKS} links to other pages, shown at the top.`, link.length ? el('ul', {}, ...link.map((l, i) => el('li', { className: 'row' }, el('div', { className: 'who' }, el('span', { className: 'name', textContent: l.name }), el('span', { className: 'note', textContent: l.url })), el('button', { textContent: 'Remove', 'aria-label': `Remove ${l.name}`, onclick: () => saveSettings({ links: settings.links.filter((_, n) => n !== i) }) })))) : null, link.length < set.MOST_LINKS ? add : null))]
 }
 
 const PAGES = { dash: dashPage, rooms: roomsPage, map: drawMap, lights: lightsPage, temps: tempsPage, printers: printersPage, solar: solarPage, bed: bedPage, people: peoplePage, settings: settingsPage, calendar: () => [el('h1', { textContent: 'Calendar' }), calendarPage(forCalendar)] }

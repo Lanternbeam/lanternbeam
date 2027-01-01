@@ -18,6 +18,8 @@ export default {
   titles: { Lights: 'Candlelight', Calendar: 'Almanac', Security: 'Watchtower', Devices: 'Spells', Solar: 'Sunstone', 'Bambu Lab': 'Alchemy', People: 'The Circle', Insights: 'Crystal Ball', Settings: 'Spellbook', Automations: 'Hourglass', Integrations: 'Portals', 'Sleep Number': 'Bedchamber', Temperature: 'Hearths',
     'Home & Security': 'Castle Grounds', Weather: 'The Sky', Climate: 'Hearths', 'Power at the plugs': 'Lightning Jars', 'Energy & Solar': 'Sunstone', Motion: 'Footsteps', 'Quick access': 'Secret Doors' },
   art: drawing, drawCore, drawWave,
-  begin({ choices }) { wear(choices.color); creatures = magic({ on: () => choices.creatures !== false, calm: () => choices.calm }) },
-  at: (page, room) => { const { dataset, classList } = document.documentElement; if (dataset.page !== page) { dataset.page = page; classList.add('turn'); clearTimeout(turned); turned = setTimeout(() => classList.remove('turn'), 900) } creatures?.at(page, room) }, changed: () => creatures?.changed(), wear, colors: COLORS,
+  begin({ choices, notice }) { wear(choices.color); creatures = magic({ on: () => choices.creatures !== false, calm: () => choices.calm, caught: () => notice('You caught the golden ball! 150 points.') }) },
+  at: (page, room) => { const { dataset, classList } = document.documentElement; if (dataset.page !== page) { dataset.page = page; classList.add('turn'); clearTimeout(turned); turned = setTimeout(() => classList.remove('turn'), 900) } creatures?.at(page, room) }, changed: () => creatures?.changed(),
+  // What Settings offers for this look.
+  outfit: { title: 'Color and motion', key: 'color', label: 'Color', list: COLORS, wear, extra: ['Creatures', 'They fly and walk over the pages. They never press anything.'], calm: 'Keeps the castle still and the creatures away. Saves battery on a tablet.' },
 }

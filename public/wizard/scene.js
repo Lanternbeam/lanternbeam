@@ -21,17 +21,18 @@ export function dim(pixels, numbers, wide, limit, lake = Infinity) {
 export function cover(w, h, at = [.5, .5]) { const k = Math.max(w / SIZE[0], h / SIZE[1]); return { k, x: (w - SIZE[0] * k) * at[0], y: (h - SIZE[1] * k) * at[1] } }
 
 const files = {}
-const load = src => files[src] ||= (async () => { const i = new Image(); i.src = FOLDER + src; await i.decode(); return i })().catch(e => { delete files[src]; throw e })
+const loadFrom = src => files[src] ||= (async () => { const i = new Image(); i.src = src; await i.decode(); return i })().catch(e => { delete files[src]; throw e })
 const sheetOf = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c }
 const dull = icon => /rain|snow|fog|lightning|^cloud$|wind/.test(icon)
 
-// Draws a scene in the size and state asked for, on a canvas of its own. Small screens get the small pictures.
-export function scene(name, at) {
+// Draws a scene in the size and state asked for, on a canvas of its own. Small screens get the small pictures. Galaxy has its own pictures in another folder.
+export function scene(name, at, { folder = FOLDER, lake = name === 'castle' ? LAKE : Infinity } = {}) {
+  const load = file => loadFrom(folder + file)
   let glow = null, made = ''
   async function windows(size, limit) {
     const key = `${size} ${limit}`; if (made === key) return glow
     const [light, numbers] = await Promise.all([load(`${name}-glow${size}.webp`), load(`${name}-rank${size}.webp`)]), w = light.naturalWidth, h = light.naturalHeight, c = sheetOf(w, h), g = c.getContext('2d', { willReadFrequently: true })
-    g.drawImage(numbers, 0, 0); const n = g.getImageData(0, 0, w, h).data; g.drawImage(light, 0, 0); const p = g.getImageData(0, 0, w, h); dim(p.data, n, w, limit, name === 'castle' ? Math.round(LAKE * h / SIZE[1]) : Infinity); g.putImageData(p, 0, 0); made = key; return glow = c
+    g.drawImage(numbers, 0, 0); const n = g.getImageData(0, 0, w, h).data; g.drawImage(light, 0, 0); const p = g.getImageData(0, 0, w, h); dim(p.data, n, w, limit, Number.isFinite(lake) ? Math.round(lake * h / SIZE[1]) : Infinity); g.putImageData(p, 0, 0); made = key; return glow = c
   }
   return async function draw(w, h, { share, night, icon }) {
     const size = Math.max(w, h * 1.5) > 1000 ? '' : '-s', limit = upTo(share), [base, light] = await Promise.all([load(`${name}-${night ? 'night' : 'day'}${size}.webp`), limit ? windows(size, limit) : null])
@@ -47,8 +48,8 @@ export function scene(name, at) {
 let now = null; const watching = new Set()
 export function tell(state) { now = state; for (const f of [...watching]) f(state) }
 // The house in the castle grounds, as a picture for the dashboard.
-export function grounds(alt) {
-  const canvas = document.createElement('canvas'), draw = scene('grounds', [.46, .5]); canvas.className = 'art house'; if (alt) { canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', alt) } else canvas.setAttribute('aria-hidden', 'true')
+export function grounds(alt, draw = scene('grounds', [.46, .5])) {
+  const canvas = document.createElement('canvas'); canvas.className = 'art house'; if (alt) { canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', alt) } else canvas.setAttribute('aria-hidden', 'true')
   let turn = 0, old = null, frame = 0, been = false
   async function paint() {
     const b = canvas.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(b.width * dpr), h = Math.round(b.height * dpr), mine = ++turn; if (!w || !h || !now) return

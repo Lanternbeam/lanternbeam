@@ -1,4 +1,4 @@
-// What makes the shared page JARVIS. Wizard has the same in /wizard/skin.js.
+// What makes the shared page JARVIS. Wizard and Galaxy have the same in /wizard/skin.js and /galaxy/skin.js.
 import { drawCore, drawWave } from '/command/core.js'
 export default {
   id: 'command', drawCore, drawWave, titles: {},

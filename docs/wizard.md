@@ -40,11 +40,11 @@ What your home doesn't have is left out. The assistant is called Merlin here. It
 These count for that browser only.
 
 - **Color:** Midnight, Ruby, Emerald, Sapphire or Amber.
-- **Creatures:** an owl, a cat, a dragon and others visit the page or room they belong to. They never press anything, and a press goes through them. Turn them off here.
+- **Creatures:** house elves, an owl, a cat, a dragon and others visit the page or room they belong to. They never press anything, and a press goes through them. In the Great Hall a golden ball with wings flies around: press it to catch it. Turn them all off here.
 - **Calm** keeps the castle still and the creatures away, and saves battery. It is on by itself when your device asks for less motion.
 
 ## Good to know
 
 - Your own tabs from the custom folder are only in Original.
 - You can [give Wizard another name or leave it out](customize.md#the-third-look).
-- The castle, the animals and the names here are this project's own and don't come from a book or film.
+- The names here are this project's own. The pictures were made for it with an image generator, and it has no tie to any book or film.

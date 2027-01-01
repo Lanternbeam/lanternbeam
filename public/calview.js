@@ -2,6 +2,7 @@
 // `ui` is what a page lends: el, btn (its class for buttons), flip (a switch), conn, auth, states, reg, viewOnly, admin, notice, onPaint, build and open.
 import { calendarPost } from '/auth.js'
 import * as c from './calendar.js'
+import { fold, many } from './folds.js'
 import { isDown } from './model.js'
 
 // The choices: undefined until they are loaded. A failed load keeps them from being saved over.
@@ -151,6 +152,8 @@ let way = 'apple', told = null
 const filled = { username: '', name: '', url: '' }
 // A public calendar has no guide of its own, because every site names its link differently.
 const GUIDES = { apple: ['https://support.apple.com/102654', 'Apple’s guide'], google: ['https://support.google.com/calendar/answer/37648', 'Google’s guide'] }
+// What is chosen, in a few words, for the closed section.
+export const calendarState = () => failed || !kept ? 'Not loaded' : kept.on ? `On, ${many(kept.show.length, 'calendar')} chosen` : 'Off'
 export function calendarSettings(ui) {
   const { el, btn, flip } = ui, soft = words => el('p', { className: 'cal-soft', textContent: words })
   if (failed || !kept) return [soft('The calendar choices could not be loaded. Refresh the page to try again.')]
@@ -182,5 +185,5 @@ export function calendarSettings(ui) {
       el('ol', { className: 'cal-steps-list' }, ...steps.map(t => el('li', { textContent: t }))), guide, el('form', { className: 'cal-form', onsubmit: submit }, a.node, b.node, press), answer, soft(link ? 'Your Home Assistant reads the calendar at this link and keeps the link. To disconnect, remove it there under Settings, Devices & services.' : 'This goes straight to your Home Assistant, which signs in and keeps it. This page doesn’t. To disconnect, remove it in Home Assistant under Settings, Devices & services.'))
   }
   draw()
-  return [top, choices, el('h3', { textContent: 'Calendars to show' }), shown, el('h3', { textContent: 'Connect a calendar' }), form]
+  return [top, choices, fold(el, { id: 'calendar-list', title: 'Calendars to show', state: all.length ? `${all.filter(x => kept.show.includes(x.id)).length} of ${all.length}` : 'None yet', part: true }, shown), fold(el, { id: 'calendar-connect', title: 'Connect a calendar', state: 'Apple, Google or a public link', part: true }, form)]
 }

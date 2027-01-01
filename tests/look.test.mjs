@@ -3,21 +3,21 @@ import assert from 'node:assert/strict'
 import { readFile, stat } from 'node:fs/promises'
 import { about, address, looksFrom, nameOf, wants } from '../public/look.js'
 import { stationOf } from '../public/command/station.js'
-import { CREATURES, ceiling, seats, frames, lasts, when } from '../public/wizard/beasts.js'
+import { BALL, CREATURES, ceiling, seats, frames, lasts, when } from '../public/wizard/beasts.js'
 import { SIZE, cover, dim, upTo } from '../public/wizard/scene.js'
 import { forRoom, whoComes } from '../public/wizard/who.js'
 
 const store = look => ({ getItem: () => look }), ids = mine => looksFrom(mine).map(([id]) => id)
 test('Original is what everyone starts with, and everyone can choose', () => {
   for (const none of [null, 'nonsense', 'original', 'toString']) assert.equal(wants(store(none)), null)
-  for (const look of ['command', 'wizard']) { assert.equal(wants(store(look)), look); assert.equal(address(look), `/${look}/`) }
-  assert.equal(address('original'), '/'); assert.match(about(looksFrom(null)), /JARVIS and Wizard work /); assert.match(about(looksFrom({ wizard: false })), /JARVIS works /)
+  for (const look of ['command', 'wizard', 'galaxy']) { assert.equal(wants(store(look)), look); assert.equal(address(look), `/${look}/`) }
+  assert.equal(address('original'), '/'); assert.match(about(looksFrom(null)), /JARVIS, Wizard and Galaxy work /); assert.match(about(looksFrom({ galaxy: false })), /JARVIS and Wizard work /); assert.match(about(looksFrom({ wizard: false, galaxy: false })), /JARVIS works /)
 })
 test('the custom folder can rename the other looks or leave them out', () => {
   const name = (look, mine) => nameOf(looksFrom(mine), look)
   assert.equal(name('command', null), 'JARVIS'); assert.equal(name('command', { tabs: [] }), 'JARVIS'); assert.equal(name('command', { command: { name: ' Bridge ' } }), 'Bridge'); assert.equal(name('command', { command: { name: 7 } }), 'JARVIS'); assert.equal(name('wizard', { wizard: { name: 'Keep' } }), 'Keep')
-  assert.deepEqual(ids(null), ['original', 'command', 'wizard']); assert.deepEqual(ids({ wizard: false }), ['original', 'command'])
-  assert.deepEqual(ids({ command: false }), ['original'], 'who left the second look out before Wizard existed still has only Original'); assert.deepEqual(ids({ command: false, wizard: {} }), ['original', 'wizard'])
+  assert.deepEqual(ids(null), ['original', 'command', 'wizard', 'galaxy']); assert.deepEqual(ids({ wizard: false }), ['original', 'command', 'galaxy']); assert.equal(name('galaxy', { galaxy: { name: 'Space' } }), 'Space')
+  assert.deepEqual(ids({ command: false }), ['original'], 'who left the second look out before the others existed still has only Original'); assert.deepEqual(ids({ command: false, wizard: {} }), ['original', 'wizard']); assert.deepEqual(ids({ command: false, galaxy: {} }), ['original', 'galaxy'])
 })
 
 test('a floor becomes a station around its own rooms', () => {
@@ -29,6 +29,7 @@ test('a floor becomes a station around its own rooms', () => {
 test('a floor without rooms still has a deck', () => assert.equal(stationOf({ ratio: 1, rooms: [] }).rooms.length, 1))
 
 test('a page or room is visited by a creature that belongs there first', () => {
+  assert.equal(whoComes('settings', '', 0, .9), 'book'); assert.equal(whoComes('bed', '', 0, .9), 'calf'); assert.equal(whoComes('devices', 'Kitchen', 0, .9), 'elf'); assert.equal(whoComes('devices', '', 1, .9), 'elf', 'elves turn up everywhere')
   assert.equal(whoComes('printers', '', 0, .9), 'dragon'); assert.equal(whoComes('devices', 'Front Yard', 0, .9), 'hippogriff'); assert.equal(forRoom('Front Yard'), 'hippogriff'); assert.equal(forRoom(''), null)
 })
 test('every creature that can come has a drawing', () => {
@@ -41,7 +42,7 @@ test('both first pages have the same body', async () => {
   assert.equal(await body('../public/wizard/index.html'), await body('../public/command/index.html'))
 })
 test('every creature has its sheet in both sizes, and its reel shows only poses that are on it', async () => {
-  for (const [name, c] of Object.entries(CREATURES)) {
+  for (const [name, c] of [...Object.entries(CREATURES), ['goldwing', BALL]]) {
     for (const size of ['', '-s']) assert.ok((await stat(new URL(`../public/wizard/art/${name}${size}.webp`, import.meta.url))).size < 450000, name)
     assert.ok(c.reel.every(([pose, ms]) => pose >= 0 && pose < c.poses && ms > 0), name); const list = frames(c); assert.equal(list[0].offset, 0); assert.equal(list.at(-1).offset, 1); assert.ok(list.every((f, i) => !i || f.offset >= list[i - 1].offset), name)
   }

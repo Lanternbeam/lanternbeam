@@ -2,6 +2,15 @@
 
 Numbered versions start with 1.0.0. Before that, Lanternbeam was one family's private page, changed several times a day and without version numbers, so those changes are listed by date.
 
+## 1.6.1, January 1, 2027
+
+- A fourth look, called Galaxy, with two sides. The Rebels have a hidden base among giant trees and an ice base as their home, in cream, orange and green. The Empire has a city of towers, in black steel and red light. Each side has its own names, lettering, pictures and crew. The first time you choose a side, and later you change it in Settings. [What it does](docs/galaxy.md)
+- As many windows are lit as lights at home, by day too, and day, night and weather are as outside. Ships and robots visit the pages, and a flying one jumps away when you press it
+- Like Wizard, Galaxy also has Sleep Number with past nights and every temperature. The custom folder can rename it or leave it out. Who had left JARVIS out keeps only Original, until they ask for Galaxy
+- Settings is short: each section opens and closes when you press its name, in every look. Closed, it says in a few words what is chosen. The calendars to show, connecting a calendar, the plugs of the equipment and the doors on the map open inside their section. This browser remembers what you left open
+- Wizard has more pictures: house elves, a furry book, a moon calf, and a golden ball with wings that you can catch in the Great Hall. A watchful eye, potions, old books and an owl on its perch stand where there were plain signs
+- A new version shows up sooner: GitHub is asked at most every 10 minutes, where it was every 12 hours
+
 ## 1.5.2, January 1, 2027
 
 - When a newer version is out, administrators see it next to the version number. In Settings, the i button says what is new and how to update: step by step on GitHub, or with a text to copy for an AI assistant
