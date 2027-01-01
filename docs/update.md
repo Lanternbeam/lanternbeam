@@ -47,4 +47,6 @@ Pick one:
 2. **Move your change.** Put it in `public/custom`, undo it in the other file, and run the update again. Then it never happens again for that change.
 3. **Let it go.** Undo your change in that file and run the update again.
 
+The dashboard and Settings show the version the page runs. If it is still the old one after an update, refresh the page.
+
 The file `.lanternbeam-version` holds the version your copy is on. Don't edit it.

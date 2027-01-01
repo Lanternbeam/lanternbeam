@@ -28,7 +28,7 @@ import { byFloor } from '/lights.js'
 import { period } from '/periods.js'
 import { accessCheck, isRefusal } from '/people.js'
 import { withoutHidden } from '/cameras.js'
-import { equipment, withDefaults } from '/settings.js'
+import { VERSION, equipment, withDefaults } from '/settings.js'
 import { noteDoor } from '/steps.js'
 import { ahead, asksFor, carried, press, refused, settle } from '/pressed.js'
 import { readHumidity, readTemp, showHumidity, showTemp } from '/temperature.js'
@@ -312,7 +312,7 @@ const has = to => to === 'map' ? !!me?.is_admin || !!live.map?.floors.length : t
 function shell() {
   frame.home = el('small'); frame.clock = el('time'); frame.link = el('span', { className: 'link', role: 'status' }); frame.main = el('main')
   frame.tabs = TABS.map(([to, name, sign, plain]) => el('button', { onclick: () => go(to), 'aria-label': plain && plain !== name ? `${name}, ${plain}` : null }, icon(sign), plain ? el('span', {}, el('span', { textContent: name }), el('small', { textContent: plain })) : el('span', { textContent: name })))
-  app.replaceChildren(el('header', { className: 'top' }, el('a', { href: HOME, className: 'brand', onclick: e => { e.preventDefault(); go('dash') } }, el('img', { src: '/custom/logo.svg', alt: '', width: 40, height: 40 }), el('span', {}, el('b', { textContent: brand() }), frame.home)), el('div', { className: 'status' }, frame.clock, frame.link)), frame.main, el('nav', { className: 'dock', 'aria-label': 'Pages' }, frame.tabs)); tick()
+  app.replaceChildren(el('header', { className: 'top' }, el('a', { href: HOME, className: 'brand', onclick: e => { e.preventDefault(); go('dash') } }, el('img', { src: '/custom/logo.svg', alt: '', width: 40, height: 40 }), el('span', {}, el('b', { textContent: brand() }), frame.home)), el('div', { className: 'status' }, frame.clock, el('span', { className: 'now' }, frame.link, el('small', { textContent: `Version ${VERSION}` })))), frame.main, el('nav', { className: 'dock', 'aria-label': 'Pages' }, frame.tabs)); tick()
 }
 const outline = () => [page, room, viewOnly, !!live.map?.floors.length, Object.keys(states).length].join('|')
 function build(keep = false) {

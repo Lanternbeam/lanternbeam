@@ -149,6 +149,7 @@ export function todayCard(ui, most = 5) {
 // ---- Settings ----
 let way = 'apple', told = null
 const filled = { username: '', name: '', url: '' }
+// A public calendar has no guide of its own, because every site names its link differently.
 const GUIDES = { apple: ['https://support.apple.com/102654', 'Apple’s guide'], google: ['https://support.google.com/calendar/answer/37648', 'Google’s guide'] }
 export function calendarSettings(ui) {
   const { el, btn, flip } = ui, soft = words => el('p', { className: 'cal-soft', textContent: words })
@@ -162,12 +163,12 @@ export function calendarSettings(ui) {
 
   const form = el('div'), draw = () => {
     const input = (label, props, key) => { const i = el('input', { required: true, autocomplete: 'off', autocapitalize: 'none', spellcheck: false, ...props, ...key ? { value: filled[key], oninput: () => { filled[key] = i.value } } : {} }); return { i, node: el('label', { className: 'cal-field' }, el('span', { textContent: label }), i) } }
-    const apple = way === 'apple', guide = el('a', { href: GUIDES[way][0], target: '_blank', rel: 'noreferrer', textContent: GUIDES[way][1] }), answer = el('p', { className: `cal-told${told?.done ? ' done' : ''}`, role: 'status', textContent: told?.words || '' }), press = el('button', { className: btn, textContent: 'Connect' })
-    const a = apple ? input('Apple Account email', { type: 'email', maxLength: 200 }, 'username') : input('Name to show', { type: 'text', maxLength: 40, placeholder: 'Family' }, 'name'), b = apple ? input('App-specific password', { type: 'password', maxLength: 40, placeholder: 'abcd-efgh-ijkl-mnop' }) : input('Secret address in iCal format', { type: 'password', maxLength: 500, placeholder: 'https://calendar.google.com/calendar/ical/…' })
+    const apple = way === 'apple', link = way === 'link', guide = GUIDES[way] ? el('p', { className: 'cal-soft' }, el('a', { href: GUIDES[way][0], target: '_blank', rel: 'noreferrer', textContent: GUIDES[way][1] })) : '', answer = el('p', { className: `cal-told${told?.done ? ' done' : ''}`, role: 'status', textContent: told?.words || '' }), press = el('button', { className: btn, textContent: 'Connect' })
+    const a = apple ? input('Apple Account email', { type: 'email', maxLength: 200 }, 'username') : input('Name to show', { type: 'text', maxLength: 40, placeholder: link ? 'Holidays' : 'Family' }, 'name'), b = apple ? input('App-specific password', { type: 'password', maxLength: 40, placeholder: 'abcd-efgh-ijkl-mnop' }) : link ? input('Link to the calendar', { type: 'text', inputMode: 'url', maxLength: 1000, placeholder: 'webcal://…' }) : input('Secret address in iCal format', { type: 'password', maxLength: 500, placeholder: 'https://calendar.google.com/calendar/ical/…' })
     const say = (words, done = false) => { told = words ? { words, done } : null; answer.textContent = words; answer.classList.toggle('done', done) }
     const submit = async e => {
       e.preventDefault(); if (press.disabled) return
-      const sent = apple ? c.appleFields({ username: a.i.value, password: b.i.value }) : c.googleFields({ name: a.i.value, url: b.i.value })
+      const sent = apple ? c.appleFields({ username: a.i.value, password: b.i.value }) : (link ? c.linkFields : c.googleFields)({ name: a.i.value, url: b.i.value })
       if (sent.problem) return say(sent.problem)
       press.disabled = true; press.textContent = 'Connecting'; say('')
       let got; try { got = await calendarPost(ui.auth(), 'connect', sent) } catch { got = { problem: 'That did not reach Home Assistant. Wait a minute, then try again.' } }
@@ -176,9 +177,9 @@ export function calendarSettings(ui) {
       // The list may have been drawn again while this was waiting.
       if (!form.isConnected) ui.build()
     }
-    const steps = apple ? ['At account.apple.com, open Sign-In and Security, then App-Specific Passwords.', 'Make one and name it Home Assistant.', 'Enter it here with the email address of your Apple Account.'] : ['On a computer, open Google Calendar, then Settings.', 'On the left, pick your calendar and go to Integrate calendar.', 'Copy “Secret address in iCal format” and paste it here.']
-    form.replaceChildren(el('div', { className: 'seg', role: 'group', 'aria-label': 'Which calendar to connect' }, ...[['apple', 'Apple Calendar'], ['google', 'Google Calendar']].map(([id, name]) => el('button', { type: 'button', textContent: name, 'aria-pressed': String(id === way), onclick: () => { way = id; told = null; draw(); form.querySelector('[aria-pressed=true]').focus() } }))),
-      el('ol', { className: 'cal-steps-list' }, ...steps.map(t => el('li', { textContent: t }))), el('p', { className: 'cal-soft' }, guide), el('form', { className: 'cal-form', onsubmit: submit }, a.node, b.node, press), answer, soft('This goes straight to your Home Assistant, which signs in and keeps it. This page doesn’t. To disconnect, remove it in Home Assistant under Settings, Devices & services.'))
+    const steps = apple ? ['At account.apple.com, open Sign-In and Security, then App-Specific Passwords.', 'Make one and name it Home Assistant.', 'Enter it here with the email address of your Apple Account.'] : link ? ['On the calendar’s page, look for Subscribe, iCal or Add to calendar.', 'Copy its link. It starts with webcal:// or ends with .ics.', 'Give it a name and paste the link here.'] : ['On a computer, open Google Calendar, then Settings.', 'On the left, pick your calendar and go to Integrate calendar.', 'Copy “Secret address in iCal format” and paste it here.']
+    form.replaceChildren(el('div', { className: 'seg', role: 'group', 'aria-label': 'Which calendar to connect' }, ...[['apple', 'Apple Calendar'], ['google', 'Google Calendar'], ['link', 'Public calendar']].map(([id, name]) => el('button', { type: 'button', textContent: name, 'aria-pressed': String(id === way), onclick: () => { way = id; told = null; draw(); form.querySelector('[aria-pressed=true]').focus() } }))),
+      el('ol', { className: 'cal-steps-list' }, ...steps.map(t => el('li', { textContent: t }))), guide, el('form', { className: 'cal-form', onsubmit: submit }, a.node, b.node, press), answer, soft(link ? 'Your Home Assistant reads the calendar at this link and keeps the link. To disconnect, remove it there under Settings, Devices & services.' : 'This goes straight to your Home Assistant, which signs in and keeps it. This page doesn’t. To disconnect, remove it in Home Assistant under Settings, Devices & services.'))
   }
   draw()
   return [top, choices, el('h3', { textContent: 'Calendars to show' }), shown, el('h3', { textContent: 'Connect a calendar' }), form]

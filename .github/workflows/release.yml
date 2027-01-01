@@ -15,4 +15,9 @@ jobs:
         with: { node-version: 24 }
       - run: npm test
       - run: npx --yes wrangler@4.177.0 deploy --dry-run
-      - run: gh release create "v$(node -p "require('./package.json').version")" --target "$GITHUB_SHA" --generate-notes
+      # The notes are this version's part of CHANGELOG.md, with links that also work outside the repository.
+      - run: |
+          version=$(node -p "require('./package.json').version")
+          awk -v start="## $version," 'index($0, start) == 1 { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md | sed "s#](docs/#](https://github.com/$GITHUB_REPOSITORY/blob/v$version/docs/#g" > notes.md
+          grep -q '[^[:space:]]' notes.md
+          gh release create "v$version" --target "$GITHUB_SHA" --notes-file notes.md

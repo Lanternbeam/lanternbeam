@@ -2,6 +2,11 @@
 
 Numbered versions start with 1.0.0. Before that, Lanternbeam was one family's private page, changed several times a day and without version numbers, so those changes are listed by date.
 
+## 1.5.1, January 1, 2027
+
+- The version number shows on the dashboard and at the top of Settings, in every look. Use it to check that an update reached your copy
+- The calendar can also follow public calendars, such as holidays or a team's games. In Settings, choose Public calendar and paste its link (webcal or .ics). [How to](docs/calendar.md)
+
 ## 1.5.0, January 1, 2027
 
 - An optional calendar, in every look: today on the dashboard, and a Calendar tab with any day, week or month. Press a day to open it and an event for its details. Turn it on in Settings, where you also connect Apple Calendar or Google Calendar. [How to set it up](docs/calendar.md)

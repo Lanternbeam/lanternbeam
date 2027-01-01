@@ -59,6 +59,12 @@ test('only an app-specific password and a Google address are accepted', () => {
   for (const url of ['http://192.168.1.1/calendar/ical/a/private-1/basic.ics', 'https://calendar.google.com.evil.com/calendar/ical/a/private-1/basic.ics', 'https://calendar.google.com/calendar/embed?src=a', 'https://x@calendar.google.com/calendar/ical/a/private-1/basic.ics', 'file:///etc/passwd']) assert.ok(c.googleFields({ name: 'F', url }).problem, url)
 })
 
+test('a public calendar is taken by its link, over a secure connection', () => {
+  for (const [given, url] of [['webcal://example.com/holidays.ics', 'https://example.com/holidays.ics'], [' WEBCAL://example.com/a?team=3 ', 'https://example.com/a?team=3'], ['http://example.com/a.ics', 'https://example.com/a.ics'], ['https://example.com/a.ics', 'https://example.com/a.ics']]) assert.deepEqual(c.linkFields({ name: ' Holidays ', url: given }), { kind: 'link', name: 'Holidays', url })
+  for (const url of ['', 'holidays', 'file:///etc/passwd', 'javascript:alert(1)', 'https://localhost/a.ics', 'https://me:secret@example.com/a.ics', 'https://example.com/' + 'a'.repeat(1000)]) assert.ok(c.linkFields({ name: 'A', url }).problem, url)
+  assert.match(c.linkFields({ name: '', url: 'webcal://example.com/a.ics' }).problem, /name/)
+})
+
 test('only known choices are saved', () => {
   const good = { on: true, show: ['calendar.a', 'calendar.a'], today: true, guests: false }
   assert.deepEqual(checkedCalendar({ ...good, password: 'x' }), { on: true, show: ['calendar.a'], today: true, guests: false })
@@ -78,7 +84,8 @@ test('a new calendar goes to Home Assistant, in the name of who asks', async t =
   assert.deepEqual(calls[1].slice(1, 3), [HOME + '/api/config/config_entries/flow/F1', { url: 'https://caldav.icloud.com/', username: 'alex@example.com', password: 'abcd-efgh-ijkl-mnop', verify_ssl: true }])
   t.mock.restoreAll()
   const older = flows(t, form('calendar_name', 'url'), [200, { type: 'create_entry' }]), url = 'https://calendar.google.com/calendar/ical/a/private-1/basic.ics'
-  assert.deepEqual(await connect(HOME, 'tok', { kind: 'google', name: 'Family', url }), { done: true }); assert.deepEqual(older[1][2], { calendar_name: 'Family', url }, 'an older version is not asked what it does not know')
+  assert.deepEqual(await connect(HOME, 'tok', { kind: 'google', name: 'Family', url }), { done: true }); assert.deepEqual(older[1][2], { calendar_name: 'Family', url }, 'an older version is not asked what it does not know'); t.mock.restoreAll()
+  const open = flows(t, form('calendar_name', 'url', 'verify_ssl'), [200, { type: 'create_entry' }]); assert.deepEqual(await connect(HOME, 'tok', { kind: 'link', name: 'Holidays', url: 'webcal://example.com/h.ics' }), { done: true }); assert.equal(open[0][2].handler, 'remote_calendar'); assert.deepEqual(open[1][2], { calendar_name: 'Holidays', url: 'https://example.com/h.ics', verify_ssl: true })
 })
 
 test('what goes wrong is said in plain words, and the unfinished form is taken away', async t => {
