@@ -18,13 +18,14 @@ import { noteDoor, WALKS } from '/steps.js'
 import { cardsOf, startOf, drawn, homeFor, tabsOf } from '/custom.js'
 import * as dash from '/dashboard.js'
 import { mapPage, openAt, placeNow } from '/mapview.js'
+import { calendarHere, calendarPage, calendarSettings, loadCalendar, todayCard, todayHere } from '/calview.js'
 import { liveView } from '/camera.js'
 import { about as aboutLook, address as lookAddress, lookButtons, looksFrom, pick, wants } from '/look.js'
 import * as cams from '/cameras.js'
 import { buildTemps, goalOf, readHumidity, readTemp, showHumidity, showTemp } from '/temperature.js'
 
 // The address holds the page and, for Rooms and Map, the room: #rooms/kitchen.
-function whereTo() { const [p, r] = location.hash.slice(1).split('/'); return [['rooms', 'map', 'lights', 'temps', 'printers', 'solar', 'bed', 'people', 'settings'].includes(p) || /^custom-/.test(p) ? p : 'dash', r === undefined ? null : decodeURIComponent(r)] }
+function whereTo() { const [p, r] = location.hash.slice(1).split('/'); return [['rooms', 'map', 'lights', 'temps', 'printers', 'solar', 'bed', 'people', 'settings', 'calendar'].includes(p) || /^custom-/.test(p) ? p : 'dash', r === undefined ? null : decodeURIComponent(r)] }
 const $ = id => document.getElementById(id), main = $('main')
 // allStates and allReg are what Home Assistant sent. states and reg leave out the cameras a view only person may not see here, and every tab uses those.
 let auth, conn, allStates = {}, allReg = null, states = {}, reg = null, [page, room] = whereTo(), online = false, filter = ''
@@ -268,11 +269,15 @@ function tempFact(t) {
   return box
 }
 
+// What the calendar borrows from this page.
+const forCalendar = { el, btn: '', notice, flip: (name, on, press) => el('button', { className: 'switch', role: 'switch', 'aria-checked': String(on), 'aria-label': name, onclick: press }, el('span')), conn: () => conn, auth: () => auth, states: () => states, reg: () => reg, viewOnly: () => viewOnly, onPaint: f => painters.push(f), build: () => build(), open: () => open('calendar') }
+
 function dashPage() {
   const { fridge, solar } = kit, sensors = dash.buildMotion(states, reg), stations = kit.stations.filter(s => s.plug)
   const temps = dash.splitTemps(buildTemps(states, reg), fridge?.temps), { locks, doors } = dash.buildDoors(states, reg, fridge?.doors), panels = []
   const panel = (name, ...kids) => panels.push(el('section', { className: 'panel' }, el('h2', { textContent: name }), ...kids))
 
+  if (todayHere(viewOnly)) panel('Today', todayCard(forCalendar))
   if (sensors.length) {
     const list = el('ul', { className: 'moves' }), rest = el('p', { className: 'when' })
     painters.push(() => {
@@ -954,11 +959,12 @@ function settingsPage() {
     el('div', { className: 'set' }, panel('Name', 'Shown at the top of the page.', el('div', { className: 'option' }, el('label', { htmlFor: 'set-name', textContent: 'Name of your home' }), name)),
       looksHere.length > 1 ? panel('Look', aboutLook(looksHere), lookButtons(el, 'original', looksHere)) : '',
       panel('Equipment', 'These get their own tab or card once Home Assistant has them. Turned off, their devices are listed with their rooms like any other.', gear),
+      panel('Calendar', 'Optional. Shows an Apple or Google calendar, or any other calendar in Home Assistant.', ...calendarSettings(forCalendar)),
       homeMap?.floors.length ? panel('Map', 'Footprints walk around in a room while something moves there. New motion starts the time again. A door that opens or closes counts too.', pickOne('set-walk', 'Footprints stay after motion', WALKS.map(n => [String(n), `${n} seconds`]), String(settings.walk), v => saveSettings({ walk: Number(v) })), ...doorPicks) : '',
       panel('Links', `Up to ${set.MOST_LINKS} links to other pages, shown at the top.`, link.length ? el('ul', {}, ...link.map((l, i) => el('li', { className: 'row' }, el('div', { className: 'who' }, el('span', { className: 'name', textContent: l.name }), el('span', { className: 'note', textContent: l.url })), el('button', { textContent: 'Remove', 'aria-label': `Remove ${l.name}`, onclick: () => saveSettings({ links: settings.links.filter((_, n) => n !== i) }) })))) : null, link.length < set.MOST_LINKS ? add : null)), el('p', { className: 'when', textContent: `Lanternbeam ${set.VERSION}` })]
 }
 
-const PAGES = { dash: dashPage, rooms: roomsPage, map: drawMap, lights: lightsPage, temps: tempsPage, printers: printersPage, solar: solarPage, bed: bedPage, people: peoplePage, settings: settingsPage }
+const PAGES = { dash: dashPage, rooms: roomsPage, map: drawMap, lights: lightsPage, temps: tempsPage, printers: printersPage, solar: solarPage, bed: bedPage, people: peoplePage, settings: settingsPage, calendar: () => [el('h1', { textContent: 'Calendar' }), calendarPage(forCalendar)] }
 // The looks that can be chosen here: see /look.js.
 let looksHere = []
 // Tabs and cards from the custom folder.
@@ -980,9 +986,9 @@ const outline = () => page + '|' + Object.keys(states).sort().join()
 function build() {
   if (!PAGES[page]) page = 'dash'
   kit = set.equipment(states, reg, settings)
-  for (const name of Object.keys(PAGES)) $('tab-' + name).hidden = ['people', 'settings'].includes(name) ? !me?.is_admin : name === 'map' ? !me?.is_admin && !homeMap?.floors.length : !set.tabHere(name, kit)
+  for (const name of Object.keys(PAGES)) $('tab-' + name).hidden = ['people', 'settings'].includes(name) ? !me?.is_admin : name === 'map' ? !me?.is_admin && !homeMap?.floors.length : name === 'calendar' ? !calendarHere(viewOnly) : !set.tabHere(name, kit)
   // Before the first readings arrive, nothing has been found yet, so the page that was asked for stays.
-  if ($('tab-' + page).hidden && (Object.keys(states).length || ['people', 'settings'].includes(page))) page = 'dash'
+  if ($('tab-' + page).hidden && (Object.keys(states).length || ['people', 'settings', 'calendar'].includes(page))) page = 'dash'
   painters = [airPainter()]; shape = outline()
   $('looks').hidden = !!me?.is_admin; if (!$('looks').childNodes.length) $('looks').append(...looksHere.slice(1).map(([look, name]) => el('button', { type: 'button', className: 'plain', textContent: `Switch to ${name}`, onclick: () => pick(look, location.hash) })))
   main.replaceChildren(...viewOnly ? [el('p', { className: 'hint viewer', textContent: `View only. Your account can look at what is here but not control it.${allowed === false ? ' The cameras could not be loaded. Refresh the page to try again.' : ''}` })] : [], ...PAGES[page]())
@@ -1090,7 +1096,7 @@ async function start() {
   auth = currentLogin()
   if (!auth) return signInPage()
   main.replaceChildren(el('p', { className: 'lead', textContent: 'Connecting to Home Assistant…' }))
-  try { conn = await createConnection({ auth, setupRetry: 2 }); await Promise.all([registries(), whoAmI(), loadSettings(), loadMap(), loadCustom()]) }
+  try { conn = await createConnection({ auth, setupRetry: 2 }); await Promise.all([registries(), whoAmI(), loadSettings(), loadMap(), loadCustom(), loadCalendar(auth)]) }
   catch (e) {
     if (e === ERR_INVALID_AUTH) { forget(); return signInPage('Your sign-in ended. Sign in again.') }
     main.replaceChildren(el('p', { className: 'lead', textContent: 'Home Assistant could not be reached. Check that it is running and that remote access is on.' }), el('div', { className: 'controls' }, el('button', { className: 'go', textContent: 'Try again', onclick: () => location.reload() }), el('button', { textContent: 'Sign in again', onclick: () => { forget(); signInPage() } })))
@@ -1098,7 +1104,7 @@ async function start() {
   }
   $('bar').hidden = false; setOnline(true); record()
   if (viewOnly) loadAllowed().then(() => build())
-  conn.addEventListener('ready', () => { setOnline(true); people = null; for (const cam of cameras.values()) if (cam.view.state !== 'idle') cam.view.stop(); Promise.all([registries(), whoAmI(), savingSettings ? null : loadSettings(), homeMap === undefined ? loadMap() : null]).then(() => { build(); loadMotion(); if (viewOnly) return loadAllowed().then(changed => { if (changed) build() }) }).catch(() => {}) })
+  conn.addEventListener('ready', () => { setOnline(true); people = null; for (const cam of cameras.values()) if (cam.view.state !== 'idle') cam.view.stop(); Promise.all([registries(), whoAmI(), savingSettings ? null : loadSettings(), homeMap === undefined ? loadMap() : null, loadCalendar(auth)]).then(() => { build(); loadMotion(); if (viewOnly) return loadAllowed().then(changed => { if (changed) build() }) }).catch(() => {}) })
   conn.addEventListener('disconnected', () => setOnline(false))
   conn.addEventListener('reconnect-error', (_, e) => { if (e === ERR_INVALID_AUTH) { forget(); signInPage('Your sign-in ended. Sign in again.') } })
   let queued = false, waiting

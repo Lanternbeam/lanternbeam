@@ -32,6 +32,8 @@ export const camerasPost = (auth, act, body = {}) => sitePost(auth, `/cameras/${
 export const mapPost = (auth, act, body = {}) => sitePost(auth, `/map/${act}`, body)
 export const planPost = (auth, act, body = {}) => sitePost(auth, `/plan/${act}`, body)
 export const settingsPost = (auth, act, body = {}) => sitePost(auth, `/settings/${act}`, body)
+// Which calendars are shown, and connecting one.
+export const calendarPost = (auth, act, body = {}) => sitePost(auth, `/calendar/${act}`, body)
 
 export function currentLogin() {
   const data = JSON.parse(localStorage.getItem(KEY) || 'null')

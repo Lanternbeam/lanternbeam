@@ -1,10 +1,10 @@
 // What this page keeps itself, in the SQLite storage of one Durable Object: the record of visits (who opened this page, how long they used it and what they opened),
-// which cameras view only people see, what was chosen in the Settings tab, and the map of the home with its floor plans.
+// which cameras view only people see, what was chosen in the Settings tab, which calendars are shown (not what is in them), and the map of the home with its floor plans.
 // No addresses, passwords or logins are kept. Records of visits go after 90 days.
 const DAY = 86400000
 export const KEEP = 90 * DAY, PAUSE = 30 * 60000
 const MOST = 1000
-const PAGES = ['dash', 'rooms', 'map', 'lights', 'temps', 'printers', 'solar', 'bed', 'people', 'settings', 'security', 'devices', 'insights', 'automations', 'integrations']
+const PAGES = ['dash', 'rooms', 'map', 'lights', 'temps', 'printers', 'solar', 'bed', 'people', 'settings', 'security', 'devices', 'insights', 'automations', 'integrations', 'calendar']
 
 // Only known pages, and the name of a room or link, so the record can't be filled with anything else.
 const named = v => typeof v === 'string' && v.length > 0 && v.length <= 80
@@ -26,7 +26,7 @@ export class Activity {
 
   // Only the Worker can reach this, after it has checked who is asking.
   async fetch(request) {
-    const input = await request.json(), act = { start: this.start, beat: this.beat, read: this.read, cameras: this.cameras, allow: this.allow, settings: this.settings, set: this.set, map: this.map, draw: this.draw, plan: this.plan, addPlan: this.addPlan }[input.act]
+    const input = await request.json(), act = { start: this.start, beat: this.beat, read: this.read, cameras: this.cameras, allow: this.allow, settings: this.settings, set: this.set, map: this.map, draw: this.draw, plan: this.plan, addPlan: this.addPlan, calendar: this.calendar, mark: this.mark }[input.act]
     return Response.json(act ? act.call(this, input) : {})
   }
 
@@ -48,6 +48,13 @@ export class Activity {
   set({ settings }) {
     this.keep('page', settings)
     return this.settings()
+  }
+
+  // null until an administrator turns the calendar on.
+  calendar() { return { calendar: this.kept('calendar') } }
+  mark({ calendar }) {
+    this.keep('calendar', calendar)
+    return this.calendar()
   }
 
   // Pictures that no floor uses any more go when the map is saved. A new one gets an hour, because its floor is saved right after it.

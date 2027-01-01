@@ -39,6 +39,7 @@ The button makes a copy in your own GitHub account and puts it online. It asks f
 | [Run it at home](docs/docker.md) | With Docker or Node, without Cloudflare |
 | [Ask Claude about your home](docs/claude.md) | Connect Claude or ChatGPT to Home Assistant |
 | [Put your home on a map](docs/map.md) | Your floor plans with your devices on them |
+| [Show a calendar](docs/calendar.md) | Apple, Google or another calendar, today and by day, week or month |
 | [JARVIS, the second look](docs/jarvis.md) | Everything on one screen, with an assistant |
 | [Wizard, the third look](docs/wizard.md) | The same in an old castle |
 | [Make it your own](docs/customize.md) | Your logo, colors, tabs and cards |

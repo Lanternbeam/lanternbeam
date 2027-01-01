@@ -60,7 +60,7 @@ main.dash { overflow: hidden }
 .tile { display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px; background: linear-gradient(#08304a99, #04182a) }
 .tile:hover, .quicks button:hover, .prints button:hover, .pair:hover { background-color: #0b3a57; border-color: var(--edge) }
 .tile .icon { width: 30px; height: 30px } .tile span, .tile small { display: block } .tile small { font-size: 15px; color: var(--ice) }
-.tile strong { color: var(--cyan); font-weight: 600; font-size: 17px; text-transform: none } .tile strong::first-letter { text-transform: uppercase }
+.tile strong { color: var(--cyan); font-weight: 600; font-size: 17px; text-transform: none }
 .weather { overflow: hidden } .weather > strong { font-size: clamp(30px, 5vh, 46px); font-weight: 500; line-height: 1.1; margin-top: auto } .weather p { max-width: 62%; line-height: 1.25 }
 .weather p.soft { font-size: 14px }
 .sky { position: absolute; inset: 0 0 0 40%; border-radius: 0 11px 11px 0; background: radial-gradient(circle at 70% 45%, #1b6da055, transparent 70%) }
@@ -210,3 +210,5 @@ main.map { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; ov
   .rooms { display: flex; gap: 8px; overflow-x: auto; margin-inline: -14px; padding: 2px 14px 6px; scrollbar-width: none } .rooms::-webkit-scrollbar { display: none } .rooms h3 { display: none } .rooms button { flex: none; min-height: 48px; border-color: var(--line) }
   .station-view { height: min(60vh, 96vw) }
 }
+/* On a phone the house card and what is below it simply follow each other, so a card always reaches around its tiles. On an iPhone the card was seen shorter than its tiles, after a tile's words took a second line. */
+@media (orientation: portrait), (max-width: 900px), (max-height: 560px) { .left, .deck .home { display: block } .left > * + * { margin-top: 14px } .home .house { display: block } .tiles { align-content: start; grid-auto-rows: max-content } }

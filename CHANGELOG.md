@@ -2,6 +2,12 @@
 
 Numbered versions start with 1.0.0. Before that, Lanternbeam was one family's private page, changed several times a day and without version numbers, so those changes are listed by date.
 
+## 1.5.0, January 1, 2027
+
+- An optional calendar, in every look: today on the dashboard, and a Calendar tab with any day, week or month. Press a day to open it and an event for its details. Turn it on in Settings, where you also connect Apple Calendar or Google Calendar. [How to set it up](docs/calendar.md)
+- Home Assistant signs in to Apple or Google and keeps what that takes. This page only reads the events. View-only people see the calendar only if you allow it
+- Fixed: in JARVIS and Wizard on an iPhone, the lower tiles of the Home & Security card could stick out of it, under the weather
+
 ## 1.4.0, January 1, 2027
 
 - A third look, called Wizard: everything JARVIS does, on parchment in an old castle. The castle's windows light with your lights, outside it is day or night as at home, and animals walk and fly over the pages. Everyone picks Original, JARVIS or Wizard for their own browser. [What it does](docs/wizard.md)

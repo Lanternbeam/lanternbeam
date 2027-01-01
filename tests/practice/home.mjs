@@ -24,6 +24,15 @@ device('envoy', 'Envoy', null, { manufacturer: 'Enphase', model: 'Envoy' }); add
 for (let i = 0; i < 4; i++) { device('inv' + i, 'Inverter ' + i, null, { manufacturer: 'Enphase', model: 'Inverter' }); add('sensor.inv' + i, 1450, { device_class: 'power', unit_of_measurement: 'W', friendly_name: 'Inverter ' + i }, 'inv' + i) }
 add('switch.guest_wifi', 'on', { friendly_name: 'Guest Wi-Fi' }, null, 'office', { platform: 'unifi' })
 add('automation.fridge', 'on', { friendly_name: 'Refrigerator power watch', last_triggered: T }); add('automation.evening', 'on', { friendly_name: 'Evening lights', last_triggered: null }); add('scene.movie', 'unknown', { friendly_name: 'Movie night' }, null, 'living')
+// Three made-up calendars. Their events are counted from today.
+for (const [id, name, platform] of [['family', 'Family', 'caldav'], ['work', 'Work', 'remote_calendar'], ['birthdays', 'Birthdays', 'local_calendar']]) add('calendar.' + id, 'off', { friendly_name: name }, null, null, { platform })
+const on = (days, h = 0, min = 0) => { const d = new Date(now); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + days, h, min) }, dated = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const timed = (summary, days, h, min, long, more = {}) => ({ summary, start: on(days, h, min).toISOString(), end: on(days, h, min + long).toISOString(), all_day: false, ...more }), whole = (summary, days, n = 1) => ({ summary, start: dated(on(days)), end: dated(on(days + n)), all_day: true })
+export const calendars = {
+  'calendar.family': [whole('Recycling', 0), timed('School run', 0, 8, 0, 30), timed('Dentist', 0, 10, 30, 60, { location: '1 Practice Street', description: '<p>Bring the <b>insurance card</b></p>' }), timed('Piano lesson', 0, 17, 0, 45), timed('Dinner with the neighbors', 0, 18, 30, 120), timed('Late film', 0, 23, 0, 150), timed('Soccer practice', 2, 16, 0, 90), whole('Trip to the lake', 5, 4), timed('Parents evening', -3, 18, 0, 60), timed('Haircut', 9, 14, 0, 45), ...[-14, -7, 7, 14].map(d => whole('Recycling', d))],
+  'calendar.work': [...[-9, -7, -2, 0, 1, 4, 7, 11].map(d => timed('Team meeting', d, 9, 0, 30)), timed('Planning', 0, 10, 0, 120), timed('Call with the supplier', 0, 11, 15, 15), timed('Review', 1, 13, 0, 60), timed('Workshop', 4, 9, 30, 300)],
+  'calendar.birthdays': [whole('Robin’s birthday', 3)],
+}
 // A Sleep Number bed with two made-up sleepers.
 const kept = {}; device('bed', 'Bed', 'bedroom', { manufacturer: 'SleepNumber', model: 'Practice' })
 const morning = new Date(now); morning.setHours(0, 5, 0, 0); const at = (days, h) => new Date(+morning - days * 86400000 + h * 3600000).toISOString()
@@ -37,6 +46,7 @@ export const people = [['u1', 'Alex Practice', ['system-admin'], true], ['u2', '
 const hour = 3600000
 // What the site keeps itself. The map is made up as well.
 export const site = {
+  '/calendar/read': { calendar: null }, '/calendar/save': {}, '/calendar/connect': { done: true },
   '/settings/read': { settings: null }, '/settings/save': {}, '/cameras/read': { cameras: ['camera.driveway'] }, '/cameras/save': {}, '/activity/start': { visit: '00000000-0000-4000-8000-000000000000' }, '/activity/beat': {}, '/activity/read': { since: now - 200 * hour, people: { u2: { signedIn: now - 50 * hour, week: 900, last: { started: now - 9 * hour, seconds: 300 } } }, visits: [{ started: now - 9 * hour, seconds: 300, events: [{ at: now - 9 * hour, kind: 'page', what: 'solar' }] }] },
   '/map/read': { map: { show: {}, floors: [{ id: 'f1', name: 'Downstairs', plan: 'a', ratio: 1.3, pale: true, spots: {}, rooms: [{ area: 'living', parts: [[.08, .1, .34, .45]] }, { area: 'kitchen', parts: [[.42, .1, .28, .32]] }, { area: 'entry', parts: [[.42, .42, .28, .28], [.5, .7, .12, .12]] }, { area: 'garage', parts: [[.7, .3, .24, .48]] }] }, { id: 'f2', name: 'Upstairs', plan: 'b', ratio: 1.3, pale: false, spots: {}, rooms: [{ area: 'office', parts: [[.12, .2, .26, .4]] }, { area: 'bedroom', parts: [[.38, .2, .3, .5]] }, { area: 'workshop', parts: [[.68, .2, .22, .35]] }] }] } },
 }
@@ -57,6 +67,7 @@ export function practiceHome({ admin = true, view = false } = {}) {
       else if (q.type === 'recorder/statistics_during_period') { const start = Date.parse(q.start_time), end = Date.parse(q.end_time), by = { '5minute': 300000, hour: 3600000, day: 86400000, week: 604800000, month: 2592000000 }[q.period], rows = []; for (let t = Math.ceil(start / by) * by; t < end; t += by) { const h = new Date(t).getHours() + new Date(t).getMinutes() / 60; rows.push({ start: t, end: t + by, mean: Math.max(0, Math.sin((h - 6.5) / 12 * Math.PI)) * 1.6 * (.85 + .15 * Math.sin(t / 2e6)) }) } ok(Object.fromEntries(q.statistic_ids.map(i => [i, kept[i] ? rows.map(r => ({ ...r, mean: kept[i] * (1 + .12 * Math.sin(new Date(r.start).getDate() * 2.1 + i.length)) })) : rows]))) }
       else if (q.type === 'history/history_during_period') ok({ 'binary_sensor.kitchen_motion': [{ s: 'on', lu: now / 1000 - 400 }, { s: 'off', lu: now / 1000 - 300 }] })
       else if (q.type === 'config/auth/list') ok(people)
+      else if (q.type === 'calendar/event/subscribe') { ok(null); tell({ id: q.id, type: 'event', event: { events: calendars[q.entity_id].filter(e => +new Date(e.end) > Date.parse(q.start) && +new Date(e.start) < Date.parse(q.end)) } }) }
       else if (q.type === 'camera/capabilities') ok({ frontend_stream_types: view ? [] : ['web_rtc'] })
       else if (q.type === 'camera/webrtc/get_client_config') ok({ configuration: {} })
       else if (q.type === 'camera/webrtc/offer') { ok(null); tell({ id: q.id, type: 'event', event: { type: 'session', session_id: 's' } }); tell({ id: q.id, type: 'event', event: { type: 'answer', answer: 'practice' } }) }
