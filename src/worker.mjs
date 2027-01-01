@@ -1,20 +1,22 @@
 import { homeAddress } from './address.mjs'
 import { whoIs } from './activity.mjs'
+import { checkedCalendar, connect } from './calendar.mjs'
 import { openLine } from './line.mjs'
 import { checkedMap, checkedPlan, isPlan, MOST_PLAN } from './map.mjs'
 import { checked } from './settings.mjs'
 export { Activity } from './activity.mjs'
 
 // Passes a sign-in from the page to Home Assistant, which only accepts one from its own pages.
-// The password and code go straight on and are never stored or logged. Also keeps the record of visits, which cameras view only people see, the choices in the Settings tab, and the map of the home. Everything else is static files.
+// The password and code go straight on and are never stored or logged. Also keeps the record of visits, which cameras view only people see, the choices in the Settings tab, which calendars are shown, and the map of the home. Everything else is static files.
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'" } })
 const text = v => typeof v === 'string' && v.length > 0 && v.length <= 1024
 
 const record = (env, input) => env.ACTIVITY.get(env.ACTIVITY.idFromName('visits')).fetch('https://activity/', { method: 'POST', body: JSON.stringify(input) }).then(r => r.json())
 const isVisit = v => /^[a-f0-9-]{36}$/.test(v)
 
+const tokenOf = request => request.headers.get('Authorization')?.match(/^Bearer (\S{1,2048})$/)?.[1]
 const asker = async (request, env) => {
-  const token = request.headers.get('Authorization')?.match(/^Bearer (\S{1,2048})$/)?.[1]
+  const token = tokenOf(request)
   return token ? whoIs(homeAddress(env.HOME_ADDRESS), token) : null
 }
 
@@ -69,14 +71,25 @@ async function plan(act, input, request, env) {
   const picture = checkedPlan(input)
   return picture ? json(await record(env, { act: 'addPlan', ...picture })) : json({ error: 'Not allowed.' }, 400)
 }
-const PARTS = { activity, cameras, settings, map: mapOf, plan }
+// Which calendars are shown. What a calendar holds is never kept here: the page reads it from Home Assistant. Connecting one passes the sign-in on to Home Assistant, which checks for itself that an administrator asks.
+async function calendar(act, input, request, env) {
+  if (!(await env[act === 'connect' ? 'LOGIN_LIMIT' : 'ACTIVITY_LIMIT'].limit({ key: `calendar-${act}:${request.headers.get('CF-Connecting-IP')}` })).success) return json({ error: 'Too many requests.', problem: 'Too many tries. Wait a minute, then try again.' }, 429)
+  const who = await asker(request, env)
+  if (!who) return json({ error: 'Sign in first.' }, 401)
+  if (act === 'read') return json(await record(env, { act: 'calendar' }))
+  if (!who.admin) return json({ error: 'Only administrators can change this.' }, 403)
+  if (act === 'connect') return json(await connect(homeAddress(env.HOME_ADDRESS), tokenOf(request), input))
+  const wanted = checkedCalendar(input.calendar)
+  return wanted ? json(await record(env, { act: 'mark', calendar: wanted })) : json({ error: 'Not allowed.' }, 400)
+}
+const PARTS = { calendar, activity, cameras, settings, map: mapOf, plan }
 // The longest message each part takes. A map holds many places, and a plan is a picture.
 const LONGEST = { '/map/save': 131072, '/plan/save': MOST_PLAN + 200 }
 
 export default {
   async fetch(request, env) {
     const { pathname, origin } = new URL(request.url)
-    const [, part, act] = pathname.match(/^\/(activity)\/(start|beat|read)$/) || pathname.match(/^\/(cameras|settings|map|plan)\/(read|save)$/) || []
+    const [, part, act] = pathname.match(/^\/(activity)\/(start|beat|read)$/) || pathname.match(/^\/(cameras|settings|map|plan|calendar)\/(read|save)$/) || pathname.match(/^\/(calendar)\/(connect)$/) || []
     if (pathname !== '/login' && !act) return new Response('Not found', { status: 404 })
     if (request.method !== 'POST') return json({ error: 'Not allowed.' }, 405)
     if (request.headers.get('Origin') !== origin || !request.headers.get('Content-Type')?.startsWith('application/json')) return json({ error: 'Not allowed.' }, 403)

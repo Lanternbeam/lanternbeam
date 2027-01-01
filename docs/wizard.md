@@ -22,6 +22,7 @@ Every page keeps its plain name beside the castle's name.
 |---|---|
 | **Great Hall** | Home |
 | **Enchanted Map** | Your floor pictures with your devices on them. [Set up your map](map.md) in Original first |
+| **Almanac** | The [calendar](calendar.md), if it is turned on |
 | **Watchtower** | Security: locks, doors, motion and cameras |
 | **Spells** | Devices, by room |
 | **Sunstone** | Solar |

@@ -1,6 +1,6 @@
 {
   "name": "lanternbeam",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "A simple, private home page for Home Assistant, with tabs for rooms, lights, temperature, Bambu Lab printers, Enphase solar and Sleep Number beds.",
   "private": true,
   "type": "module",

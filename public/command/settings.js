@@ -5,11 +5,15 @@ import { about, lookButtons } from '/look.js'
 import { card, picks, soft, toggle } from '/command/controls.js'
 import { skin } from '/command/skin.js'
 import { sitePost as post } from '/auth.js'
+import { calendarSettings } from '/calview.js'
 import { twoSides } from '/bed.js'
 import { doorsOn } from '/map.js'
 import * as power from '/power.js'
 import * as set from '/settings.js'
 import { WALKS } from '/steps.js'
+
+// What the calendar borrows from this page.
+export const forCalendar = { el, btn: 'btn', notice: words => live.notice(words), flip: (name, on, press) => { const t = toggle(name, press); t.paint(on); return t.node }, conn: () => live.conn, auth: () => live.auth, states: () => live.states, reg: () => live.reg, viewOnly: () => live.viewOnly, onPaint: f => live.onPaint(f), build: () => live.build(true), open: () => live.go('calendar') }
 
 let saving = false
 export async function loadSettings() { if (saving) return; try { live.settings = set.withDefaults((await post(live.auth, '/settings/read', {})).settings, live.begin); live.settingsFailed = false } catch { live.settingsFailed = true } }
@@ -69,7 +73,7 @@ export function settingsPage(sheet, mine) {
   const body = [el('h3', { textContent: 'On this screen only' }), el('div', { className: 'cards' }, own)]
   if (live.me?.is_admin) {
     const name = el('input', { type: 'text', id: 'set-name', maxLength: 40, value: live.settings.name, placeholder: 'My home', autocomplete: 'off', onchange: () => save({ name: name.value.trim() }) })
-    body.push(el('h3', { textContent: 'For everyone, also in Original' }), live.settingsFailed ? el('p', { textContent: 'The shared settings could not be loaded. Refresh the page to try again.' }) : el('div', { className: 'cards halves' }, equipmentCard(), el('div', { className: 'pile' }, mapCard(), card('Name', el('div', { className: 'option' }, el('label', { htmlFor: 'set-name', textContent: 'Name of your home' }), name)), linksCard())))
+    body.push(el('h3', { textContent: 'For everyone, also in Original' }), live.settingsFailed ? el('p', { textContent: 'The shared settings could not be loaded. Refresh the page to try again.' }) : el('div', { className: 'cards halves' }, equipmentCard(), el('div', { className: 'pile' }, card('Calendar', soft('Optional. Shows an Apple or Google calendar, or any other calendar in Home Assistant.'), ...calendarSettings(forCalendar)), mapCard(), card('Name', el('div', { className: 'option' }, el('label', { htmlFor: 'set-name', textContent: 'Name of your home' }), name)), linksCard())))
   }
   return sheet('Settings', 'Saved as you go.', body)
 }
