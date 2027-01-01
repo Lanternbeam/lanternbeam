@@ -2,6 +2,10 @@
 
 Numbered versions start with 1.0.0. Before that, Lanternbeam was one family's private page, changed several times a day and without version numbers, so those changes are listed by date.
 
+## 1.6.3, January 1, 2027
+
+- The Calendar tab has a switch for each calendar, in its own color and in every look. Turn one off to leave its events out of the day, week and month. It changes only what that browser shows, so nobody changes it for others, and the browser remembers it. Settings still decides which calendars there are to choose from, and today on the dashboard stays complete. [How to](docs/calendar.md#use-it)
+
 ## 1.6.2, January 1, 2027
 
 - Fixed: the map in JARVIS and Galaxy showed only the rooms that were set up. It now shows the whole floor picture, in the colors of the look, and the station goes around all of it. Rooms that are set up still light up and open

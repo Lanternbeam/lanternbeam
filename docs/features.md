@@ -12,7 +12,7 @@ The [version log](../CHANGELOG.md) says when each part was added. A tab shows on
 | **Cameras** | Play live by themselves in their room. On the dashboard, a camera appears after it sees motion and leaves again after 10 minutes |
 | **Lights** | Every light by room, for the whole house or one floor, with brightness and colors. Turn off a whole room, a floor or the house |
 | **Temperature** | Every temperature and humidity sensor by room. Printers and other equipment are listed apart |
-| **Calendar** | Optional. Today on the dashboard, and any day, week or month on its own tab, from Apple, Google, a public calendar's link or any other calendar in Home Assistant. It only reads. [How to set it up](calendar.md) |
+| **Calendar** | Optional. Today on the dashboard, and any day, week or month on its own tab, from Apple, Google, a public calendar's link or any other calendar in Home Assistant. Each calendar can be switched on or off on the tab, for that browser only. It only reads. [How to set it up](calendar.md) |
 | **Header** | The outside temperature, the weather report, who is signed in, and links to your other pages |
 
 ![A room, with made-up data](images/rooms.png)

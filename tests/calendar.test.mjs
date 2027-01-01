@@ -20,6 +20,13 @@ test('only chosen calendars are read, and they keep their color', () => {
   assert.deepEqual(c.flipped({ on: true, show: ['calendar.a'] }, 'calendar.a').show, [])
 })
 
+test('a calendar switched off on the tab stays off in this browser, whatever the storage holds', () => {
+  const box = v => ({ getItem: () => v })
+  assert.deepEqual(c.readHidden(box(null)), []); assert.deepEqual(c.readHidden(box('{oops')), []); assert.deepEqual(c.readHidden(box('{"a":1}')), []); assert.deepEqual(c.readHidden({ getItem() { throw new Error('refused') } }), [])
+  assert.deepEqual(c.readHidden(box('["calendar.a",7,null]')), ['calendar.a'])
+  assert.deepEqual(c.withHidden(['calendar.a'], 'calendar.b', true), ['calendar.a', 'calendar.b']); assert.deepEqual(c.withHidden(['calendar.a'], 'calendar.a', false), []); assert.deepEqual(c.withHidden(['calendar.a'], 'calendar.a', true), ['calendar.a'])
+})
+
 test('a whole day is that day here, and ends before the next one', () => {
   const e = ev('Trip', '2027-03-12', '2027-03-15'); assert.equal(e.start, at(2027, 3, 12)); assert.equal(e.whole, true)
   for (const [d, n] of [[11, 0], [12, 1], [14, 1], [15, 0]]) assert.equal(c.onDay([e], at(2027, 3, d)).length, n, `March ${d}`)
