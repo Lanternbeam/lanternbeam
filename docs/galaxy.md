@@ -29,7 +29,7 @@ Every page keeps its plain name beside its own.
 |---|---|---|
 | **Hidden Base** | **The Tower** | Home |
 | **Star Chart** | **Tactical Map** | Your whole floor picture as a space station with your devices. [Set up your map](map.md) first |
-| **Light Table** | **War Table** | On the map, press **3D**. Your home in 3D, as a base or a steel city. [How to get one](3d-map.md) |
+| **Light Table** | **War Table** | On the map, press **3D**. Your home in 3D, as a base or a steel city. [How to make one](3d-map.md) |
 | **Star Log** | **Battle Plans** | The [calendar](calendar.md), if it is turned on |
 | **Base Watch** | **The Garrison** | Security: locks, doors, motion and cameras |
 | **Robot Bay** | **Magnet Beam** | Devices, by room |

@@ -4,7 +4,7 @@ There are three levels. The first two always survive updates.
 
 | | What | Survives updates |
 |---|---|---|
-| 1 | The **Settings** tab: name, logo, links, equipment | Always. It isn't in the code at all. |
+| 1 | The **Settings** tab: name, logo, links, equipment, calendar and maps | Always. It isn't in the code at all. |
 | 2 | The folder **`public/custom`**: logo, colors, your own tabs and cards | Always. Updates never touch this folder. |
 | 3 | Changes to any other file | Kept, unless a new version changed the same lines. Then you are asked, and nothing is overwritten. |
 

@@ -10,7 +10,7 @@ The [version log](../CHANGELOG.md) says when each part was added. A tab shows on
 | **Assistant** | Talk or type to Home Assistant's own assistant. The beam turns faster while it thinks. [More about it](jarvis.md#the-assistant) |
 | **Devices** | One room at a time, listed by floor, with its lights, sensors, recent motion and cameras. A device shows up by itself once it has a room in Home Assistant |
 | **Map** | Your own floor plans, with lights, locks, doors, motion, cameras and printers where they are. Press a room to zoom in and control it. Rooms glow while their lights are on. Footprints walk around in a room while a sensor or camera sees motion there or a door opens or closes, and that device glows. Names can be left out when your picture has them. [How to set it up](map.md) |
-| **3D Map** | In the Map tab, with a switch, or in place of the floor plan: Settings decides. Your home from above, at 30 or 45 degrees or straight down, dressed for each look. Press a device to switch it, or a room to move in. Rooms light up while their lights are on. Administrators load it from a file and place the devices. [How to get one](3d-map.md) |
+| **3D Map** | In the Map tab, with a switch, or in place of the floor plan: Settings decides. Your home from above, at 30 or 45 degrees or straight down, dressed for each look. Press a device to switch it, or a room to move in. Rooms light up while their lights are on. Claude makes the file from photos of your rooms. Administrators load it and place the devices. [How to make one](3d-map.md) |
 | **Cameras** | Play live by themselves in their room. On the dashboard of the setup page, a camera appears after it sees motion and leaves again after 10 minutes |
 | **Lights** | Every light by room, for the whole house or one floor, with brightness and colors. Turn off a whole room, a floor or the house |
 | **Temperature** | Every temperature and humidity sensor by room. Printers and other equipment are listed apart |
@@ -18,6 +18,8 @@ The [version log](../CHANGELOG.md) says when each part was added. A tab shows on
 | **Header** | The name of your home, the time, the version, and links to your other pages |
 
 ![A room, with made-up data](images/lanternbeam-devices.webp)
+
+![The 3D map in two looks, with made-up data](images/3d-map.webp)
 
 ## JARVIS, the second look
 
@@ -92,6 +94,7 @@ The same page as JARVIS, far out among the stars, on a phone, a tablet and a com
 | Part | What it does |
 |---|---|
 | **Settings tab** | The name, links, equipment, plugs, bed sides, which maps the Map tab shows and how long footprints stay on the map, without code. Each section opens and closes, and closed it says what is chosen |
+| **Help with the maps** | In Settings, under Map, an i beside Floor plan and 3D map explains each step. The one for 3D has a text to copy for Claude, with the rooms of your home and the format of the file |
 | **Your own logo** | In Settings, choose a picture from your device. It stands in the top left corner, in every look and for everyone who signs in. One press brings the standard logo back |
 | **Custom folder** | Your own logo, colors, cards and tabs. Updates never touch it |
 | **Version number** | On the dashboard and at the top of Settings, in every look, so you can see which version your copy runs. When a newer one is out, administrators see it there, with what is new and how to update |

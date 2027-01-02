@@ -11,9 +11,17 @@ A simple, private home page for [Home Assistant](https://www.home-assistant.io/)
 - **Sleep Number beds:** both sides, presets and past nights
 - **A refrigerator on a smart plug:** whether it has power
 
-You choose what to show in the Settings tab. No code is needed.
+**And for every home:**
 
-**It comes in four looks.** Each has everything on one screen and an assistant you can talk to. Lanternbeam is a lighthouse whose windows light with your lights. JARVIS is blue light and glass. Wizard is an old castle. Galaxy takes it to the stars, on a pale or a dark side. Everyone picks their own. [See JARVIS](docs/jarvis.md), [see Wizard](docs/wizard.md), [see Galaxy](docs/galaxy.md)
+- **A map:** your own floor plans, or your home in 3D with its furniture, with your devices where they are. Press one to switch it, or a room to move in. Claude can make the 3D map from photos of your rooms
+- **A calendar,** if you want one: Apple, Google or a public one
+- **An assistant** you can talk or type to
+
+You choose what to show in the Settings tab, where you can also put in your own logo. No code is needed.
+
+![The same home in 3D, in two looks, with made-up data](docs/images/3d-map.webp)
+
+**It comes in four looks.** Each has everything on one screen and an assistant you can talk to. Lanternbeam is a lighthouse whose windows light with your lights. JARVIS is blue light and glass. Wizard is an old castle. Galaxy takes it to the stars, with the Rebels or the Empire. Everyone picks their own. [See JARVIS](docs/jarvis.md), [see Wizard](docs/wizard.md), [see Galaxy](docs/galaxy.md)
 
 **It is private.** Your browser talks straight to Home Assistant through Nabu Casa. Your password is passed on to Home Assistant and never kept. The page itself keeps only your settings and a record of visits that administrators can see.
 
@@ -38,7 +46,8 @@ The button makes a copy in your own GitHub account and puts it online. It asks f
 | [Set it up with Claude](docs/with-claude.md) | Optional: Claude makes the changes and puts them online |
 | [Run it at home](docs/docker.md) | With Docker or Node, without Cloudflare |
 | [Ask Claude about your home](docs/claude.md) | Connect Claude or ChatGPT to Home Assistant |
-| [Put your home on a map](docs/map.md) | Your floor plans with your devices on them |
+| [Put your home on a map](docs/map.md) | Step by step: your floor plans with your devices on them |
+| [Your home in 3D](docs/3d-map.md) | Step by step: take photos, let Claude make the 3D map, load it |
 | [Show a calendar](docs/calendar.md) | Apple, Google or another calendar, today and by day, week or month |
 | [JARVIS, the second look](docs/jarvis.md) | Everything on one screen, with an assistant |
 | [Wizard, the third look](docs/wizard.md) | The same in an old castle |

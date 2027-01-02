@@ -22,7 +22,7 @@ Every page keeps its plain name beside the castle's name.
 |---|---|
 | **Great Hall** | Home |
 | **Enchanted Map** | Your floor pictures with your devices on them. [Set up your map](map.md) first |
-| **Castle Model** | In the Enchanted Map, press **3D**. Your home in 3D, with towers and battlements. [How to get one](3d-map.md) |
+| **Castle Model** | In the Enchanted Map, press **3D**. Your home in 3D, with towers and battlements. [How to make one](3d-map.md) |
 | **Almanac** | The [calendar](calendar.md), if it is turned on |
 | **Watchtower** | Security: locks, doors, motion and cameras |
 | **Spells** | Devices, by room |

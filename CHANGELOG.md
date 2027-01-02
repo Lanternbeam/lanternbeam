@@ -2,6 +2,13 @@
 
 Numbered versions start with 1.0.0. Before that, Lanternbeam was one family's private page, changed several times a day and without version numbers, so those changes are listed by date.
 
+## 1.8.2, January 1, 2027
+
+- In Settings, under Map, an i beside Floor plan and 3D map explains how to make each one, step by step, in every look and on the setup page. It also says whether you have one already
+- The help for the 3D map has a text to copy for Claude: how to work from your photos, what the file must look like, and the rooms of your home with the ids that Claude can't guess. You choose whether the names of your devices go with it. The same help is on the 3D map's page while there is none
+- New guides with pictures: [Put your home on a map](docs/map.md), and [Your home in 3D](docs/3d-map.md), from taking the photos to placing the devices, with what to do when something is wrong
+- The other guides and their pictures show the page as it is now
+
 ## 1.8.1, January 1, 2027
 
 - The floor plan and the 3D map are now together in the Map tab, with a switch between them, in every look. A room you have open stays open when you switch, and the browser remembers which map you used last. Old bookmarks still work

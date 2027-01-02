@@ -14,6 +14,8 @@ import { fridgeNow } from '/fridge.js'
 import { ahead, asksFor, carried, press, refused, settle } from '/pressed.js'
 import * as set from '/settings.js'
 import { allows } from '/maps.js'
+import { roomsFor } from '/maphelp.js'
+import { mapHelp } from '/maphelpview.js'
 import { fold, many } from '/folds.js'
 import { aboutLogo, loadLogo, logoSettings, logoState, openLogo } from '/logoview.js'
 import { doorsOn } from '/map.js'
@@ -980,7 +982,8 @@ function settingsPage() {
       looksHere.length > 1 ? panel('Look', 'The setup page', aboutLook(looksHere), lookButtons(el, 'setup', looksHere)) : '',
       panel('Equipment', `${found.length} found${off ? `, ${off} turned off` : ''}`, 'These get their own tab or card once Home Assistant has them. Turned off, their devices are listed with their rooms like any other.', gear),
       panel('Calendar', calendarState(), 'Optional. Shows an Apple, Google or public calendar, or any other calendar in Home Assistant.', ...calendarSettings(forCalendar)),
-      homeMap?.floors.length ? panel('Map', `Footprints stay ${settings.walk} seconds`, 'Footprints walk around in a room while something moves there. New motion starts the time again. A door that opens or closes counts too.', pickOne('set-walk', 'Footprints stay after motion', WALKS.map(n => [String(n), `${n} seconds`]), String(settings.walk), v => saveSettings({ walk: Number(v) })), doorPicks.length ? part('map-doors', 'Footprints at doors', many(doorPicks.length, 'door'), ...doorPicks) : null) : '',
+      panel('Map', homeMap?.floors.length ? `Footprints stay ${settings.walk} seconds` : 'How to make one', 'Your home as a floor plan or in 3D, with your devices on it. The i has the steps.', el('ul', { className: 'map-kinds' }, ...[['map', 'Floor plan'], ['map3d', '3D map']].map(([id, name]) => el('li', { className: 'row' }, el('span', { className: 'name', textContent: name }), mapHelp({ el, btn: '', rooms: () => roomsFor(roomList(), states, reg, kit, homeMap) }, id)))),
+        ...homeMap?.floors.length ? [el('p', { className: 'sum', textContent: 'Footprints walk around in a room while something moves there. New motion starts the time again. A door that opens or closes counts too.' }), pickOne('set-walk', 'Footprints stay after motion', WALKS.map(n => [String(n), `${n} seconds`]), String(settings.walk), v => saveSettings({ walk: Number(v) })), doorPicks.length ? part('map-doors', 'Footprints at doors', many(doorPicks.length, 'door'), ...doorPicks) : null] : []),
       panel('Links', link.length ? many(link.length, 'link') : 'None', `Up to ${set.MOST_LINKS} links to other pages, shown at the top.`, link.length ? el('ul', {}, ...link.map((l, i) => el('li', { className: 'row' }, el('div', { className: 'who' }, el('span', { className: 'name', textContent: l.name }), el('span', { className: 'note', textContent: l.url })), el('button', { textContent: 'Remove', 'aria-label': `Remove ${l.name}`, onclick: () => saveSettings({ links: settings.links.filter((_, n) => n !== i) }) })))) : null, link.length < set.MOST_LINKS ? add : null))]
 }
 
