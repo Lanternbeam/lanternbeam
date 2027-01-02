@@ -1,6 +1,6 @@
 # JARVIS, the second look
 
-JARVIS shows the whole home on one screen, for a tablet on the wall or a computer. On a phone the same parts are below each other. In the middle is an assistant you can talk or type to.
+JARVIS shows the whole home on one screen, for a tablet on the wall or a computer. On a phone the same parts are below each other. In the middle is an assistant that takes typed commands.
 
 ![JARVIS, with made-up data](images/jarvis.png)
 
@@ -13,12 +13,13 @@ The choice counts for that browser only, and you stay signed in. So you can use 
 
 ## The assistant
 
-It is Home Assistant's own assistant, so nothing else has to be set up or paid for by this page. To talk to it, the assistant you choose in Home Assistant under **Settings, Voice assistants** needs speech to text. Without that, you can still type.
+It is Home Assistant's own assistant, so nothing else has to be set up or paid for by this page. Press **Type a command**, write what you want in your own words, such as *turn off the kitchen lights* or *which lights are on?*, and press Enter.
 
 - **What it can reach** is chosen in Home Assistant, under **Settings, Voice assistants, Expose**.
-- **It never unlocks or opens a door.** Spoken words are easily misheard. You can still unlock with a press on the Security page, which asks first.
+- **It never unlocks or opens a door.** A command is easily misunderstood. You can still unlock with a press on the Security page, which asks first.
 - **It asks first** before a command that could cut power to a printer, a refrigerator, plugs or everything at once.
-- **The microphone** is on only after you press **Speak**, until you stop talking. The browser asks for your permission the first time. The sound goes to your Home Assistant and nowhere else from here. Where Home Assistant sends it depends on the speech to text you chose there.
+- **It can read answers out loud.** The assistant you choose in Home Assistant under **Settings, Voice assistants** needs text to speech for that. To keep it quiet, turn off **Speak answers** in Settings.
+- **It has no microphone.** The page can't listen, and the browser is told never to allow it here.
 
 ## The map
 

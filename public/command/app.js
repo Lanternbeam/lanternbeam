@@ -17,8 +17,7 @@ import { lookForUpdate, running, updateBadge } from '/updateview.js'
 import { forgetPeople, peoplePage } from '/command/people.js'
 import { plugSwitch, printersPage } from '/command/printers.js'
 import { forCalendar, loadSettings, settingsPage } from '/command/settings.js'
-import { ask as askHome, listen, wordsFor } from '/command/assist.js'
-import { microphone, micWords } from '/command/mic.js'
+import { ask as askHome, wordsFor } from '/command/assist.js'
 import { check, guarded } from '/command/guard.js'
 import { skin } from '/command/skin.js'
 import { loadLogo, openLogo, showLogo } from '/logoview.js'
@@ -29,6 +28,7 @@ import * as m from '/model.js'
 import * as sun from '/solar.js'
 import * as dash from '/dashboard.js'
 import { byFloor } from '/lights.js'
+import { lightsPage as drawLights, openOrder } from '/lightsview.js'
 import { period } from '/periods.js'
 import { accessCheck, isRefusal } from '/people.js'
 import { withoutHidden } from '/cameras.js'
@@ -93,23 +93,12 @@ Object.assign(live, { calm: () => choices.calm, control, sure, notice, moved, sw
 const talk = { state: 'idle', said: '', reply: '', job: null, conversation: null, typing: false, turn: 0 }
 const sound = new Audio()
 let core, wave
-const LINES = { listening: 'Listening', thinking: 'Working on it', speaking: '' }
+const LINES = { thinking: 'Working on it', speaking: '' }
 function setTalk(state, more = {}) { Object.assign(talk, more, { state }); core?.set(online || state !== 'idle' ? state : 'off'); wave?.set(state); paintTalk() }
 const pipeNow = () => pipelines?.list.find(p => p.id === (choices.pipeline || pipelines.preferred))
 function stopTalk() { talk.turn++; talk.job?.stop(); talk.job = null; sound.pause(); setTalk('idle') }
-const troubled = (turn, e) => { if (turn !== talk.turn || e?.code === 'stopped') return; talk.job = null; setTalk('error', { reply: micWords(e) || wordsFor(e) }) }
+const troubled = (turn, e) => { if (turn !== talk.turn || e?.code === 'stopped') return; talk.job = null; setTalk('error', { reply: wordsFor(e) }) }
 
-async function speak() {
-  if (talk.state === 'listening') return talk.job?.finish?.()
-  if (talk.state !== 'idle' && talk.state !== 'error') return stopTalk()
-  if (!online) return notice('Not connected to Home Assistant.')
-  if (pipelines && !pipeNow()?.stt_engine) { type(); return notice('This assistant has no speech to text, so type your command. You can choose another assistant in Settings.') }
-  // Safari only plays an answer later if a sound was started by this press.
-  sound.src = SILENCE; sound.play().catch(() => {})
-  const turn = ++talk.turn; setTalk('listening', { said: '', reply: '', typing: false })
-  const mic = microphone(v => { core?.level(v); wave?.level(v) }), job = talk.job = listen(conn, { mic, pipeline: choices.pipeline || undefined, on: t => { if (t === 'stt-vad-end' && turn === talk.turn) setTalk('thinking') } })
-  try { const heard = await job.heard; if (turn === talk.turn) await answer(heard, turn) } catch (e) { troubled(turn, e) }
-}
 async function answer(text, turn = ++talk.turn) {
   const risk = check(text, guarded(kit, reg.areas, id => reg.devices.find(d => d.id === id)?.area_id)); talk.job = null
   if (risk?.refuse) return setTalk('error', { said: text, reply: risk.refuse })
@@ -125,6 +114,7 @@ async function answer(text, turn = ++talk.turn) {
     await sound.play().catch(() => { if (turn === talk.turn) setTalk(got.ok ? 'idle' : 'error') })
   } catch (e) { troubled(turn, e) }
 }
+// Safari only plays an answer later if a sound was started by the press that sent the command.
 const SILENCE = '/command/silence.wav'
 function type() { talk.typing = true; paintTalk(); frame.input?.focus() }
 let paintTalk = () => {}
@@ -178,16 +168,16 @@ function dashPage() {
 
   // The middle.
   const globe = el('canvas', { className: 'globe', 'aria-hidden': 'true' }), strip = el('canvas', { className: 'wave', 'aria-hidden': 'true' }), said = el('p', { className: 'said' }), reply = el('p', { className: 'reply', role: 'status' }), alerts = el('div', { className: 'alerts' })
-  const mic = el('button', { className: 'btn go big', onclick: speak }, icon('mic'), el('span', { textContent: 'Speak' })), keys = el('button', { className: 'btn big', onclick: () => talk.state === 'idle' || talk.state === 'error' ? type() : stopTalk() }, icon('keyboard'), el('span', { textContent: 'Type a command' }))
+  const keys = el('button', { className: 'btn go big', onclick: () => talk.state === 'idle' || talk.state === 'error' ? type() : stopTalk() }, icon('keyboard'), el('span', { textContent: 'Type a command' }))
   const input = frame.input = el('input', { type: 'text', maxLength: 300, autocomplete: 'off', placeholder: 'Which lights are on?', 'aria-label': 'Command', onkeydown: e => { if (e.key === 'Escape') { talk.typing = false; paintTalk(); keys.focus() } } })
   const form = el('form', { className: 'typing', onsubmit: e => { e.preventDefault(); const t = input.value.trim(); if (!t || !['idle', 'error'].includes(talk.state)) return; if (!online) return notice('Not connected to Home Assistant.'); input.value = ''; sound.src = SILENCE; sound.play().catch(() => {}); answer(t) } }, input, el('button', { className: 'btn go', 'aria-label': 'Send' }, icon('send-horizontal')), el('button', { type: 'button', className: 'btn', 'aria-label': 'Close typing', onclick: () => { talk.typing = false; paintTalk() } }, icon('x')))
-  const row = el('div', { className: 'speak' }, mic, keys)
+  const row = el('div', { className: 'speak' }, keys)
   paintTalk = () => {
-    if (!mic.isConnected && page !== 'dash') return
+    if (!keys.isConnected && page !== 'dash') return
     const s = talk.state, busy = !['idle', 'error'].includes(s)
     say(said, talk.said ? `“${talk.said}”` : ''); say(reply, talk.reply || LINES[s] || (talk.said ? '' : h.greeting(me?.name))); reply.classList.toggle('long', reply.textContent.length > 90); tone(reply, s === 'error' ? 'warn' : '')
-    say(mic.lastChild, s === 'listening' ? 'Finish' : busy ? 'Stop' : 'Speak'); mic.classList.toggle('live', s === 'listening'); say(keys.lastChild, busy ? 'Cancel' : 'Type a command'); keys.hidden = busy && s !== 'listening'
-    form.hidden = !talk.typing || s === 'listening'; row.hidden = !form.hidden && !busy
+    say(keys.lastChild, busy ? 'Cancel' : 'Type a command')
+    form.hidden = !talk.typing; row.hidden = !form.hidden && !busy
   }
   let had = ''
   painters.push(() => { const list = h.attention(kit, states).slice(0, 2), key = JSON.stringify(list); if (key === had) return; had = key; alerts.replaceChildren(...list.map(a => el('button', { textContent: a.text, onclick: () => go(a.go) }))) })
@@ -230,14 +220,7 @@ const modeWords = mode => { const words = mode === 'heat_cool' ? 'heat/cool' : m
 // A skin can put a picture beside the title of a page.
 const signOf = title => { const sign = skin.art?.(title); sign?.classList.add('sign'); return sign || null }
 const sheet = (title, note, ...kids) => [el('div', { className: 'sheet' }, el('header', {}, signOf(title), el('div', {}, el('h1', {}, titled(title)), note ? el('p', { className: 'soft', textContent: note }) : null), el('button', { className: 'btn', onclick: () => go('dash') }, icon('x'), el('span', { textContent: 'Close' }))), ...kids)]
-function lightsPage() {
-  const groups = byFloor(kit.lights.rooms, reg), off = el('button', { className: 'btn', textContent: 'Turn all lights off', onclick: () => { const ids = kit.lights.rooms.flatMap(r => r.lights).filter(id => states[id]?.state === 'on'); if (ids.length) send(ids, m.lightDomain(ids), 'turn_off', {}, `Turn off all ${ids.length} lights that are on?`) } }), count = el('p', { className: 'lead' })
-  painters.push(() => { const l = h.lightsNow(kit, states); say(count, `${l.on} of ${l.count} lights are on${l.known < l.count ? `, ${l.count - l.known} not responding` : ''}`); off.hidden = viewOnly || !l.on })
-  return sheet('Lights', '', el('div', { className: 'lead-row' }, count, off), groups.map(f => el('div', { className: 'group' }, f.name ? el('h3', { textContent: f.name }) : null, el('div', { className: 'cards' }, f.rooms.map(r => {
-    const t = toggle(`All lights in ${r.name}`, () => { const on = r.lights.some(id => states[id]?.state === 'on'), ids = r.lights.filter(id => !m.isDown(states[id]) && (on ? states[id].state === 'on' : true)); if (ids.length) send(ids, m.lightDomain(ids), on ? 'turn_off' : 'turn_on') }), c = card(r.name, el('ul', {}, r.lights.map(id => deviceRow(id, r.name, '', m.withColors))))
-    c.querySelector('h2').append(t.node); painters.push(() => t.paint(r.lights.some(id => states[id]?.state === 'on'), r.lights.every(id => m.isDown(states[id])), r.lights.some(id => states[id]?.waiting))); return c
-  })))))
-}
+const lightsPage = () => sheet('Lights', '', drawLights({ el, say, toggle, deviceRow, sure, notice, send, onPaint: f => painters.push(f), build: () => build(true), states: () => states, reg: () => reg, rooms: () => kit.lights.rooms, now: () => h.lightsNow(kit, states), conn: () => conn, viewOnly: () => viewOnly }))
 
 // A lock, large enough to press from across a tablet. Unlocking always asks.
 function lockRow(id) {
@@ -413,7 +396,7 @@ async function start() {
   if (!name) return pick('original', location.hash);
   skin.begin?.({ choices, choose, notice }); auth = currentLogin(); if (!auth) return signInPage()
   openLogo()
-  try { conn = await createConnection({ auth, setupRetry: 2 }); live.settings = withDefaults(null, begin); await Promise.all([registries(), whoAmI(), loadPipelines(), loadSettings(), load3d(), loadCalendar(auth), loadLogo(auth)]) }
+  try { conn = await createConnection({ auth, setupRetry: 2 }); live.settings = withDefaults(null, begin); await Promise.all([registries(), whoAmI(), loadPipelines(), loadSettings(), load3d(), loadCalendar(auth), loadLogo(auth), openOrder(conn, () => { if (kit && page === 'lights') build(true) })]) }
   catch (e) {
     if (e === ERR_INVALID_AUTH) { forget(); return signInPage('Your sign-in ended. Sign in again.') }
     return app.replaceChildren(el('div', { className: 'opening' }, el('p', { textContent: 'Home Assistant could not be reached. Check that it is running and that remote access is on.' }), el('button', { className: 'btn go', textContent: 'Try again', onclick: () => location.reload() }), el('button', { className: 'btn', textContent: 'Sign in again', onclick: () => { forget(); signInPage() } })))

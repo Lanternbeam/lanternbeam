@@ -1,5 +1,5 @@
-// Sections that open and close, for the Settings of every look. They start closed, and each browser remembers which ones were left open.
-const KEY = 'settings-open', MOST = 60
+// Sections that open and close, for the Settings of every look, and the rooms on the Lights page. They start closed, and each browser remembers which ones were left open.
+const KEY = 'settings-open', MOST = 200
 export function readOpen(store) {
   try { const list = JSON.parse(store.getItem(KEY)); return Array.isArray(list) ? list.filter(id => typeof id === 'string').slice(-MOST) : [] } catch { return [] }
 }
@@ -8,6 +8,7 @@ export const withFold = (list, id, open) => [...list.filter(x => x !== id), ...o
 // Kept here too, because a browser may refuse to store anything.
 let now = null
 const opened = () => now ??= readOpen(globalThis.localStorage)
+export const isOpen = id => opened().includes(id)
 export function setFold(id, open) {
   if (opened().includes(id) === open) return
   now = withFold(now, id, open); try { localStorage.setItem(KEY, JSON.stringify(now)) } catch { /* it still works until the page is closed */ }

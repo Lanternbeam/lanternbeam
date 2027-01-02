@@ -2,6 +2,16 @@
 
 Numbered versions start with 1.0.0. Before that, Lanternbeam was one family's private page, changed several times a day and without version numbers, so those changes are listed by date.
 
+## 1.8.7, January 2, 2027
+
+- The Speak button is gone from the dashboard, in every look. Press Type a command and write what you want. The page no longer uses the microphone at all, and tells the browser never to allow it here. The assistant can still read its answers out loud: Speak answers in Settings turns that on or off
+
+## 1.8.6, January 2, 2027
+
+- Rooms on the Lights page start closed, with their name, how many lights are on, and the switch for the whole room. Press + to see each light with its brightness and colors, and − to close the room again. The browser remembers which rooms you left open
+- Arrange, on the Lights page, puts your lights where you want them: drag floors, rooms and lights, or move them with the arrows, and choose another room for a light. A light that you put in another room goes on and off with that room's switch on the Lights page. Usual order brings everything back
+- The order is your own. Home Assistant keeps it with your account, so it is the same on each of your devices and in every look, and nobody else's page changes. People who can only look can have one too
+
 ## 1.8.5, January 2, 2027
 
 - Lights has a tab of its own, in every look. Until now the page opened from the dashboard, and no tab was marked while you were on it

@@ -62,8 +62,8 @@ export const site = {
 
 // Answers one message. tell sends something back. calls keeps what the page asked for.
 export function practiceHome({ admin = true, view = false } = {}) {
-  const calls = [], heard = []; let handler = 0, listening = null
-  return { calls, heard, answer(raw, tell) {
+  const calls = [], heard = [], own = {}, watching = []; let handler = 0, listening = null
+  return { calls, heard, own, answer(raw, tell) {
     if (typeof raw !== 'string') { const b = new Uint8Array(raw); heard.push(b.length); if (b.length === 1 && listening) { const id = listening; listening = null; tell({ id, type: 'event', event: { type: 'stt-end', data: { stt_output: { text: 'which lights are on' } } } }); tell({ id, type: 'event', event: { type: 'run-end', data: null } }) } return }
     for (const q of [JSON.parse(raw)].flat()) {
       if (q.type === 'auth') { tell({ type: 'auth_ok', ha_version: '2026.12.3' }); continue }
@@ -74,6 +74,9 @@ export function practiceHome({ admin = true, view = false } = {}) {
       else if (q.type === 'assist_pipeline/pipeline/list') ok({ preferred_pipeline: 'p1', pipelines: [{ id: 'p1', name: 'Practice assistant', stt_engine: 'stt.x', tts_engine: null, conversation_engine: 'conversation.x', language: 'en' }] })
       else if (q.type === 'subscribe_entities') { ok(null); tell({ id: q.id, type: 'event', event: { a: Object.fromEntries(Object.entries(states).map(([id, s]) => [id, { s: s.state, a: s.attributes, c: 'c', lc: now / 1000 - 3600 }])) } }) }
       else if (q.type === 'recorder/statistics_during_period') { const start = Date.parse(q.start_time), end = Date.parse(q.end_time), by = { '5minute': 300000, hour: 3600000, day: 86400000, week: 604800000, month: 2592000000 }[q.period], rows = []; for (let t = Math.ceil(start / by) * by; t < end; t += by) { const h = new Date(t).getHours() + new Date(t).getMinutes() / 60; rows.push({ start: t, end: t + by, mean: Math.max(0, Math.sin((h - 6.5) / 12 * Math.PI)) * 1.6 * (.85 + .15 * Math.sin(t / 2e6)) }) } ok(Object.fromEntries(q.statistic_ids.map(i => [i, kept[i] ? rows.map(r => ({ ...r, mean: kept[i] * (1 + .12 * Math.sin(new Date(r.start).getDate() * 2.1 + i.length)) })) : rows]))) }
+      // What Home Assistant keeps for one person, such as their order of the lights.
+      else if (q.type === 'frontend/subscribe_user_data') { watching.push([q.id, q.key, tell]); tell({ id: q.id, type: 'event', event: { value: own[q.key] ?? null } }); ok(null) }
+      else if (q.type === 'frontend/set_user_data') { own[q.key] = q.value; for (const [id, key, say] of watching) if (key === q.key) say({ id, type: 'event', event: { value: q.value } }); ok(null) }
       else if (q.type === 'history/history_during_period') ok({ 'binary_sensor.kitchen_motion': [{ s: 'on', lu: now / 1000 - 400 }, { s: 'off', lu: now / 1000 - 300 }] })
       else if (q.type === 'config/auth/list') ok(people)
       else if (q.type === 'calendar/event/subscribe') { ok(null); tell({ id: q.id, type: 'event', event: { events: calendars[q.entity_id].filter(e => +new Date(e.end) > Date.parse(q.start) && +new Date(e.start) < Date.parse(q.end)) } }) }

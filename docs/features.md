@@ -7,12 +7,12 @@ The [version log](../CHANGELOG.md) says when each part was added. A tab shows on
 | Part | What it does |
 |---|---|
 | **Home** | A photographed lighthouse: as many windows are lit as lights at home, with day, night and weather as outside. Around it are lights, climate, doors, cameras, weather, plugs, printers and solar. What your home doesn't have is left out |
-| **Assistant** | Talk or type to Home Assistant's own assistant. The beam turns faster while it thinks. [More about it](jarvis.md#the-assistant) |
+| **Assistant** | Type a command or a question for Home Assistant's own assistant. The beam turns faster while it thinks. [More about it](jarvis.md#the-assistant) |
 | **Devices** | One room at a time, listed by floor, with its lights, sensors, recent motion and cameras. A device shows up by itself once it has a room in Home Assistant |
 | **Map** | Your own floor plans, with lights, locks, doors, motion, cameras and printers where they are. Press a room to zoom in and control it. Rooms glow while their lights are on. Footprints walk around in a room while a sensor or camera sees motion there or a door opens or closes, and that device glows. Names can be left out when your picture has them. [How to set it up](map.md) |
 | **3D Map** | In the Map tab, with a switch, or in place of the floor plan: Settings decides. Your home from above, at 30 or 45 degrees or straight down, dressed for each look. Press a device to switch it, or a room to move in. Rooms light up while their lights are on. Claude makes the file from photos of your rooms. Administrators load it and place the devices. [How to make one](3d-map.md) |
 | **Cameras** | Play live by themselves in their room and on the Security tab. Google starts only a few Nest cameras a minute, so one may count down first. On the dashboard of the setup page, a camera appears after it sees motion and leaves again after 10 minutes |
-| **Lights** | Every light by room, for the whole house or one floor, with brightness and colors. A wall switch counts as a light when its name says light or lamp, or when it has a light's icon in Home Assistant; a plug that measures power never does. Turn off a whole room, a floor or the house |
+| **Lights** | Every light by room and floor. A room shows how many lights are on and has one switch for all of them; + opens it for each light with brightness and colors, and − closes it. Arrange puts floors, rooms and lights in your own order, and a light in another room, for you alone and on all your devices. A wall switch counts as a light when its name says light or lamp, or when it has a light's icon in Home Assistant; a plug that measures power never does. Turn off a whole room or the house |
 | **Temperature** | Every temperature and humidity sensor by room. Printers and other equipment are listed apart |
 | **Calendar** | Optional. Today on the dashboard, and any day, week or month on its own tab, from Apple, Google, a public calendar's link or any other calendar in Home Assistant. Each calendar can be switched on or off on the tab, for that browser only. It only reads. [How to set it up](calendar.md) |
 | **Header** | The name of your home, the time, the version, and links to your other pages |
@@ -28,7 +28,7 @@ Everyone chooses Lanternbeam, JARVIS, [Wizard](wizard.md) or [Galaxy](galaxy.md)
 | Part | What it does |
 |---|---|
 | **One screen** | Lights, climate, doors, cameras, weather, plugs, printers and solar together. What your home doesn't have is left out |
-| **Assistant** | Talk or type to Home Assistant's own assistant. It never unlocks or opens a door, and it asks before a command that could cut power to equipment |
+| **Assistant** | Type a command or a question for Home Assistant's own assistant. It never unlocks or opens a door, and it asks before a command that could cut power to equipment |
 | **Map as a station** | Your whole floor picture as a space station, drawn in lines of light, with your devices on it. Rooms you haven't set up show too. With solar panels, it has solar wings that light up while they make power |
 | **Pages** | Security, Devices, Solar, Bambu, People, Insights, Automations, Integrations and Settings |
 
@@ -55,7 +55,7 @@ The same page as JARVIS, far out among the stars, on a phone, a tablet and a com
 | Part | What it does |
 |---|---|
 | **Two sides** | The Rebels, cream, orange and green, or the Empire, black steel and red light. Each has its own names, lettering and pictures. Each browser chooses |
-| **The forest base or the city** | As many windows are lit as lights at home, with the day, night and weather outside. The rim of the dish or a red blade on the tower shows when the assistant listens, thinks or speaks |
+| **The forest base or the city** | As many windows are lit as lights at home, with the day, night and weather outside. The rim of the dish or a red blade on the tower shows when the assistant thinks or speaks |
 | **Everything else** | The assistant and all pages of JARVIS, and also Sleep Number with past nights and every temperature |
 | **Ships and robots** | They visit the page or room they belong to and never press anything. Press a flying one and it jumps away. They can be turned off |
 

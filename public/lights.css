@@ -1,0 +1,11 @@
+/* The Lights page, for every look: rooms that open and close, and arranging them. */
+.lights-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: inherit }
+.unfold { flex: 1; min-width: 0; min-height: 46px; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer }
+.unfold > i { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid currentColor; border-radius: 8px; font: 400 23px/1 system-ui, sans-serif; color: var(--cyan) }
+.unfold > span { min-width: 0; display: grid; overflow-wrap: anywhere } .unfold small { font-size: 14px; line-height: 1.35; font-weight: 400; letter-spacing: normal; color: var(--soft) }
+.room-lights { padding-block: 8px }
+.arranger { display: grid; gap: 22px; max-width: 760px } .arranger ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px } .arranger section > ol { margin-top: 8px } .arranger li.panel { padding: 6px 12px } .arranger li > ol { padding: 4px 0 6px 14px }
+.arranger .line { display: flex; align-items: center; gap: 12px; min-height: 48px } .arranger .line > :is(b, h3) { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere } .arranger .line > b { font-weight: 600 } .arranger .line > .unfold { font-size: 18px; font-weight: 600 } .arranger select { max-width: 190px; min-width: 0 }
+.grip { flex: none; display: grid; place-items: center; width: 34px; height: 44px; font-size: 22px; color: var(--soft); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none } .held { opacity: .75; outline: 2px dashed var(--cyan); outline-offset: 2px; border-radius: 8px } .held .grip { cursor: grabbing }
+.moves { flex: none; display: flex; gap: 6px } .moves .btn { width: 44px; min-height: 44px; padding: 0; font-size: 20px } .moves .btn:disabled { opacity: .35 }
+@media (max-width: 680px) { .arranger li.panel { padding-inline: 8px } .arranger li > ol { padding-left: 0 } .arranger .line { gap: 8px } .arranger li li .line { flex-wrap: wrap } .arranger li li .line > b { flex: 1 1 calc(100% - 150px) } .arranger li li .line > select { order: 4; flex: 0 0 calc(100% - 42px); max-width: none; margin-left: 42px } .arranger li li { padding-bottom: 6px } }

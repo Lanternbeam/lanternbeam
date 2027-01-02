@@ -15,13 +15,13 @@ A simple, private home page for [Home Assistant](https://www.home-assistant.io/)
 
 - **A map:** your own floor plans, or your home in 3D with its furniture, with your devices where they are. Press one to switch it, or a room to move in. Claude can make the 3D map from photos of your rooms
 - **A calendar,** if you want one: Apple, Google or a public one
-- **An assistant** you can talk or type to
+- **An assistant** that takes typed commands
 
 You choose what to show in the Settings tab, where you can also put in your own logo. No code is needed.
 
 ![The same home in 3D, in two looks, with made-up data](docs/images/3d-map.webp)
 
-**It comes in four looks.** Each has everything on one screen and an assistant you can talk to. Lanternbeam is a lighthouse whose windows light with your lights. JARVIS is blue light and glass. Wizard is an old castle. Galaxy takes it to the stars, with the Rebels or the Empire. Everyone picks their own. [See JARVIS](docs/jarvis.md), [see Wizard](docs/wizard.md), [see Galaxy](docs/galaxy.md)
+**It comes in four looks.** Each has everything on one screen and an assistant that takes typed commands. Lanternbeam is a lighthouse whose windows light with your lights. JARVIS is blue light and glass. Wizard is an old castle. Galaxy takes it to the stars, with the Rebels or the Empire. Everyone picks their own. [See JARVIS](docs/jarvis.md), [see Wizard](docs/wizard.md), [see Galaxy](docs/galaxy.md)
 
 **It is private.** Your browser talks straight to Home Assistant through Nabu Casa. Your password is passed on to Home Assistant and never kept. The page itself keeps only your settings and a record of visits that administrators can see.
 

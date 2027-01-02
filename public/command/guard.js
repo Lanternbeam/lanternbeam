@@ -1,4 +1,4 @@
-// Looks at a command before it goes to Home Assistant. Spoken words are easily misheard, so what could spoil food, end a print or open the house never runs by itself.
+// Looks at a command before it goes to Home Assistant. A command is easily misunderstood, so what could spoil food, end a print or open the house never runs by itself.
 // This is a second safety net. What the assistant can reach at all is chosen in Home Assistant, under Settings, Voice assistants, Expose. No page access, so it can be tested alone.
 const OPENS = /\b(unlock|disarm)\b|\bopen\b.*\b(garage|gate|doors?|locks?|valves?)\b/i
 const ASKING = /^\s*(is|are|was|were|did|when|who|which|what|how (many|long))\b/i
