@@ -69,8 +69,6 @@ export function keepOwn(list, widget, id = '', taken = [], whose = 'mine') {
 export const dropOwn = (list, id) => { const left = (list || []).filter(w => w.id !== id); return left.length ? left : null }
 // How they stand in the list of widgets. They wait in Settings until someone adds them.
 export const ownEntries = list => (list || []).map(w => ({ id: w.id, name: w.name, icon: w.icon, to: 'left', tall: tallFor(w), about: w.about || (isShared(w.id) ? 'Shared with everyone here.' : 'Your own widget.'), own: isShared(w.id) ? 'shared' : 'pasted' }))
-// A widget that is shared, or no longer, gets another id. It stays where this person put it.
-export const swapped = (layout, from, to) => layout && Object.fromEntries(Object.entries(layout).map(([k, ids]) => [k, Array.isArray(ids) ? ids.map(id => id === from ? to : id) : ids]))
 
 // Widgets from the custom folder. `place` puts one on everyone's dashboard at once; without it, it waits in Settings.
 export const widgetsOf = mine => (Array.isArray(mine?.widgets) ? mine.widgets : []).filter((w, i, all) => typeof w?.id === 'string' && /^[a-z0-9-]{1,30}$/.test(w.id) && words(w.name, 40) && typeof w.draw === 'function' && all.findIndex(x => x?.id === w.id) === i)

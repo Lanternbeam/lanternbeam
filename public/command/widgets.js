@@ -34,13 +34,19 @@ const asleep = () => live.kit.beds.flatMap(b => b.people).filter(p => p.parts.sc
 const inBed = id => { const s = live.states[id]; return m.isDown(s) || !Number.isFinite(Number(s.state)) ? null : Number(s.state) }
 
 // Which of these a home has. One that isn't here always is.
+// A sign for each look. `jarvis` and `starwars` are names some pages use for theirs.
+const THEMES = { original: 'house', command: 'cpu', jarvis: 'cpu', wizard: 'sparkles', galaxy: 'globe', starwars: 'globe' }
 export const HERE = {
+  themes: () => live.themes.list.length > 1,
   forecast: () => !!forecastType(live.states[live.kit.weather]), bulbs: () => live.kit.lights.rooms.length > 0, warmth: () => warm().length > 0,
   scenes: () => !live.viewOnly && scenes().length > 0, watch: watched, todo: () => lists().length > 0, night: () => asleep().length > 0,
 }
 
 // What stands in each panel, below its title.
 export const DRAW = {
+  themes: () => el('div', { className: `quicks of-${live.themes.list.length}` }, live.themes.list.map(([id, name]) => el('button', { type: 'button', 'aria-pressed': String(id === live.themes.now), onclick: async e => {
+    if (id === live.themes.now) return; const b = e.currentTarget; b.disabled = true; try { await live.themes.pick(id) } catch { b.disabled = false; live.notice('That did not work. Check your connection and try again.') }
+  } }, icon(THEMES[id] || 'palette'), el('span', { textContent: name })))),
   clock() {
     const time = el('time', { className: 'hands' }), date = el('p')
     live.onPaint(() => { const now = new Date(); say(time, now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })); say(date, now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })) })

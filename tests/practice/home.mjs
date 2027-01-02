@@ -12,7 +12,7 @@ add('lock.front_door', 'locked', { friendly_name: 'Front Door' }, null, 'entry')
 for (const [id, name, room] of [['front', 'Front Door Sensor', 'entry'], ['back', 'Back Door', 'kitchen'], ['side', 'Garage Side Door', 'garage']]) add('binary_sensor.' + id, 'off', { friendly_name: name, device_class: 'door' }, null, room)
 for (const [room, name, on] of [['kitchen', 'Kitchen', 0], ['garage', 'Garage', 0], ['yard', 'Front Yard', 1]]) add(`binary_sensor.${room}_motion`, on ? 'on' : 'off', { friendly_name: name + ' Motion', device_class: 'motion' }, null, room)
 for (const [room, name, t] of [['living', 'Living Room', 71.2], ['kitchen', 'Kitchen', 70.4], ['office', 'Office', 72.8], ['workshop', 'Workshop', 74.1], ['yard', 'Front Yard', 63.5]]) add(`sensor.${room}_temperature`, t, { friendly_name: name + ' Temperature', device_class: 'temperature', unit_of_measurement: '°F' }, null, room)
-add('weather.home', 'partlycloudy', { friendly_name: 'Home', temperature: 72, temperature_unit: '°F', humidity: 48, wind_speed: 7, wind_speed_unit: 'mph', supported_features: 1 }); add('sun.sun', 'above_horizon', { friendly_name: 'Sun' })
+add('weather.home', 'partlycloudy', { friendly_name: 'Home', temperature: 72, temperature_unit: '°F', humidity: 48, wind_speed: 7, wind_speed_unit: 'mph', supported_features: 1 }); add('sun.sun', 'above_horizon', { friendly_name: 'Sun', next_setting: '2027-01-02T23:10:00+00:00', next_rising: '2027-01-03T13:20:00+00:00' })
 for (const c of ['Doorbell', 'Driveway', 'Kitchen Camera']) add('camera.' + c.toLowerCase().replaceAll(' ', '_'), 'streaming', { friendly_name: c, entity_picture: '/none' })
 const printer = (id, name, model, status, pct, left) => {
   device(id, name, 'workshop', { manufacturer: 'Bambu Lab', model }); const p = (n, s, unit, dom = 'sensor') => add(`${dom}.${id}_${n}`, s, { friendly_name: `${name} ${n.replaceAll('_', ' ')}`, unit_of_measurement: unit }, id, null, { translation_key: n, original_name: n })
@@ -67,8 +67,8 @@ export const site = {
 
 // Answers one message. tell sends something back. calls keeps what the page asked for.
 export function practiceHome({ admin = true, view = false } = {}) {
-  const calls = [], heard = [], own = {}, watching = [], listing = new Map(); let handler = 0, listening = null
-  return { calls, heard, own, answer(raw, tell) {
+  const calls = [], heard = [], own = {}, watching = [], listing = new Map(), feeds = []; let handler = 0, listening = null
+  return { calls, heard, own, sun(state) { for (const [id, tell] of feeds) tell({ id, type: 'event', event: { c: { 'sun.sun': { '+': { s: state, lc: now / 1000 } } } } }) }, answer(raw, tell) {
     if (typeof raw !== 'string') { const b = new Uint8Array(raw); heard.push(b.length); if (b.length === 1 && listening) { const id = listening; listening = null; tell({ id, type: 'event', event: { type: 'stt-end', data: { stt_output: { text: 'which lights are on' } } } }); tell({ id, type: 'event', event: { type: 'run-end', data: null } }) } return }
     for (const q of [JSON.parse(raw)].flat()) {
       if (q.type === 'auth') { tell({ type: 'auth_ok', ha_version: '2026.12.3' }); continue }
@@ -77,7 +77,7 @@ export function practiceHome({ admin = true, view = false } = {}) {
       else if (q.type === 'get_config') ok({ unit_system: { temperature: '°F' }, location_name: 'Practice' })
       else if (q.type === 'auth/current_user') ok({ id: 'u1', name: 'Alex Practice', is_admin: admin, is_owner: admin })
       else if (q.type === 'assist_pipeline/pipeline/list') ok({ preferred_pipeline: 'p1', pipelines: [{ id: 'p1', name: 'Practice assistant', stt_engine: 'stt.x', tts_engine: null, conversation_engine: 'conversation.x', language: 'en' }] })
-      else if (q.type === 'subscribe_entities') { ok(null); tell({ id: q.id, type: 'event', event: { a: Object.fromEntries(Object.entries(states).map(([id, s]) => [id, { s: s.state, a: s.attributes, c: 'c', lc: now / 1000 - 3600 }])) } }) }
+      else if (q.type === 'subscribe_entities') { feeds.push([q.id, tell]); ok(null); tell({ id: q.id, type: 'event', event: { a: Object.fromEntries(Object.entries(states).map(([id, s]) => [id, { s: s.state, a: s.attributes, c: 'c', lc: now / 1000 - 3600 }])) } }) }
       else if (q.type === 'recorder/statistics_during_period') { const start = Date.parse(q.start_time), end = Date.parse(q.end_time), by = { '5minute': 300000, hour: 3600000, day: 86400000, week: 604800000, month: 2592000000 }[q.period], rows = []; for (let t = Math.ceil(start / by) * by; t < end; t += by) { const h = new Date(t).getHours() + new Date(t).getMinutes() / 60; rows.push({ start: t, end: t + by, mean: Math.max(0, Math.sin((h - 6.5) / 12 * Math.PI)) * 1.6 * (.85 + .15 * Math.sin(t / 2e6)) }) } ok(Object.fromEntries(q.statistic_ids.map(i => [i, kept[i] ? rows.map(r => ({ ...r, mean: kept[i] * (1 + .12 * Math.sin(new Date(r.start).getDate() * 2.1 + i.length)) })) : rows]))) }
       // What Home Assistant keeps for one person, such as their order of the lights.
       else if (q.type === 'frontend/subscribe_user_data') { watching.push([q.id, q.key, tell]); tell({ id: q.id, type: 'event', event: { value: own[q.key] ?? null } }); ok(null) }

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { ICONS } from '../public/command/icons.js'
-import { cardEntry, checkWidget, daysUntil, dropOwn, filled, keepOwn, ownEntries, promptForWidget, readPasted, SAMPLE, share, SHOWS, SIGNS, swapped, thingsFor, tallFor, tidyOwn, widgetsOf } from '../public/ownwidgets.js'
+import { cardEntry, checkWidget, daysUntil, dropOwn, filled, keepOwn, ownEntries, promptForWidget, readPasted, SAMPLE, share, SHOWS, SIGNS, thingsFor, tallFor, tidyOwn, widgetsOf } from '../public/ownwidgets.js'
 import { setOwn, shown, tallOf, WIDGETS } from '../public/widgets.js'
 import { registry, states } from './practice/home.mjs'
 
@@ -36,7 +36,6 @@ test('own widgets join the list: pasted ones wait, cards from before are on the 
 })
 test('a shared widget has an id of its own, and stays where it was put', () => {
   const x = checkWidget(SAMPLE), home = keepOwn([], x, '', [], 'home'); assert.equal(home[0].id, 'home-porch'); assert.deepEqual(tidyOwn(home, 'home'), home); assert.equal(tidyOwn(home), null); assert.equal(tidyOwn([{ ...x, id: ['home-a'] }], 'home'), null); assert.equal(ownEntries(home)[0].own, 'shared')
-  assert.deepEqual(swapped({ left: ['a', 'mine-porch'], quick: null }, 'mine-porch', 'home-porch'), { left: ['a', 'home-porch'], quick: null }); assert.equal(swapped(null, 'a', 'b'), null)
 })
 test('a widget asks for the height its parts need', () => {
   const one = tallFor(w([{ show: 'value', id: 'sensor.a' }])), two = tallFor(w([{ show: 'value', id: 'sensor.a' }, { show: 'control', id: 'light.a' }])); assert.ok(one[0] >= one[1] && two[0] - one[0] === 104)
