@@ -68,7 +68,7 @@ The same page as JARVIS, far out among the stars, on a phone, a tablet and a com
 | Part | What it does |
 |---|---|
 | **Bambu Lab printers** | Progress, temperatures, filament by unit with color names, and each printer's power plug. Turning a plug off asks first and says if a print would end |
-| **Printer pictures** | The X1 Carbon, P1S and H3C as they look, with the inside lit while the printer's light is on. Beside them the temperatures, door, fans, plate, nozzle and total use |
+| **Printer pictures** | Every Bambu Lab printer as it looks: A1 mini, A1, A2L, P1P, P1S, P2S, P3C, X1, X1 Carbon, X1E, X2D, H2S, H2D, H2D Pro, H2C and H3C. It is lit while the printer's chamber light is on. On the H2 models and the H3C the heatbed light shines below the bed, by itself or with the chamber light: blue, and red while the bed is heating. The print head moves while the printer prints and stops when it stops. The switches of the lights are right below the picture, and beside it the temperatures, door, fans, plate, nozzle and total use |
 | **Printer energy** | Any day, week, month or year, by hour, day, week or month, and when the power was on and off |
 | **Enphase solar** | All inverters added together, power now, and energy for any day, week, month or year. The Envoy's own figures are shown separately |
 | **Sleep Number beds** | Each side with its sleeper, position, presets and controls, and past nights with sleep score, restful and restless time |

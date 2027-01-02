@@ -200,9 +200,10 @@ const PARTS = {
   chamber: ['chamber_temperature', 'chamber'],
   pause: ['pause', 'pause_printing'], resume: ['resume', 'resume_printing'], stop: ['stop', 'stop_printing'], speed: ['printing_speed'],
   door: ['door_open', 'door'], tip: ['nozzle_size', 'nozzle_diameter'], tipKind: ['nozzle_type'], plate: ['print_bed_type'], used: ['total_usage'],
+  bedLight: ['heatbed_light'],
   partFan: ['part_fan_speed', 'cooling_fan_speed'], exhaustFan: ['exhaust_fan_speed'], chamberFan: ['chamber_fan_speed'],
 }
-const DOMAIN = { pause: 'button', resume: 'button', stop: 'button', speed: 'select', picture: 'image', door: 'binary_sensor' }
+const DOMAIN = { pause: 'button', resume: 'button', stop: 'button', speed: 'select', picture: 'image', door: 'binary_sensor', bedLight: 'light' }
 const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
 
 export function buildPrinters(states, reg) {
@@ -222,7 +223,7 @@ export function buildPrinters(states, reg) {
     }
     const parts = Object.fromEntries(Object.keys(PARTS).map(k => [k, find(k)]))
     if (!parts.status && !parts.progress) continue
-    const used = new Set(Object.values(parts)), trays = kids.concat(own).filter(e => domainOf(e.entity_id) === 'sensor' && /(^|_)(tray_\d+|external_spool\w*)$/.test(slug(e.original_name) || e.entity_id)).map(e => e.entity_id).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+    const used = new Set(Object.entries(parts).filter(([k]) => k !== 'bedLight').map(([, id]) => id)), trays = kids.concat(own).filter(e => domainOf(e.entity_id) === 'sensor' && /(^|_)(tray_\d+|external_spool\w*)$/.test(slug(e.original_name) || e.entity_id)).map(e => e.entity_id).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
     trays.forEach(t => used.add(t))
     // One group per filament unit, so tray 1 of one unit can't be mistaken for tray 1 of another.
     const unitOf = new Map(live.map(e => [e.entity_id, e.device_id])), units = []
@@ -277,18 +278,33 @@ export function printerView(printer, states, now = new Date()) {
   }
 }
 
-// The drawn pictures in /printers, each with its light off and on. A model without one shows none, not another model's.
-const PICTURES = { x1: 'x1c', x1c: 'x1c', x1carbon: 'x1c', x1e: 'x1c', p1s: 'p1s', h3c: 'h3c' }
-export const printerPicture = model => PICTURES[String(model || '').toLowerCase().replace(/bambu ?lab|[^a-z0-9]/g, '')] || null
+// The drawn pictures in /printers. A model without one shows none, not another model's.
+const PICTURES = { x1carbon: 'x1c', ...Object.fromEntries(['a1mini', 'a1', 'a2l', 'p1p', 'p1s', 'p2s', 'p3c', 'x1', 'x1c', 'x1e', 'x2d', 'h2s', 'h2d', 'h2dpro', 'h2c', 'h3c'].map(k => [k, k])) }
+export const printerPicture = model => { const k = String(model || '').toLowerCase().replace(/bambu ?lab|[^a-z0-9]/g, ''); return Object.hasOwn(PICTURES, k) ? PICTURES[k] : null }
 // Home Assistant can keep the last light it saw, so a printer that is out of reach is never shown lit.
-export const printerLit = (printer, states) => !isDown(states[printer.parts.status]) && states[printer.parts.status].state !== 'offline' && printer.glows.some(id => states[id]?.state === 'on')
+// The machine's own lights have their switches by its picture, the chamber light first. Everything else that can be switched is further down.
+export function printerSwitches(printer) {
+  const near = printer.lights.filter(id => printer.glows.includes(id)).sort((a, b) => (a === printer.parts.bedLight) - (b === printer.parts.bedLight))
+  return { near, rest: printer.lights.filter(id => !near.includes(id)) }
+}
+
+// What the picture shows: the chamber light, the heatbed light ('blue', or 'red' while the bed still has to get warmer), and whether the print head moves. That is only during the printing itself, not while the printer heats up, changes filament, is paused or is done.
+export function printerScene(printer, states) {
+  const p = printer.parts, v = printerView(printer, states), on = id => states[id]?.state === 'on', warm = number(states[p.bed]), goal = number(states[p.bedTarget])
+  if (!v.online) return { chamber: false, bed: null, moving: false }
+  const heating = warm !== null && goal !== null ? goal > 0 && warm < goal - 2 : states[p.stage]?.state === 'heatbed_preheating'
+  return { chamber: printer.glows.some(id => id !== p.bedLight && on(id)), bed: on(p.bedLight) ? heating ? 'red' : 'blue' : null, moving: v.raw === 'running' && !v.stage }
+}
 
 // The few things worth knowing next to the picture. What can change is left out while the printer is out of reach.
 export function printerFacts(printer, states) {
   const p = printer.parts, v = printerView(printer, states), at = k => { const s = states[p[k]]; return isDown(s) || ['unknown', ''].includes(s.state) ? null : s.state }, out = []
   const say = (label, value) => { if (value) out.push({ label, value }) }
   if (v.online) {
-    if (printer.glows.some(id => !isDown(states[id]))) say('Light', printerLit(printer, states) ? 'On' : 'Off')
+    // A light with its own switch beside the picture needs no line here.
+    const now = printerScene(printer, states), known = id => states[id] && !printer.lights.includes(id) && !isDown(states[id]) && states[id].state !== 'unknown'
+    if (printer.glows.some(id => id !== p.bedLight && known(id))) say('Chamber light', now.chamber ? 'On' : 'Off')
+    if (known(p.bedLight)) say('Heatbed light', { blue: 'On', red: 'On, bed is heating' }[now.bed] || 'Off')
     say('Door', { on: 'Open', off: 'Closed' }[at('door')])
     const fans = [['part', 'partFan'], ['exhaust', 'exhaustFan'], ['chamber', 'chamberFan']].map(([name, k]) => [name, number(states[p[k]])]).filter(([, n]) => n !== null), going = fans.filter(([, n]) => n > 0)
     if (fans.length) say('Fans', going.length ? sentence(going.map(([name, n]) => `${name} ${Math.round(n)}%`).join(', ')) : 'Off')
