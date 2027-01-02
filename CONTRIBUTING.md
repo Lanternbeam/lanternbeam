@@ -26,6 +26,7 @@ To see it with your own home, put your address in a file named `.env` as `HOME_A
 | `public/settings.js` | The equipment list for the Settings tab |
 | `public/folds.js` | The sections in Settings that open and close, for every look |
 | `public/map.js`, `public/mapview.js` | The floor plan in the Map tab: what belongs on it, and drawing it |
+| `public/camera.js`, `public/camturns.js` | A camera's live view, and whose turn it is to start one, because Google limits Nest cameras. Every look shares the count |
 | `public/maps.js` | Which maps the Map tab shows, the floor plan, the 3D map or both |
 | `public/maphelp.js`, `public/maphelpview.js` | What the i buttons beside Floor plan and 3D map say, for every look, and the text for Claude. Keep them the same as `docs/map.md` and `docs/3d-map.md` |
 | `public/house3d.js`, `public/house3dview.js`, `public/house3dscene.js`, `public/house3d.css` | The 3D map in the Map tab: where devices stand, the page, and the drawing with a dress for every look. `src/house.mjs` checks the file. When its format changes, change the text in `public/maphelp.js` and the tables in `docs/3d-map.md` too. `public/vendor/three` is only loaded when the tab is opened |

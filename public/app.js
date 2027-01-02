@@ -222,25 +222,25 @@ const IDLE_STOP = 15 * 60000
 let touched = Date.now()
 for (const kind of ['pointerdown', 'keydown', 'scroll']) addEventListener(kind, () => { touched = Date.now() }, { passive: true })
 const SAYS = { starting: 'Starting the live view…', failed: 'The live view didn’t start. The camera may be off or busy.', idle: '', paused: 'Paused after 15 minutes without use.', tap: 'Your browser is holding the video back.', live: '', down: 'Not responding' }
-const PRESS = { failed: 'Try again', paused: 'Keep watching', tap: 'Play' }
-// Google takes about 10 requests a minute for all cameras together, and ending a view is one too. So many cameras at once start a few at a time.
-let starts = []
-const mayStart = () => { starts = starts.filter(t => Date.now() - t < 60000); return starts.length < 6 && !!starts.push(Date.now()) }
+const PRESS = { waiting: 'This one first', failed: 'Try again', paused: 'Keep watching', tap: 'Play' }
+const waits = s => s > 1 ? `Starts in ${s} seconds. Google allows only a few a minute.` : SAYS.starting
+// Ending a view and starting it again costs two of those, so a view that was just left plays on for a minute in case someone comes back.
+const KEEP = 60000
 function cameraView(id) {
   let cam = cameras.get(id)
-  if (cam) { if (cam.view.state === 'live') setTimeout(cam.view.play); return cam }
+  if (cam) { cam.left = 0; if (cam.view.state === 'live') setTimeout(cam.view.play); return cam }
   const video = el('video', { className: 'shot', muted: true, autoplay: true, playsInline: true, controls: true, hidden: true, 'aria-label': `Live view, ${m.nameOf(states[id])}` })
-  const said = el('p'), press = el('button', { onclick: () => { touched = Date.now(); if (cam.view.state === 'tap') cam.view.play(); else if (cam.view.state === 'failed') cam.view.start(0); paint() } }), over = el('div', { className: 'over' }, said, press), still = el('div'), note = el('span')
+  const said = el('p'), press = el('button', { onclick: () => { touched = Date.now(); if (cam.view.state === 'tap') cam.view.play(); else if (['failed', 'waiting'].includes(cam.view.state)) cam.view.start(0, true); paint() } }), over = el('div', { className: 'over' }, said, press), still = el('div'), note = el('span')
   // iPhones only start a video by themselves when it is marked silent and laid out on the page, so the message covers it instead of hiding it.
   video.setAttribute('muted', '')
   const say = (words, label = '') => { text(said, words); text(press, label); press.hidden = !label; over.hidden = !words && !label }
-  cam = { note, tick: null, node: el('figure', { className: 'camera' }, el('div', { className: 'screen' }, video, still, over), el('figcaption', {}, el('span', { textContent: m.nameOf(states[id]) }), note)), view: liveView(conn, id, video, state => say(SAYS[state], PRESS[state])) }
+  cam = { note, left: 0, tick: null, node: el('figure', { className: 'camera' }, el('div', { className: 'screen' }, video, still, over), el('figcaption', {}, el('span', { textContent: m.nameOf(states[id]) }), note)), view: liveView(conn, id, video, (state, seconds) => say(state === 'waiting' ? waits(seconds) : SAYS[state], PRESS[state]), allReg?.entities.find(e => e.entity_id === id)?.platform === 'nest') }
   cameras.set(id, cam); say(SAYS.starting)
   const live = () => {
     const now = cam.view.state, rested = Date.now() - touched > IDLE_STOP
     if (m.isDown(states[id])) { if (now !== 'down') cam.view.stop('down') }
-    else if (rested) { if (['live', 'idle', 'down'].includes(now)) cam.view.stop('paused') }
-    else if (['idle', 'down', 'paused'].includes(now) && online && !document.hidden) { if (mayStart()) cam.view.start(); else say(SAYS.starting) }
+    else if (rested) { if (['live', 'idle', 'down', 'waiting'].includes(now)) cam.view.stop('paused') }
+    else if (['idle', 'down', 'paused'].includes(now) && online && !document.hidden) cam.view.start()
   }
   const show = kind => {
     if (kind === 'live') { video.hidden = false; cam.tick = live; return }
@@ -255,11 +255,15 @@ function cameraView(id) {
   return cam
 }
 // A redraw puts the same video back, so it isn't restarted. One that stays off the page is ended.
-const endCameras = () => setTimeout(() => { for (const [id, cam] of cameras) if (!cam.node.isConnected) { cam.view.stop(); cameras.delete(id) } }, 3000)
+function endCameras() {
+  const end = (after, which) => setTimeout(() => { for (const [id, cam] of cameras) if (!cam.node.isConnected && cam.left && Date.now() - cam.left >= after && which(cam.view.state)) { cam.view.stop(); cameras.delete(id) } }, after + 100)
+  for (const cam of cameras.values()) if (!cam.node.isConnected) cam.left ||= Date.now()
+  end(3000, state => state !== 'live'); end(KEEP, () => true)
+}
 let hiding
 document.addEventListener('visibilitychange', () => {
   clearTimeout(hiding)
-  if (document.hidden) hiding = setTimeout(() => { for (const cam of cameras.values()) if (['starting', 'live', 'tap'].includes(cam.view.state)) cam.view.stop() }, 5000)
+  if (document.hidden) hiding = setTimeout(() => { for (const cam of cameras.values()) if (['starting', 'waiting', 'live', 'tap'].includes(cam.view.state)) cam.view.stop() }, KEEP)
   else { touched = Date.now(); if (reg) paint() }
 })
 
