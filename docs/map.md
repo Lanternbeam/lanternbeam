@@ -1,6 +1,6 @@
 # Put your home on a map
 
-The **Map** tab shows your own floor plans with your devices on them. Press a room to zoom in and see and control everything in it.
+The **Map** tab shows your own floor plans with your devices on them. Press a room to zoom in and see and control everything in it. A [3D map](3d-map.md) can stand in the same tab, or take its place: choose it in **Settings**, under **Map**.
 
 ![A floor, with made-up data](images/map.png)
 
@@ -12,7 +12,7 @@ A builder's floor plan, a screenshot of a drawing, or a straight photo of a sket
 
 ## 2. Add the floors
 
-1. Open **Map**, type the name of the floor and press **Choose its picture**.
+1. Open **Map**, choose **Floor plan** if there is a switch, and press **Set up the map**, which opens the setup page. Type the name of the floor and press **Choose its picture**.
 2. For the next floor, use **Add a floor** at the bottom of the setup.
 
 ## 3. Draw the rooms

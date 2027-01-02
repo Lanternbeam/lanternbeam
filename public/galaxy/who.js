@@ -25,8 +25,8 @@ export const CREWS = {
 // A browser keeps a picture for a day, so a changed one needs a new address.
 export const EDITION = 3
 const PAGES = {
-  accord: { dash: ['starfighter', 'roller', 'helper'], map: ['transport'], calendar: ['golden'], security: ['golden'], devices: ['roller'], lights: ['helper'], solar: ['starfighter'], printers: ['roller'], bed: ['helper'], temps: ['helper'], people: ['golden'], insights: ['golden'], settings: ['transport'], automations: ['roller'], integrations: ['transport'] },
-  bastion: { dash: ['interceptor', 'walker', 'probe'], map: ['warship'], calendar: ['probe'], security: ['soldier'], devices: ['walker'], lights: ['probe'], solar: ['interceptor'], printers: ['walker'], bed: ['probe'], temps: ['soldier'], people: ['soldier'], insights: ['probe'], settings: ['warship'], automations: ['walker'], integrations: ['warship'] },
+  accord: { dash: ['starfighter', 'roller', 'helper'], map: ['transport'], map3d: ['helper'], calendar: ['golden'], security: ['golden'], devices: ['roller'], lights: ['helper'], solar: ['starfighter'], printers: ['roller'], bed: ['helper'], temps: ['helper'], people: ['golden'], insights: ['golden'], settings: ['transport'], automations: ['roller'], integrations: ['transport'] },
+  bastion: { dash: ['interceptor', 'walker', 'probe'], map: ['warship'], map3d: ['probe'], calendar: ['probe'], security: ['soldier'], devices: ['walker'], lights: ['probe'], solar: ['interceptor'], printers: ['walker'], bed: ['probe'], temps: ['soldier'], people: ['soldier'], insights: ['probe'], settings: ['warship'], automations: ['walker'], integrations: ['warship'] },
 }
 // Walkers patrol outside and in the garage, something looks around the corner where people come in, and the rest is watched from the air.
 const ROOMS = [[/garage|drive|yard|garden|patio|porch|outside|deck/i, 'walks'], [/entry|entrance|hall|foyer|rotunda|stair|landing|closet|basement/i, 'peeks'], [/studio|workshop|print|kitchen|pantry|laundry|utility/i, 'walks']]

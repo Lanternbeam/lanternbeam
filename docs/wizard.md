@@ -6,7 +6,7 @@ Wizard is the page of [JARVIS](jarvis.md) in an old castle, on parchment and wit
 
 ## Choose it
 
-Press **Wizard** above the username when you sign in, or later in **Settings** under **Look**. View-only people have no Settings tab in Original, so they get a button at the top instead. The choice counts for that browser only, and you stay signed in. If you don't see it, your copy is older than 1.4.0: [update it](update.md).
+Press **Wizard** above the username when you sign in, or later in **Settings** under **Look**. The choice counts for that browser only, and you stay signed in. If you don't see it, your copy is older than 1.4.0: [update it](update.md).
 
 ## What is real in the picture
 
@@ -21,7 +21,8 @@ Every page keeps its plain name beside the castle's name.
 | In the castle | What it is |
 |---|---|
 | **Great Hall** | Home |
-| **Enchanted Map** | Your floor pictures with your devices on them. [Set up your map](map.md) in Original first |
+| **Enchanted Map** | Your floor pictures with your devices on them. [Set up your map](map.md) first |
+| **Castle Model** | In the Enchanted Map, press **3D**. Your home in 3D, with towers and battlements. [How to get one](3d-map.md) |
 | **Almanac** | The [calendar](calendar.md), if it is turned on |
 | **Watchtower** | Security: locks, doors, motion and cameras |
 | **Spells** | Devices, by room |
@@ -45,6 +46,6 @@ These count for that browser only.
 
 ## Good to know
 
-- Your own tabs from the custom folder are only in Original.
+- Your own tabs from the custom folder are only in Lanternbeam, the first look.
 - You can [give Wizard another name or leave it out](customize.md#the-third-look).
 - The names here are this project's own. The pictures were made for it with an image generator, and it has no tie to any book or film.

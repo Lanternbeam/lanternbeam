@@ -453,3 +453,6 @@ dialog p{margin:0 0 1.5rem;font-size:1.25rem;font-weight:600}
 @media(max-width:1000px){.map{grid-template-columns:minmax(0,1fr)}.stage{position:relative;top:auto;height:clamp(17rem,calc((100vw - 2*var(--gutter))/var(--ratio,1)),72vh)}.rooms-top .map-tools{margin:0}}
 /* Too small to press one by one, so on a phone a press opens the room first. */
 @media(max-width:640px){.stage:not(.near) .mark-on{width:1rem;height:1rem;font-size:.625rem;pointer-events:none}.stage:not(.near) .tag{padding:0 .3rem;font-size:.625rem;gap:.2rem}.near .mark-on{width:2.5rem;height:2.5rem}}
+
+/* The way from the setup page to the page everyone uses. */
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 1.1rem;border-radius:999px;background:var(--lamp);color:var(--navy);font-weight:650;text-decoration:none}

@@ -1,6 +1,6 @@
 # Show a calendar
 
-The calendar is optional and off until an administrator turns it on. It shows today on the dashboard, and a **Calendar** tab with a day, a week or a month. It works the same in Original, JARVIS, Wizard and Galaxy. It only reads your events and never changes them.
+The calendar is optional and off until an administrator turns it on. It shows today on the dashboard, and a **Calendar** tab with a day, a week or a month. It works the same in Lanternbeam, JARVIS, Wizard and Galaxy. It only reads your events and never changes them.
 
 ![A month, with made-up data](images/calendar.png)
 

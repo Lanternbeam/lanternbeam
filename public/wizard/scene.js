@@ -25,21 +25,21 @@ const loadFrom = src => files[src] ||= (async () => { const i = new Image(); i.s
 const sheetOf = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c }
 const dull = icon => /rain|snow|fog|lightning|^cloud$|wind/.test(icon)
 
-// Draws a scene in the size and state asked for, on a canvas of its own. Small screens get the small pictures. Galaxy has its own pictures in another folder.
-export function scene(name, at, { folder = FOLDER, lake = name === 'castle' ? LAKE : Infinity } = {}) {
+// Draws a scene in the size and state asked for, on a canvas of its own. Small screens get the small pictures. Galaxy and Lanternbeam have their own pictures in another folder. `apart` says that the day and night pictures don't match window for window, so each has a glow and a map of its own.
+export function scene(name, at, { folder = FOLDER, lake = name === 'castle' ? LAKE : Infinity, apart = false } = {}) {
   const load = file => loadFrom(folder + file)
   let glow = null, made = ''
-  async function windows(size, limit) {
-    const key = `${size} ${limit}`; if (made === key) return glow
+  async function windows(size, limit, name) {
+    const key = `${name} ${size} ${limit}`; if (made === key) return glow
     const [light, numbers] = await Promise.all([load(`${name}-glow${size}.webp`), load(`${name}-rank${size}.webp`)]), w = light.naturalWidth, h = light.naturalHeight, c = sheetOf(w, h), g = c.getContext('2d', { willReadFrequently: true })
     g.drawImage(numbers, 0, 0); const n = g.getImageData(0, 0, w, h).data; g.drawImage(light, 0, 0); const p = g.getImageData(0, 0, w, h); dim(p.data, n, w, limit, Number.isFinite(lake) ? Math.round(lake * h / SIZE[1]) : Infinity); g.putImageData(p, 0, 0); made = key; return glow = c
   }
   return async function draw(w, h, { share, night, icon }) {
-    const size = Math.max(w, h * 1.5) > 1000 ? '' : '-s', limit = upTo(share), [base, light] = await Promise.all([load(`${name}-${night ? 'night' : 'day'}${size}.webp`), limit ? windows(size, limit) : null])
+    const size = Math.max(w, h * 1.5) > 1000 ? '' : '-s', limit = upTo(share), [base, light] = await Promise.all([load(`${name}-${night ? 'night' : 'day'}${size}.webp`), limit ? windows(size, limit, apart ? `${name}-${night ? 'night' : 'day'}` : name) : null])
     const c = sheetOf(w, h), g = c.getContext('2d'), { k, x, y } = cover(w, h, at), whole = [x, y, SIZE[0] * k, SIZE[1] * k]; g.imageSmoothingQuality = 'high'; g.drawImage(base, ...whole)
     // Under clouds the picture loses its sun.
     if (dull(icon)) { g.globalCompositeOperation = 'saturation'; g.fillStyle = `rgb(128 128 128 / ${night ? .35 : .6})`; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'multiply'; g.fillStyle = night ? '#a3acc0' : '#98a2b3'; g.fillRect(0, 0, w, h) }
-    if (light) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = night ? 1 : dull(icon) ? .8 : .6; g.drawImage(light, ...whole) }
+    if (light) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = night ? 1 : dull(icon) || apart ? .85 : .6; g.drawImage(light, ...whole) }
     return c
   }
 }

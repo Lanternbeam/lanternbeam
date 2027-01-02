@@ -218,3 +218,4 @@ main.map { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; ov
 }
 /* On a phone the house card and what is below it simply follow each other, so a card always reaches around its tiles. On an iPhone the card was seen shorter than its tiles, after a tile's words took a second line. */
 @media (orientation: portrait), (max-width: 900px), (max-height: 560px) { .left, .deck .home { display: block } .left > * + * { margin-top: 14px } .home .house { display: block } .tiles { align-content: start; grid-auto-rows: max-content } }
+.map-set { margin-top: 12px }

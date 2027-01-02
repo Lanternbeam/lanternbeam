@@ -2,6 +2,23 @@
 
 Numbered versions start with 1.0.0. Before that, Lanternbeam was one family's private page, changed several times a day and without version numbers, so those changes are listed by date.
 
+## 1.8.1, January 1, 2027
+
+- The floor plan and the 3D map are now together in the Map tab, with a switch between them, in every look. A room you have open stays open when you switch, and the browser remembers which map you used last. Old bookmarks still work
+- In Settings, an administrator chooses what the Map tab shows: the floor plan, the 3D map, or both. With one of them there is no switch. The other one is kept, so you can bring it back
+
+## 1.8.0, January 1, 2027
+
+- The first look, Original, is now called Lanternbeam and works like the other looks: one screen with everything on it, the assistant you can talk to, and the tabs at the bottom. In the middle stands a photographed lighthouse. As many of its windows are lit as lights at home, it is day, night and weather as outside, and its beam shows what the assistant is doing. No creatures or ships. Calm keeps the beam still
+- Your own tabs, dashboard cards, colors and links came along. A custom style that was written for a part of the old page, and not just its colors, may need another look
+- The page as it was is at `/setup/`. Drawing the floor map still happens there, and the button Set up the map takes you to it. It also keeps the live picture of a camera that just saw motion on its dashboard
+- Security, Devices and Insights are new in this look. Rooms is now called Devices, and old bookmarks still work
+
+## 1.7.0, January 1, 2027
+
+- A 3D Map tab shows your home from above at 30 or 45 degrees, in every look: as it is in Original, as a castle with towers in Wizard, as a base or a steel city in Galaxy, and in lines of light in JARVIS. Your devices stand where they are. Press one to switch it, or press a room to move in and control everything there. A room lights up while a light is on in it. Turn it with a finger or the mouse. [How to](docs/3d-map.md)
+- The 3D map comes from a file that describes your home, which an AI assistant can make from photos. Administrators load it and drag the devices to their places. It is kept with the page's settings, and only people who sign in can see it
+
 ## 1.6.3, January 1, 2027
 
 - The Calendar tab has a switch for each calendar, in its own color and in every look. Turn one off to leave its events out of the day, week and month. It changes only what that browser shows, so nobody changes it for others, and the browser remembers it. Settings still decides which calendars there are to choose from, and today on the dashboard stays complete. [How to](docs/calendar.md#use-it)

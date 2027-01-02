@@ -21,22 +21,24 @@ To see it with your own home, put your address in a file named `.env` as `HOME_A
 
 | | |
 |---|---|
-| `public/app.js` | The page |
+| `public/app.js`, `public/setup/` | The setup page, where the floor map is drawn. Until 1.8.0 it was the first look |
 | `public/model.js` and the files next to it | Turn Home Assistant's data into what is shown. No page access, so they are easy to test. |
 | `public/settings.js` | The equipment list for the Settings tab |
 | `public/folds.js` | The sections in Settings that open and close, for every look |
-| `public/map.js`, `public/mapview.js` | The Map tab: what belongs on it, and drawing it |
+| `public/map.js`, `public/mapview.js` | The floor plan in the Map tab: what belongs on it, and drawing it |
+| `public/maps.js` | Which maps the Map tab shows, the floor plan, the 3D map or both |
+| `public/house3d.js`, `public/house3dview.js`, `public/house3dscene.js`, `public/house3d.css` | The 3D map in the Map tab: where devices stand, the page, and the drawing with a dress for every look. `src/house.mjs` checks the file. `public/vendor/three` is only loaded when the tab is opened |
 | `public/calendar.js`, `public/calview.js`, `public/calendar.css` | The calendar: what falls on which day, and drawing it for every look. `src/calendar.mjs` connects one through Home Assistant and must never keep or log a sign-in |
 | `public/logo.js`, `public/logoview.js` | The logo chosen in Settings, for every look. `src/logo.mjs` checks it |
 | `public/updates.js`, `public/updateview.js`, `public/updates.css` | The notice of a newer version, for every look. `src/updates.mjs` asks GitHub for it |
-| `public/look.js`, `public/command/` | The choice of look, and the page that JARVIS, Wizard and Galaxy share. It uses the same files that work things out, so equipment found for one is there for both. |
-| `public/command/skin.js`, `public/wizard/`, `public/galaxy/` | What only looks different in JARVIS, Wizard or Galaxy: names, drawings, colors, creatures. Galaxy also uses `scene.js` and `creatures.js` of Wizard. Look at all three, and at both sides of Galaxy, after a change in `public/command/` |
+| `public/look.js`, `public/command/` | The choice of look, and the page that all looks share. It uses the same files that work things out, so equipment found for one is there for both. |
+| `public/command/skin.js`, `public/lantern/`, `public/wizard/`, `public/galaxy/` | What only looks different in Lanternbeam, JARVIS, Wizard or Galaxy: names, drawings, colors, creatures. Lanternbeam and Galaxy also use `scene.js` and `creatures.js` of Wizard. Look at all four, and at both sides of Galaxy, after a change in `public/command/` |
 | `tests/practice/home.mjs` | A made-up home for tests |
 | `scripts/printers.py` | Draws the printer pictures in `public/printers/`, with the light off and on. Add a model there and to `PICTURES` in `public/model.js`. No maker's photos |
 | `src/` | The small server part: sign-in, settings, visits, the map |
 | `server.mjs` | Runs the same thing without Cloudflare |
 
-**To add equipment:** write a file like `public/solar.js` that finds it in Home Assistant's data, add it to `INTEGRATIONS` in `public/settings.js`, and give it a tab in `public/app.js`. It must stay hidden when Home Assistant doesn't have it.
+**To add equipment:** write a file like `public/solar.js` that finds it in Home Assistant's data, add it to `INTEGRATIONS` in `public/settings.js`, and give it a tab in `public/command/app.js`. It must stay hidden when Home Assistant doesn't have it.
 
 ## What fits
 

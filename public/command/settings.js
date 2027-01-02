@@ -1,4 +1,4 @@
-// The Settings page. The first cards are kept in this browser. The others are for administrators, and Original uses the same choices.
+// The Settings page. The first cards are kept in this browser. The others are for administrators, and the setup page uses the same choices.
 import { live } from '/command/live.js'
 import { el, say } from '/command/ui.js'
 import { about, lookButtons, nameOf } from '/look.js'
@@ -11,6 +11,7 @@ import { aboutLogo, logoSettings, logoState } from '/logoview.js'
 import { versionLine } from '/updateview.js'
 import { twoSides } from '/bed.js'
 import { doorsOn } from '/map.js'
+import { MAPS } from '/maps.js'
 import * as power from '/power.js'
 import * as set from '/settings.js'
 import { WALKS } from '/steps.js'
@@ -50,21 +51,25 @@ function equipmentCard() {
   })))
 }
 function mapCard() {
-  const { settings, map, kit } = live; if (!map?.floors.length) return null
+  const { settings, map, kit } = live, shown = settings.maps, flat = shown !== '3d', missing = [flat && map === null || flat && map?.floors.length === 0 ? 'floor plan' : '', shown !== 'flat' && live.house === null ? '3D map' : ''].filter(Boolean)
+  const which = [soft('The Map tab shows your floor plan, your home in 3D, or both with a switch between them.'), pickOne('set-maps', 'The Map tab shows', MAPS, shown, v => save({ maps: v })), missing.length ? soft(`There is no ${missing.join(' and no ')} yet. Open Map to add ${missing.length > 1 ? 'them' : 'it'}.`) : null]
+  const words = { both: 'Floor plan and 3D', flat: 'Floor plan', '3d': '3D map' }[shown]
+  // Footprints walk on the floor plan only.
+  if (!flat || !map?.floors.length) return card('map', 'Map', words, ...which)
   const rooms = live.rooms(), spots = rooms.filter(r => map.floors.some(f => f.rooms.some(x => x.area === r.id))).map(r => [r.id, r.name])
   const doors = doorsOn(map, rooms, live.states, live.reg, kit)
-  return card('map', 'Map', `Footprints stay ${settings.walk} seconds`, soft('Footprints walk around in a room while something moves there. New motion starts the time again, and so does a door that opens or closes.'), pickOne('set-walk', 'Footprints stay after motion', WALKS.map(n => [String(n), `${n} seconds`]), String(settings.walk), v => save({ walk: Number(v) })),
+  return card('map', 'Map', `${words}, footprints ${settings.walk} seconds`, ...which, soft('On the floor plan, footprints walk around in a room while something moves there. New motion starts the time again, and so does a door that opens or closes.'), pickOne('set-walk', 'Footprints stay after motion', WALKS.map(n => [String(n), `${n} seconds`]), String(settings.walk), v => save({ walk: Number(v) })),
     doors.length ? part('map-doors', 'Footprints at doors', many(doors.length, 'door'), doors.map((d, i) => { const chosen = settings.doors[d.id], own = spots.find(([id]) => id === d.room)?.[1] || d.room; return pickOne(`set-door-${i}`, `${d.name}: footprints in`, [[AUTO, `Its own room (${own})`], ['', 'No footprints'], ...spots.filter(([id]) => id !== d.room), ...gone(chosen, spots, 'A room that is no longer on the map')], chosen ?? AUTO, v => save({ doors: v === AUTO ? without(settings.doors, d.id) : { ...settings.doors, [d.id]: v } })) })) : null)
 }
 function linksCard() {
   const { links } = live.settings, name = el('input', { type: 'text', maxLength: 30, required: true, autocomplete: 'off', placeholder: 'Router', 'aria-label': 'Name of the link' }), url = el('input', { type: 'url', maxLength: 300, required: true, pattern: 'https?://.+', title: 'An address that starts with https:// or http://', placeholder: 'https://', autocomplete: 'off', 'aria-label': 'Address of the link' })
-  return card('links', 'Links', links.length ? many(links.length, 'link') : 'None', soft(`Up to ${set.MOST_LINKS} links to other pages. They stand at the top of Original.`), links.length ? el('ul', {}, links.map((l, i) => el('li', { className: 'row' }, el('span', {}, el('a', { href: l.url, rel: 'noreferrer', textContent: l.name }), el('small', { textContent: l.url })), el('button', { type: 'button', className: 'btn', textContent: 'Remove', 'aria-label': `Remove ${l.name}`, onclick: () => save({ links: links.filter((_, n) => n !== i) }) })))) : null,
+  return card('links', 'Links', links.length ? many(links.length, 'link') : 'None', soft(`Up to ${set.MOST_LINKS} links to other pages. They stand at the top of Lanternbeam, the first look.`), links.length ? el('ul', {}, links.map((l, i) => el('li', { className: 'row' }, el('span', {}, el('a', { href: l.url, rel: 'noreferrer', textContent: l.name }), el('small', { textContent: l.url })), el('button', { type: 'button', className: 'btn', textContent: 'Remove', 'aria-label': `Remove ${l.name}`, onclick: () => save({ links: links.filter((_, n) => n !== i) }) })))) : null,
     links.length < set.MOST_LINKS ? el('form', { className: 'add', onsubmit: e => { e.preventDefault(); save({ links: [...links, { name: name.value.trim(), url: url.value.trim() }] }) } }, name, url, el('button', { className: 'btn', textContent: 'Add link' })) : null)
 }
 
 // How this skin looks on this screen. Wizard also has its color and its creatures, and Galaxy its side and its ships.
 function skinCard(mine, option) {
-  const own = skin.outfit; if (!own) return card('motion', 'Motion', 'Moving or calm', el('ul', {}, option('Calm', 'Keeps the core still. Saves battery on a tablet.', 'calm')))
+  const own = skin.outfit; if (!own) return card('motion', 'Motion', 'Moving or calm', el('ul', {}, option('Calm', skin.calm || 'Keeps the core still. Saves battery on a tablet.', 'calm')))
   const choice = el('div'), show = () => choice.replaceChildren(picks(own.label, own.list, mine.choices[own.key] || own.list[0][0], id => { mine.choose(own.key, id); own.wear(id); show(); choice.querySelector('[aria-pressed=true]').focus() })); show()
   return card('motion', own.title, `${own.label}, ${own.extra[0].toLowerCase()}, calm`, choice, el('ul', {}, option(...own.extra, 'creatures', true), option('Calm', own.calm, 'calm')))
 }
@@ -81,7 +86,7 @@ export function settingsPage(sheet, mine) {
   const body = [versionLine({ el, btn: 'btn' }), el('h3', { textContent: 'On this screen only' }), el('div', { className: 'cards' }, own)]
   if (live.me?.is_admin) {
     const name = el('input', { type: 'text', id: 'set-name', maxLength: 40, value: live.settings.name, placeholder: 'My home', autocomplete: 'off', onchange: () => save({ name: name.value.trim() }) })
-    body.push(el('h3', { textContent: 'For everyone, also in Original' }), live.settingsFailed ? el('p', { textContent: 'The shared settings could not be loaded. Refresh the page to try again.' }) : el('div', { className: 'cards halves' }, equipmentCard(), el('div', { className: 'pile' }, card('calendar', 'Calendar', calendarState(), soft('Optional. Shows an Apple, Google or public calendar, or any other calendar in Home Assistant.'), ...calendarSettings(forCalendar)), mapCard(), card('name', 'Name', live.settings.name || 'Not set', el('div', { className: 'option' }, el('label', { htmlFor: 'set-name', textContent: 'Name of your home' }), name)), card('logo', 'Logo', logoState(), soft(aboutLogo), ...logoSettings(forCalendar)), linksCard())))
+    body.push(el('h3', { textContent: 'For everyone, in every look' }), live.settingsFailed ? el('p', { textContent: 'The shared settings could not be loaded. Refresh the page to try again.' }) : el('div', { className: 'cards halves' }, equipmentCard(), el('div', { className: 'pile' }, card('calendar', 'Calendar', calendarState(), soft('Optional. Shows an Apple, Google or public calendar, or any other calendar in Home Assistant.'), ...calendarSettings(forCalendar)), mapCard(), card('name', 'Name', live.settings.name || 'Not set', el('div', { className: 'option' }, el('label', { htmlFor: 'set-name', textContent: 'Name of your home' }), name)), card('logo', 'Logo', logoState(), soft(aboutLogo), ...logoSettings(forCalendar)), linksCard())))
   }
   return sheet('Settings', 'Saved as you go.', body)
 }

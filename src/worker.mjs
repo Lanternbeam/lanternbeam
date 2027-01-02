@@ -1,6 +1,7 @@
 import { homeAddress } from './address.mjs'
 import { whoIs } from './activity.mjs'
 import { checkedCalendar, connect } from './calendar.mjs'
+import { checkedHouse, MOST_HOUSE } from './house.mjs'
 import { openLine } from './line.mjs'
 import { checkedLogo, MOST_LOGO } from './logo.mjs'
 import { checkedMap, checkedPlan, isPlan, MOST_PLAN } from './map.mjs'
@@ -64,6 +65,16 @@ async function mapOf(act, input, request, env) {
   const map = checkedMap(input.map)
   return map ? json(await record(env, { act: 'draw', map })) : json({ error: 'Not allowed.' }, 400)
 }
+// The 3D map of the home shows where people live too, so it is kept and guarded the same way. Saving null takes it away.
+async function house(act, input, request, env) {
+  if (!(await env.ACTIVITY_LIMIT.limit({ key: `house-${act}:${request.headers.get('CF-Connecting-IP')}` })).success) return json({ error: 'Too many requests.' }, 429)
+  const who = await asker(request, env)
+  if (!who) return json({ error: 'Sign in first.' }, 401)
+  if (act === 'read') return json(await record(env, { act: 'house' }))
+  if (!who.admin) return json({ error: 'Only administrators can change this.' }, 403)
+  const wanted = checkedHouse(input.house)
+  return wanted || input.house === null ? json(await record(env, { act: 'build', house: wanted })) : json({ error: 'Not allowed.' }, 400)
+}
 async function plan(act, input, request, env) {
   if (!(await env.ACTIVITY_LIMIT.limit({ key: `plan-${act}:${request.headers.get('CF-Connecting-IP')}` })).success) return json({ error: 'Too many requests.' }, 429)
   const who = await asker(request, env)
@@ -103,14 +114,14 @@ async function updates(act, input, request, env) {
   const { version, log, versions = [], failed } = await latest((await record(env, { act: 'release' })).release, release => record(env, { act: 'noteRelease', release }), input.again === true)
   return json({ version, log, versions, failed: !!failed })
 }
-const PARTS = { updates, calendar, activity, cameras, settings, map: mapOf, plan, logo }
+const PARTS = { updates, calendar, activity, cameras, settings, map: mapOf, plan, logo, house }
 // The longest message each part takes. A map holds many places, and a plan is a picture.
-export const LONGEST = { '/map/save': 131072, '/plan/save': MOST_PLAN + 200, '/logo/save': MOST_LOGO + 200 }
+export const LONGEST = { '/map/save': 131072, '/plan/save': MOST_PLAN + 200, '/logo/save': MOST_LOGO + 200, '/house/save': MOST_HOUSE + 200 }
 
 export default {
   async fetch(request, env) {
     const { pathname, origin } = new URL(request.url)
-    const [, part, act] = pathname.match(/^\/(activity)\/(start|beat|read)$/) || pathname.match(/^\/(cameras|settings|map|plan|calendar|logo)\/(read|save)$/) || pathname.match(/^\/(calendar)\/(connect)$/) || pathname.match(/^\/(updates)\/(read)$/) || []
+    const [, part, act] = pathname.match(/^\/(activity)\/(start|beat|read)$/) || pathname.match(/^\/(cameras|settings|map|plan|calendar|logo|house)\/(read|save)$/) || pathname.match(/^\/(calendar)\/(connect)$/) || pathname.match(/^\/(updates)\/(read)$/) || []
     if (pathname !== '/login' && !act) return new Response('Not found', { status: 404 })
     if (request.method !== 'POST') return json({ error: 'Not allowed.' }, 405)
     if (request.headers.get('Origin') !== origin || !request.headers.get('Content-Type')?.startsWith('application/json')) return json({ error: 'Not allowed.' }, 403)

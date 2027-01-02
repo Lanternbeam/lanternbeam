@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, stat } from 'node:fs/promises'
 import { about, address, looksFrom, nameOf, wants } from '../public/look.js'
+import { beams } from '../public/lantern/beam.js'
 import { stationOf } from '../public/command/station.js'
 import { linesOf } from '../public/command/plan.js'
 import { BALL, CREATURES, ceiling, seats, frames, lasts, when } from '../public/wizard/beasts.js'
@@ -9,7 +10,7 @@ import { SIZE, cover, dim, upTo } from '../public/wizard/scene.js'
 import { forRoom, whoComes } from '../public/wizard/who.js'
 
 const store = look => ({ getItem: () => look }), ids = mine => looksFrom(mine).map(([id]) => id)
-test('Original is what everyone starts with, and everyone can choose', () => {
+test('Lanternbeam is what everyone starts with, and everyone can choose', () => {
   for (const none of [null, 'nonsense', 'original', 'toString']) assert.equal(wants(store(none)), null)
   for (const look of ['command', 'wizard', 'galaxy']) { assert.equal(wants(store(look)), look); assert.equal(address(look), `/${look}/`) }
   assert.equal(address('original'), '/'); assert.match(about(looksFrom(null)), /JARVIS, Wizard and Galaxy work /); assert.match(about(looksFrom({ galaxy: false })), /JARVIS and Wizard work /); assert.match(about(looksFrom({ wizard: false, galaxy: false })), /JARVIS works /)
@@ -18,7 +19,7 @@ test('the custom folder can rename the other looks or leave them out', () => {
   const name = (look, mine) => nameOf(looksFrom(mine), look)
   assert.equal(name('command', null), 'JARVIS'); assert.equal(name('command', { tabs: [] }), 'JARVIS'); assert.equal(name('command', { command: { name: ' Bridge ' } }), 'Bridge'); assert.equal(name('command', { command: { name: 7 } }), 'JARVIS'); assert.equal(name('wizard', { wizard: { name: 'Keep' } }), 'Keep')
   assert.deepEqual(ids(null), ['original', 'command', 'wizard', 'galaxy']); assert.deepEqual(ids({ wizard: false }), ['original', 'command', 'galaxy']); assert.equal(name('galaxy', { galaxy: { name: 'Space' } }), 'Space')
-  assert.deepEqual(ids({ command: false }), ['original'], 'who left the second look out before the others existed still has only Original'); assert.deepEqual(ids({ command: false, wizard: {} }), ['original', 'wizard']); assert.deepEqual(ids({ command: false, galaxy: {} }), ['original', 'galaxy'])
+  assert.deepEqual(ids({ command: false }), ['original'], 'who left the second look out before the others existed still has only the first'); assert.deepEqual(ids({ command: false, wizard: {} }), ['original', 'wizard']); assert.deepEqual(ids({ command: false, galaxy: {} }), ['original', 'galaxy'])
 })
 
 test('a floor becomes a station around its own rooms', () => {
@@ -59,9 +60,9 @@ test('every creature that can come has a drawing', () => {
   for (const room of ['Kitchen', 'Garage', 'Office', 'Studio', 'Bedroom', 'Front Yard', 'Living Room', 'Bathroom', 'Laundry', 'Basement', 'Entry']) assert.ok(CREATURES[whoComes('devices', room, 0)], room)
 })
 // Wizard's own first page has to keep the parts that command/app.js looks for.
-test('both first pages have the same body', async () => {
+test('the first pages have the same body', async () => {
   const body = async f => (await readFile(new URL(f, import.meta.url), 'utf8')).match(/<body>[\s\S]*<\/body>/)[0]
-  assert.equal(await body('../public/wizard/index.html'), await body('../public/command/index.html'))
+  for (const look of ['wizard/', '']) assert.equal(await body(`../public/${look}index.html`), await body('../public/command/index.html'))
 })
 test('every creature has its sheet in both sizes, and its reel shows only poses that are on it', async () => {
   for (const [name, c] of [...Object.entries(CREATURES), ['goldwing', BALL]]) {
@@ -82,4 +83,17 @@ test('nobody looks over a panel so high up that its head would be cut off', () =
   const at = (top, width = 300) => ({ top, width }), panels = [at(90), at(260), at(420), at(420, 100), at(800)]
   assert.deepEqual(seats(panels, 210, 66, 830).map(r => r.top), [420]); assert.deepEqual(seats(panels, 153, 66, 830).map(r => r.top), [260, 420]); assert.deepEqual(seats(panels, 900, 66, 830), [])
   assert.ok(ceiling(430, 900, 66) > 66 + 45)
+})
+test('the lighthouse has all its pictures, day and night apart, in both sizes', async () => {
+  const size = async f => (await stat(new URL(`../public/lantern/art/${f}.webp`, import.meta.url))).size
+  for (const view of ['light', 'cottage']) for (const time of ['day', 'night']) for (const part of ['', '-glow', '-rank']) for (const s of ['', '-s']) assert.ok(await size(`${view}-${time}${part}${s}`) < 300000, view)
+  for (const thing of ['doorlock', 'camera', 'printer']) assert.ok(await size(thing) < 40000, thing)
+})
+test('the beam sweeps both ways and shines at you once in each half turn', () => {
+  const [a, b] = beams(0); assert.deepEqual([a.way, b.way], [1, -1]); assert.ok(a.long > .999 && b.long > .999 && a.flash < .001)
+  const ahead = beams(Math.PI / 2); assert.ok(ahead[0].long < .001 && ahead[0].flash > .999 && ahead[1].flash === 0)
+})
+test('the colors people set in the custom folder lead in the first look', async () => {
+  const page = await readFile(new URL('../public/index.html', import.meta.url), 'utf8'), css = await readFile(new URL('../public/lantern/lantern.css', import.meta.url), 'utf8')
+  assert.ok(page.indexOf('/custom/custom.css') > page.indexOf('/lantern/lantern.css'), 'their file comes last'); for (const name of ['--teal', '--navy', '--panel']) assert.match(css, new RegExp(`var\\(${name}\\)`))
 })

@@ -4,7 +4,7 @@ import { readFile, stat } from 'node:fs/promises'
 import { CREWS, whoComes } from '../public/galaxy/who.js'
 import { SIDES, sideOf } from '../public/galaxy/words.js'
 
-const at = f => new URL('../public/' + f, import.meta.url), PAGES = ['dash', 'map', 'calendar', 'security', 'devices', 'lights', 'solar', 'printers', 'bed', 'temps', 'people', 'insights', 'settings', 'automations', 'integrations']
+const at = f => new URL('../public/' + f, import.meta.url), PAGES = ['dash', 'map', 'map3d', 'calendar', 'security', 'devices', 'lights', 'solar', 'printers', 'bed', 'temps', 'people', 'insights', 'settings', 'automations', 'integrations']
 // The first page has to keep the parts that command/app.js looks for.
 test('the first page has the same body as JARVIS', async () => {
   const body = async f => (await readFile(at(f), 'utf8')).match(/<body>[\s\S]*<\/body>/)[0]; assert.equal(await body('galaxy/index.html'), await body('command/index.html'))
