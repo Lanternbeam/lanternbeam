@@ -12,6 +12,8 @@ import { versionLine } from '/updateview.js'
 import { twoSides } from '/bed.js'
 import { doorsOn } from '/map.js'
 import { MAPS } from '/maps.js'
+import { roomsFor } from '/maphelp.js'
+import { mapHelp } from '/maphelpview.js'
 import * as power from '/power.js'
 import * as set from '/settings.js'
 import { WALKS } from '/steps.js'
@@ -51,8 +53,9 @@ function equipmentCard() {
   })))
 }
 function mapCard() {
-  const { settings, map, kit } = live, shown = settings.maps, flat = shown !== '3d', missing = [flat && map === null || flat && map?.floors.length === 0 ? 'floor plan' : '', shown !== 'flat' && live.house === null ? '3D map' : ''].filter(Boolean)
-  const which = [soft('The Map tab shows your floor plan, your home in 3D, or both with a switch between them.'), pickOne('set-maps', 'The Map tab shows', MAPS, shown, v => save({ maps: v })), missing.length ? soft(`There is no ${missing.join(' and no ')} yet. Open Map to add ${missing.length > 1 ? 'them' : 'it'}.`) : null]
+  const { settings, map, kit } = live, shown = settings.maps, flat = shown !== '3d', none = 'Not added yet. Press the i for the steps.', lost = 'Could not be loaded. Refresh the page to try again.'
+  const help = { el, btn: 'btn', rooms: () => roomsFor(live.rooms(), live.states, live.reg, kit, map) }, kinds = [['map', 'Floor plan', map ? map.floors.length ? many(map.floors.length, 'floor') : none : map === null ? none : lost], ['map3d', '3D map', live.house ? many(live.house.rooms.length, 'place') : live.house === null ? none : lost]]
+  const which = [soft('The Map tab shows your floor plan, your home in 3D, or both with a switch between them.'), el('ul', { className: 'map-kinds' }, kinds.map(([id, name, state]) => line(name, state, mapHelp(help, id)))), pickOne('set-maps', 'The Map tab shows', MAPS, shown, v => save({ maps: v }))]
   const words = { both: 'Floor plan and 3D', flat: 'Floor plan', '3d': '3D map' }[shown]
   // Footprints walk on the floor plan only.
   if (!flat || !map?.floors.length) return card('map', 'Map', words, ...which)

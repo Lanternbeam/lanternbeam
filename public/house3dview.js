@@ -2,6 +2,8 @@
 import { icon } from '/mapview.js'
 import { pressOf, thingNow } from './map.js'
 import * as h from './house3d.js'
+import { roomsFor } from './maphelp.js'
+import { showHelp } from './maphelpview.js'
 
 // What is open now. It outlasts a redraw of the page, and so does the drawing, which takes a moment to make.
 const now = { place: null, setup: false }, START = { az: innerWidth < 700 ? 9 : 20, el: 45 }, at = { ...START, x: 0, d: 0, zoom: 1 }, goal = { ...at }
@@ -19,7 +21,7 @@ export function house3dPage(home) {
     if (home.house() && !await home.ask('Replace the 3D map that is here now with the one in the file?', 'Replace it')) return
     try { const { house: kept } = await home.post('save', { house: next }); if (!kept) throw new Error('Not kept'); home.keep(kept); area = now.place = null; home.build() } catch { home.notice('The 3D map in that file was not accepted, so nothing was changed.') }
   }
-  if (!house) return [el('div', { className: home.top }, title), el('section', { className: 'panel card h3-none' }, el('h2', { textContent: house === undefined ? 'The 3D map could not be loaded' : 'See your home in 3D' }), el('p', { className: 'sum soft', textContent: house === undefined ? 'Refresh the page to try again.' : admin ? 'Load a file that describes your home. An AI assistant can make one from photos of your rooms, and the guide on GitHub says how. It is kept with this page’s settings, and only people who sign in here can see it.' : 'An administrator can add a 3D map here.' }), admin && house === null ? press('Load a 3D map', () => file.click(), { className: `${btn} go` }) : null, file)]
+  if (!house) return [el('div', { className: home.top }, title), el('section', { className: 'panel card h3-none' }, el('h2', { textContent: house === undefined ? 'The 3D map could not be loaded' : 'See your home in 3D' }), el('p', { className: 'sum soft', textContent: house === undefined ? 'Refresh the page to try again.' : admin ? 'Load a file that describes your home. Claude can make one from photos of your rooms. It is kept with this page’s settings, and only people who sign in here can see it.' : 'An administrator can add a 3D map here.' }), admin && house === null ? press('Load a 3D map', () => file.click(), { className: `${btn} go` }) : null, admin && house === null ? press('How to make one', () => showHelp({ el, btn, rooms: () => roomsFor(home.rooms(), home.states(), home.reg(), home.kit(), home.map()) }, 'map3d')) : null, file)]
 
   const rooms = new Map(home.rooms().map(r => [r.id, r])), roomOf = p => rooms.get(p.area) || { id: p.area, name: p.name, controls: [], scenes: [], readings: [], more: [], cameras: [] }
   const devices = () => h.devicesOn(home.house(), home.rooms(), home.states(), home.reg(), home.kit(), home.map())

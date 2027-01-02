@@ -26,6 +26,8 @@ JARVIS draws your home as a space station around your whole floor picture. [Set 
 
 ![The map in JARVIS, with made-up data](images/jarvis-map.png)
 
+Your home in 3D can stand beside it, or take its place: press **3D** at the top. [How to make one](3d-map.md)
+
 ## Good to know
 
 - Your own tabs from the custom folder are only in Lanternbeam, the first look. Sleep Number history is there and in Wizard and Galaxy. The bed itself is not shown in JARVIS.

@@ -81,6 +81,7 @@ Claude normally gives you a pull request, which is a page that shows the change.
 ## Good to know
 
 - Claude in this setup sees your copy's files, not your home. To ask about your lights and doors, see [Ask Claude about your home](claude.md). That is a separate connection.
+- Claude can also make a 3D map of your home from photos. You do that in an ordinary chat, not here, because photos and the map don't belong in your copy's files: [how to](3d-map.md).
 - Your copy is private, but keep addresses and passwords out of its files anyway.
 - If you made something others would like, ask: "Turn this into a contribution to Lanternbeam, without anything personal in it." See [how to contribute](../CONTRIBUTING.md).
 - To end the access, remove your copy from the Claude GitHub App in GitHub's **Settings, Applications**, and remove the Cloudflare connector in Claude. Your page keeps working.

@@ -27,7 +27,8 @@ To see it with your own home, put your address in a file named `.env` as `HOME_A
 | `public/folds.js` | The sections in Settings that open and close, for every look |
 | `public/map.js`, `public/mapview.js` | The floor plan in the Map tab: what belongs on it, and drawing it |
 | `public/maps.js` | Which maps the Map tab shows, the floor plan, the 3D map or both |
-| `public/house3d.js`, `public/house3dview.js`, `public/house3dscene.js`, `public/house3d.css` | The 3D map in the Map tab: where devices stand, the page, and the drawing with a dress for every look. `src/house.mjs` checks the file. `public/vendor/three` is only loaded when the tab is opened |
+| `public/maphelp.js`, `public/maphelpview.js` | What the i buttons beside Floor plan and 3D map say, for every look, and the text for Claude. Keep them the same as `docs/map.md` and `docs/3d-map.md` |
+| `public/house3d.js`, `public/house3dview.js`, `public/house3dscene.js`, `public/house3d.css` | The 3D map in the Map tab: where devices stand, the page, and the drawing with a dress for every look. `src/house.mjs` checks the file. When its format changes, change the text in `public/maphelp.js` and the tables in `docs/3d-map.md` too. `public/vendor/three` is only loaded when the tab is opened |
 | `public/calendar.js`, `public/calview.js`, `public/calendar.css` | The calendar: what falls on which day, and drawing it for every look. `src/calendar.mjs` connects one through Home Assistant and must never keep or log a sign-in |
 | `public/logo.js`, `public/logoview.js` | The logo chosen in Settings, for every look. `src/logo.mjs` checks it |
 | `public/updates.js`, `public/updateview.js`, `public/updates.css` | The notice of a newer version, for every look. `src/updates.mjs` asks GitHub for it |

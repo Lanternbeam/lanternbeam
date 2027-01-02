@@ -57,10 +57,13 @@ Treat that address as private. Anyone who has it still needs a password, but the
 
 Open the **Settings** tab. Only administrators see it.
 
-- **Name** and **Links** appear at the top of the page.
+- **Name** and **Links** appear at the top of the page. Press the name of a section to open it.
 - **Equipment** lists Bambu Lab, Sleep Number, Enphase and a refrigerator plug. If one isn't found, **How to add it** says what Home Assistant needs first.
 - Each printer can have a smart plug. Two printers on one plug can share it.
 - For a bed with two sleepers, choose who has the right side.
+- **Map** decides whether the Map tab shows your floor plan, your home in 3D, or both. The **i** beside each says how to make it. The guides have pictures: [floor plan](map.md), [3D](3d-map.md).
+- **Calendar** is off until you want it: [how to set it up](calendar.md).
+- **Logo** puts your own picture in the top left corner.
 
 ![The Settings tab. 1: Settings. 2: the name of your home. 3: a printer plug. 4: the right side of the bed.](images/guide/hb-settings.png)
 
