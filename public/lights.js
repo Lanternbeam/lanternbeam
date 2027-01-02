@@ -1,5 +1,5 @@
 // Lights by room and floor. No network or page access, so it can be tested alone.
-import { domainOf, isBambu, isGroup, nameOf } from './model.js'
+import { domainOf, isBambu, isGroup, lightSwitches, nameOf } from './model.js'
 
 // Where Home Assistant has no floor for a room, these words in a room's name or a Hue zone's name settle it.
 const LEVELS = [/\b(1st|first|ground|main)\b|downstairs/i, /\b(2nd|second)\b|upstairs/i, /\b(3rd|third)\b|attic/i, /basement|cellar/i]
@@ -18,9 +18,9 @@ export function byFloor(rooms, reg) {
 export function buildLights(states, reg) {
   const entities = new Map(reg.entities.map(e => [e.entity_id, e])), devices = new Map(reg.devices.map(d => [d.id, d])), areas = new Map(reg.areas.map(a => [a.area_id, a]))
   const floors = floorsOf(reg), floorFor = name => floorNamed(floors, name)
-  const rooms = new Map(), zones = []
+  const rooms = new Map(), zones = [], lamps = lightSwitches(states, reg)
   for (const [id, state] of Object.entries(states)) {
-    if (domainOf(id) !== 'light') continue
+    if (domainOf(id) !== 'light' && !lamps.has(id)) continue
     const entry = entities.get(id), device = devices.get(entry?.device_id)
     if (entry && (entry.hidden_by || entry.entity_category) || isBambu(device)) continue
     const area = areas.get(entry?.area_id || device?.area_id), key = area?.area_id || ''

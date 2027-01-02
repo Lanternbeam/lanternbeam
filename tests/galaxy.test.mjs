@@ -10,7 +10,7 @@ test('the first page has the same body as JARVIS', async () => {
   const body = async f => (await readFile(at(f), 'utf8')).match(/<body>[\s\S]*<\/body>/)[0]; assert.equal(await body('galaxy/index.html'), await body('command/index.html'))
 })
 test('both sides name the same pages and panels, and say the plain name too', () => {
-  const [a, b] = [SIDES.accord, SIDES.bastion], ids = s => s.tabs.map(t => t.id ?? t[0]); assert.deepEqual(ids(a), ids(b)); assert.equal(ids(a).length, 12); assert.deepEqual(Object.keys(a).sort(), Object.keys(b).sort())
+  const [a, b] = [SIDES.accord, SIDES.bastion], ids = s => s.tabs.map(t => t.id ?? t[0]); assert.deepEqual(ids(a), ids(b)); assert.equal(ids(a).length, 13); assert.deepEqual(Object.keys(a).sort(), Object.keys(b).sort())
   for (const part of ['titles', 'heading']) if (a[part] && typeof a[part] === 'object') assert.deepEqual(Object.keys(a[part]).sort(), Object.keys(b[part]).sort(), part)
   for (const s of [a, b]) for (const t of s.tabs) assert.ok(JSON.stringify(t).split('"').length > 4, JSON.stringify(t))
   assert.equal(sideOf('bastion'), 'bastion'); assert.equal(sideOf('nonsense'), 'accord'); assert.equal(sideOf(undefined), 'accord'); assert.equal(sideOf('toString'), 'accord')

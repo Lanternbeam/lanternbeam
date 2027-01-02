@@ -369,10 +369,10 @@ function found(rooms, wanted) {
 function roomView(r, fridge) {
   const at = reg.devices.find(d => d.id === fridge?.device)?.area_id, cold = fridge && r.id && at === r.id ? fridgeCard(fridge) : null
   const lights = buildLights(states, reg).rooms.find(x => x.id === r.id), whole = lights?.group && lights.lights.length > 1 ? lights.group : null
-  const bulbs = lights?.lights.filter(id => r.controls.includes(id)) || [], others = r.controls.filter(id => m.domainOf(id) !== 'light' && !(viewOnly && ppl.onlyActs(id)))
+  const bulbs = lights?.lights.filter(id => r.controls.includes(id)) || [], others = r.controls.filter(id => !m.isLight(r, id) && !(viewOnly && ppl.onlyActs(id)))
   const temps = (buildTemps(states, reg).rooms.find(x => x.id === r.id)?.items || []).filter(t => !fridge?.temps.includes(t.id)), sensors = dash.buildMotion(states, reg).filter(s => s.room === r.id)
   const shown = new Set([...temps.flatMap(t => [t.id, t.humidity]), ...sensors.map(s => s.id), ...cold ? [...fridge.temps, ...fridge.doors] : []]), left = r.readings.filter(id => !shown.has(id))
-  const sum = el('span', { className: 'sum' }), off = el('button', { className: 'plain', textContent: 'Lights off', 'aria-label': `Turn off the lights in ${r.name}`, onclick: () => send(m.litLights(r, states), { domain: 'light' }, 'turn_off') })
+  const sum = el('span', { className: 'sum' }), off = el('button', { className: 'plain', textContent: 'Lights off', 'aria-label': `Turn off the lights in ${r.name}`, onclick: () => { const on = m.litLights(r, states); send(on, { domain: m.lightDomain(on) }, 'turn_off') } })
   painters.push(() => { text(sum, m.roomSummary(r, states)); off.hidden = viewOnly || !m.litLights(r, states).length })
   const facts = el('dl', { className: 'heats' }, ...temps.map(t => tempFact({ ...t, label: temps.length > 1 ? t.name : 'Temperature' })))
   if (sensors.length) {
@@ -623,11 +623,11 @@ function lightsPage() {
   if (!floors.some(f => f.id === floor)) floor = ''
   const shown = rooms.filter(r => !floor || r.floor === floor), all = shown.flatMap(r => r.lights), lit = ids => ids.filter(id => states[id]?.state === 'on'), where = floor ? floors.find(f => f.id === floor).name : 'whole house'
   if (!rooms.length) return [el('h1', { textContent: 'Lights' }), el('p', { className: 'lead', textContent: 'Home Assistant has no lights yet. Add one there and it will appear here.' })]
-  const sum = el('span', { className: 'sum' }), off = el('button', { textContent: 'Turn all off', onclick: () => { const on = lit(all); send(on, { domain: 'light', label: 'Turn off', confirm: `Turn off ${on.length === 1 ? '1 light' : `${on.length} lights`} (${where})?` }, 'turn_off') } })
+  const sum = el('span', { className: 'sum' }), off = el('button', { textContent: 'Turn all off', onclick: () => { const on = lit(all); send(on, { domain: m.lightDomain(on), label: 'Turn off', confirm: `Turn off ${on.length === 1 ? '1 light' : `${on.length} lights`} (${where})?` }, 'turn_off') } })
   painters.push(() => { const n = lit(all).length; text(sum, n ? `${n} of ${all.length} on` : `All ${all.length} off`); off.hidden = !n || viewOnly })
   const cards = shown.map(room => {
     const count = el('span', { className: 'sum' }), several = room.lights.length > 1
-    const flip = several && !viewOnly ? el('button', { className: 'switch', role: 'switch', 'aria-label': `All lights in ${room.name}`, onclick: () => { const on = lit(room.lights); send(on.length ? on : room.lights.filter(id => !m.isDown(states[id])), { domain: 'light' }, on.length ? 'turn_off' : 'turn_on') } }, el('span')) : null
+    const flip = several && !viewOnly ? el('button', { className: 'switch', role: 'switch', 'aria-label': `All lights in ${room.name}`, onclick: () => { const on = lit(room.lights); const to = on.length ? on : room.lights.filter(id => !m.isDown(states[id])); send(to, { domain: m.lightDomain(to) }, on.length ? 'turn_off' : 'turn_on') } }, el('span')) : null
     const whole = room.group && several ? controlSet(room.group, s => m.controlsFor(s).filter(c => c.kind === 'range').map(c => ({ ...c, label: 'Whole room' }))) : null
     const box = el('section', { className: 'room' }, el('div', { className: 'head' }, el('h2', { textContent: room.name }), count, flip), whole?.box, el('ul', {}, ...room.lights.map(id => deviceRow(id, room.name, /^Light \d+$/.test(labelInBed(id)) ? 'Under-bed light' : ''))))
     painters.push(() => { const n = lit(room.lights).length; text(count, several ? n ? `${n} of ${room.lights.length} on` : 'Off' : ''); flip?.setAttribute('aria-checked', String(n > 0)); box.classList.toggle('lit', n > 0); whole?.paint() })
