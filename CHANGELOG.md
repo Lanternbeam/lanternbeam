@@ -2,6 +2,12 @@
 
 Numbered versions start with 1.0.0. Before that, Lanternbeam was one family's private page, changed several times a day and without version numbers, so those changes are listed by date.
 
+## 1.8.3, January 2, 2027
+
+- Fixed: Nest cameras that said "Try again" on the Security tab, mostly after choosing another look. Google takes about 10 requests a minute for all Nest cameras of a home together, and each look started counting again. All looks now share one count, a camera that has to wait says for how many seconds and then starts by itself, and a refusal because of that limit is no longer shown as a fault. Press This one first to move a camera to the front
+- A camera you just left plays on for a minute, so it is still there when you come back from another tab
+- Up to nine Nest cameras start at once, instead of six. Cameras of other makes no longer wait for Google's limit
+
 ## 1.8.2, January 1, 2027
 
 - In Settings, under Map, an i beside Floor plan and 3D map explains how to make each one, step by step, in every look and on the setup page. It also says whether you have one already
