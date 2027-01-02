@@ -24,7 +24,8 @@ To see it with your own home, put your address in a file named `.env` as `HOME_A
 | `public/app.js`, `public/setup/` | The setup page, where the floor map is drawn. Until 1.8.0 it was the first look |
 | `public/model.js` and the files next to it | Turn Home Assistant's data into what is shown. No page access, so they are easy to test. |
 | `public/settings.js` | The equipment list for the Settings tab |
-| `public/folds.js` | The sections in Settings that open and close, for every look |
+| `public/folds.js` | The sections in Settings and the rooms on the Lights page that open and close, for every look |
+| `public/lights.js`, `public/lightorder.js`, `public/lightsview.js`, `public/lights.css` | The Lights page for every look: which lights are in which room, each person's own order, and drawing it. Home Assistant keeps the order with the person's account |
 | `public/map.js`, `public/mapview.js` | The floor plan in the Map tab: what belongs on it, and drawing it |
 | `public/camera.js`, `public/camturns.js` | A camera's live view, and whose turn it is to start one, because Google limits Nest cameras. Every look shares the count |
 | `public/maps.js` | Which maps the Map tab shows, the floor plan, the 3D map or both |

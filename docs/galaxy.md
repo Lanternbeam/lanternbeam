@@ -19,7 +19,7 @@ The first time, both sides fill the screen and you pick one. You can change it a
 
 - **The windows** of the base or the city, and of the small picture of the home, are lit for as large a share as your lights are. Turn on a lamp and another window lights up.
 - **Day or night** follows the sun at your home, and **the weather** follows your weather report in Home Assistant.
-- **The rim of the dish** on the base, or **the red blade** on the tower, shows that the assistant listens, thinks or speaks. It is dark while Home Assistant can't be reached.
+- **The rim of the dish** on the base, or **the red blade** on the tower, shows that the assistant thinks or speaks. It is dark while Home Assistant can't be reached.
 
 ## Where things are
 

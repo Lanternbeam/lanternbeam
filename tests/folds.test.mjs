@@ -10,6 +10,6 @@ test('sections start closed, and anything unreadable counts as closed', () => {
 })
 test('opening and closing is remembered once for each section', () => {
   assert.deepEqual(withFold(['a', 'b'], 'a', true), ['b', 'a']); assert.deepEqual(withFold(['a', 'b'], 'a', false), ['b']); assert.deepEqual(withFold([], 'a', false), [])
-  assert.equal(withFold(Array.from({ length: 80 }, (_, i) => String(i)), 'x', true).length, 60)
+  assert.equal(withFold(Array.from({ length: 300 }, (_, i) => String(i)), 'x', true).length, 200)
 })
 test('a count reads well', () => { assert.equal(many(1, 'link'), '1 link'); assert.equal(many(0, 'link'), '0 links'); assert.equal(many(2, 'side of the bed', 'sides of the bed'), '2 sides of the bed') })

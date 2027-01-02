@@ -21,7 +21,7 @@ body { background: radial-gradient(ellipse 75% 80% at 50% 30%, transparent, var(
 .panel::before { inset: 5px; height: auto; border: 1px solid #8a623055; border-radius: 3px; background: none; pointer-events: none }
 .panel h2, .sheet h3, .voice h1, .brand b, .sheet h1, .station-top h1, .one-room > h2, .signin h1 { font-family: var(--title); font-weight: 400; letter-spacing: .02em }
 .panel h2 { font-size: 23px; line-height: 1.1 } .panel h2 .icon { stroke-width: 1.7 } .panel h2 > span:first-of-type { white-space: nowrap }
-.plain { font: 400 15px/1.2 Almendra, serif; letter-spacing: 0; color: var(--soft) } h1 .plain { font-size: 18px; margin-left: 12px } .panel h2 .plain { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
+.unfold small { font-family: Almendra, serif } .plain { font: 400 15px/1.2 Almendra, serif; letter-spacing: 0; color: var(--soft) } h1 .plain { font-size: 18px; margin-left: 12px } .panel h2 .plain { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
 .panel .big-now { color: var(--ice) } .big-now { text-shadow: none; color: var(--ice); font-weight: 600 } .big-now.small { font-size: 34px } .big-now[data-tone=warn] { color: var(--warn) }
 .sheet h1, .station-top h1 { font-size: 34px } .sheet h3 { font-size: 22px } .one-room > h2 { font-size: 27px } .period h3 { font-size: 22px }
 

@@ -12,7 +12,7 @@ Press **Wizard** above the username when you sign in, or later in **Settings** u
 
 - **The windows** of the castle and of the small house are lit for as large a share as your lights are. Turn on a lamp and another window lights up.
 - **Day or night** follows the sun at your home, and **the weather** follows your weather report in Home Assistant.
-- **The candles** burn low while Home Assistant can't be reached. A wand light and sparks show that the assistant listens, thinks or speaks.
+- **The candles** burn low while Home Assistant can't be reached. A wand light and sparks show that the assistant thinks or speaks.
 
 ## Where things are
 

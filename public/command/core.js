@@ -1,4 +1,4 @@
-// The core in the middle: a figure of light inside a globe. It shows what the assistant is really doing, and moves with the sound of the microphone.
+// The core in the middle: a figure of light inside a globe. It shows what the assistant is really doing.
 const TAU = Math.PI * 2
 const LOOK = { idle: [.16, .28, 192], listening: [.42, .75, 188], thinking: [1.5, .55, 205], speaking: [.5, .8, 186], error: [.1, .35, 36], off: [.05, .12, 205] }
 
