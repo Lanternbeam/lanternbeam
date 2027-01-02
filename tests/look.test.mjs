@@ -97,3 +97,10 @@ test('the colors people set in the custom folder lead in the first look', async 
   const page = await readFile(new URL('../public/index.html', import.meta.url), 'utf8'), css = await readFile(new URL('../public/lantern/lantern.css', import.meta.url), 'utf8')
   assert.ok(page.indexOf('/custom/custom.css') > page.indexOf('/lantern/lantern.css'), 'their file comes last'); for (const name of ['--teal', '--navy', '--panel']) assert.match(css, new RegExp(`var\\(${name}\\)`))
 })
+
+test('the Themes widget offers the looks of this page, or the choice from the custom folder', async () => {
+  const { themesFrom } = await import('../public/look.js'), looks = [['original', 'Lanternbeam'], ['wizard', 'Wizard']]
+  assert.deepEqual(themesFrom(null, 'wizard', looks).list, looks); assert.equal(themesFrom(null, 'wizard', looks).now, 'wizard')
+  const pick = () => {}, own = themesFrom({ themes: { now: 'a', list: [['a', ' One '], ['b', 'Two'], ['c'], 'd'], pick } }, 'original', looks); assert.deepEqual(own, { now: 'a', list: [['a', 'One'], ['b', 'Two']], pick })
+  assert.deepEqual(themesFrom({ themes: { list: [['a', 'One']] } }, 'original', looks).list, looks)
+})

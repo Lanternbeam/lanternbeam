@@ -2,6 +2,13 @@
 
 Numbered versions start with 1.0.0. Before that, Lanternbeam was one family's private page, changed several times a day and without version numbers, so those changes are listed by date.
 
+## 1.9.1, January 2, 2027
+
+- Each theme can have widgets of its own. At first every theme has the same ones. Turn on Own widgets in Settings, under Dashboard, and what you change there is only for the theme you are in. Turn it off to go back to the same widgets everywhere.
+- Other widgets at night, in the same place in Settings. They show from sunset to sunrise, as Home Assistant's Sun says, and the dashboard changes by itself. This works for all themes together, or for one that has widgets of its own
+- A new widget, Themes, with a button for each theme, so you can change how the page looks from the dashboard
+- Quick access has at most four buttons. If you chose more, the first four stay
+
 ## 1.9.0, January 2, 2027
 
 - The dashboard is yours to arrange, in every look. Press Widgets on its picture, or open Dashboard in Settings: drag each widget by its dots to the left, the middle or the right, or use its buttons, and take away what you don't need. Home & Security, the picture with the commands, the header and the tabs stay where they are

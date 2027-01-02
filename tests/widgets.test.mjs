@@ -60,16 +60,20 @@ test('the choice is kept with the account, and a refusal brings the old one back
 test('Quick access opens the usual pages until someone chooses, in the order they chose', () => {
   const tabs = id => ['devices', 'lights', 'security', 'insights', 'solar', 'settings'].includes(id)
   assert.deepEqual(quickTabs(null, () => true), ['devices', 'lights', 'security', 'map']); assert.deepEqual(quickTabs(null, tabs), ['devices', 'lights', 'security', 'insights'])
-  let v = pressTab(null, whole(null, all), 'solar', tabs); assert.deepEqual(quickTabs(v, tabs), ['devices', 'lights', 'security', 'insights', 'solar'])
-  v = tidy(pressTab(v, v, 'devices', tabs)); assert.deepEqual(quickTabs(v, tabs), ['lights', 'security', 'insights', 'solar'])
+  let v = pressTab(null, whole(null, all), 'devices', tabs); assert.deepEqual(quickTabs(v, tabs), ['lights', 'security', 'insights'])
+  v = tidy(pressTab(v, v, 'solar', tabs)); assert.deepEqual(quickTabs(v, tabs), ['lights', 'security', 'insights', 'solar'])
   assert.deepEqual(put(whole(v, all), 'clock', 'left').quick, v.quick); assert.deepEqual(step(whole(v, all), 'climate', -1, all).quick, v.quick)
 })
-test('a page that one look lacks keeps its place, one button always stays, and eight fit', () => {
+test('a page that one look lacks keeps its place, one button always stays, and four fit', () => {
   const full = { quick: ['temps', 'solar'] }, here = id => id !== 'temps'
   assert.deepEqual(quickTabs(full, here), ['solar']); assert.equal(pressTab(full, full, 'solar', here), full)
   assert.deepEqual(pressTab(full, full, 'lights', here).quick, ['solar', 'lights', 'temps']); assert.deepEqual(quickTabs({ quick: ['temps'] }, here), ['devices', 'lights', 'security', 'map'])
-  const eight = { quick: [...'abcdefgh'] }; assert.equal(pressTab(eight, eight, 'i', all), eight)
+  const four = { quick: [...'abcd'] }; assert.equal(pressTab(four, four, 'e', all), four); assert.deepEqual(quickTabs({ quick: [...'abcdef'] }, all), [...'abcd'])
   assert.deepEqual(tidy({ quick: ['solar', 'solar', 4, '<b>'] }).quick, ['solar'])
+})
+
+test('a widget that only some looks have waits in Settings once someone chose, and stands in its usual place before', () => {
+  const list = [...WIDGETS, { id: 'network', at: 'right', some: true }]; assert.ok(shown(null, all, list).right.includes('network')); assert.ok(whole(whole(null, all), all, list).off.includes('network'))
 })
 
 test('a column holds what fits the height of the screen, drawn smaller when it must, and never more', () => {
@@ -78,10 +82,9 @@ test('a column holds what fits the height of the screen, drawn smaller when it m
   const little = fit('right', ids, 500); assert.deepEqual(little, { small: true, ids: ids.slice(0, 4), out: ['energy'] }); assert.deepEqual(fit('left', ids, 200).ids, [])
   assert.deepEqual(fit('right', WIDGETS.map(w => w.id), null).out, [])
   for (const w of WIDGETS) { const [roomy, small] = tallOf(w.id); assert.ok(roomy >= small && small > 60, w.id) }
-  assert.ok(tallOf('quick', 5)[1] > tallOf('quick', 4)[1])
 })
 test('a change that makes a side too long is named, one that makes it shorter is not', () => {
   const at = { left: ['security'], middle: ['quick'], right: ['weather', 'climate', 'ai', 'studio', 'energy'] }, more = { ...at, right: [...at.right, 'clock'] }
-  assert.equal(tooLong(at, more, 620, 4, 4), 'right'); assert.equal(tooLong(at, more, null, 4, 4), ''); assert.equal(tooLong(more, at, 400, 4, 4), ''); assert.equal(tooLong(at, more, 1000, 4, 4), '')
-  assert.equal(tooLong(at, { ...at, left: ['security', 'bulbs', 'todo'] }, 620, 4, 4), 'left'); assert.equal(tooLong(at, at, 460, 4, 6), 'middle')
+  assert.equal(tooLong(at, more, 620), 'right'); assert.equal(tooLong(at, more, null), ''); assert.equal(tooLong(more, at, 400), ''); assert.equal(tooLong(at, more, 1000), '')
+  assert.equal(tooLong(at, { ...at, left: ['security', 'bulbs', 'todo'] }, 620), 'left')
 })

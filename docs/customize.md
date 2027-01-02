@@ -145,6 +145,16 @@ If JARVIS is left out and you don't mention Galaxy, it is left out as well.
 
 Your own tabs and colors are for Lanternbeam, the first look. JARVIS, Wizard and Galaxy don't show them. Your widgets and cards are in every look.
 
+The **Themes** widget has a button for each look above. If your page has another choice of its own, say so here:
+
+```js
+export const themes = {
+  now: 'original',
+  list: [['original', 'Lanternbeam'], ['mine', 'My page']],
+  pick: id => { location.href = id === 'mine' ? 'https://example.com/' : '/' },
+}
+```
+
 ## What `home` offers
 
 These stay the same from version to version.

@@ -4,7 +4,7 @@ import { ERR_INVALID_AUTH } from '/vendor/haws/errors.js'
 import { currentLogin, forget, signIn, sitePost } from '/auth.js'
 import { visitRecorder } from '/activity.js'
 import { cardsOf, drawn as own, homeFor, startOf, tabsOf } from '/custom.js'
-import { address, isUsual, lookButtons, looksFrom, nameOf, pick } from '/look.js'
+import { address, isUsual, lookButtons, looksFrom, nameOf, pick, themesFrom } from '/look.js'
 import { live } from '/command/live.js'
 import { cameraView, leftCameras, restartCameras, tickCameras } from '/command/cams.js'
 import { card, deviceRow, extra, picks, reading, toggle } from '/command/controls.js'
@@ -32,8 +32,9 @@ import { byFloor, cardOf } from '/lights.js'
 import { houseSwitch, lightsPage as drawLights, openOrder, roomDevices, roomScenes } from '/lightsview.js'
 import { period } from '/periods.js'
 import { keeper } from '/keep.js'
-import { fit, quickTabs, setOwn, tallOf, KEY as PLACED, shown, tidy, WIDGETS } from '/widgets.js'
-import { cardEntry, dropOwn, isShared, keepOwn, KEY as OWN, MOST_OWN, ownEntries, swapped, thingsFor, tidyOwn, widgetsOf } from '/ownwidgets.js'
+import { hasNight, hasOwn, idsIn, keepLayout, layoutOf, setNight, setOwn as setTheme, sunNow, swapped, tidyAll } from '/layouts.js'
+import { fit, quickTabs, setOwn, tallOf, KEY as PLACED, shown, WIDGETS } from '/widgets.js'
+import { cardEntry, dropOwn, isShared, keepOwn, KEY as OWN, MOST_OWN, ownEntries, thingsFor, tidyOwn, widgetsOf } from '/ownwidgets.js'
 import { makeWidget } from '/makewidget.js'
 import { drawParts } from '/command/own.js'
 import { DRAW, HERE } from '/command/widgets.js'
@@ -95,7 +96,7 @@ async function control(id, c, service, data = {}) {
 }
 // What the other files see of all this. See live.js.
 Object.defineProperties(live, Object.fromEntries(Object.entries({ states: () => states, reg: () => reg, kit: () => kit, me: () => me, viewOnly: () => viewOnly, online: () => online, go: () => go, auth: () => auth, conn: () => conn, looks: () => looks, begin: () => begin }).map(([k, get]) => [k, { get }])))
-Object.assign(live, { send, calm: () => choices.calm, control, sure, notice, moved, swung, settings: withDefaults(), settingsFailed: false, allowed: undefined, map: undefined, mapFailed: false, house: null, onPaint: f => painters.push(f), paint: () => paint(), build: keep => build(keep), loadAllowed, rooms: () => m.buildRooms(states, reg, new Set([...kit.stations.map(s => s.plug?.device), kit.fridge?.device].filter(Boolean)), live.settings.off) })
+Object.assign(live, { send, calm: () => choices.calm, control, sure, notice, moved, swung, settings: withDefaults(), settingsFailed: false, themes: themesFrom(null, skin.id, looks), allowed: undefined, map: undefined, mapFailed: false, house: null, onPaint: f => painters.push(f), paint: () => paint(), build: keep => build(keep), loadAllowed, rooms: () => m.buildRooms(states, reg, new Set([...kit.stations.map(s => s.plug?.device), kit.fridge?.device].filter(Boolean)), live.settings.off) })
 
 // ---- The assistant ----
 const talk = { state: 'idle', said: '', reply: '', job: null, conversation: null, typing: false, turn: 0 }
@@ -148,8 +149,10 @@ const tone = (node, t) => { node.dataset.tone = t }
 const power = w => w === null ? 'No reading' : w >= 1000 ? `${(w / 1000).toFixed(2)} kW` : `${Math.round(w)} W`
 
 // The widgets, and where this person put them. Home Assistant keeps it with their account.
-const places = keeper(PLACED, tidy), made = keeper(OWN, tidyOwn), SAVING = { 'not loaded': 'Your widgets could not be loaded, so nothing was changed. Refresh the page to try again.', 'not saved': 'That was not saved. Try again.' }
+const places = keeper(PLACED, tidyAll), made = keeper(OWN, tidyOwn), SAVING = { 'not loaded': 'Your widgets could not be loaded, so nothing was changed. Refresh the page to try again.', 'not saved': 'That was not saved. Try again.' }
 let coded = []
+// The sun of Home Assistant decides between day and night, also for someone who doesn't see it among the devices.
+const sunHere = () => sunNow(all['sun.sun']), isNight = () => !!sunHere()?.night, layoutNow = () => layoutOf(places.now(), skin.id, isNight())
 // Widgets from the custom folder and those someone made join the list before a page is drawn. A card from before there were widgets has its name in its own heading, so it is drawn once to read that.
 function ownWidgets() {
   if (cards.length && Object.keys(states).length) { const had = painters; painters = []; coded.push(...cards.map((draw, i) => cardEntry(draw, i, own(draw, customHome(), () => '').map(n => n.matches?.('h2') ? n : n.querySelector?.('h2')).find(Boolean)?.textContent))); painters = had; cards = [] }
@@ -161,7 +164,7 @@ function drawOwn(w) {
   const node = whole || panel(w.id, w.name, w.icon, w.draw ? el('div', { className: 'own-body' }, parts) : parts); node.classList.add(w.id, 'own-widget'); if (whole) { const body = el('div', { className: 'own-body' }, [...whole.childNodes].filter(n => n.nodeName !== 'H2')); whole.append(body) } return node
 }
 // Those shared with everyone are kept with the other choices for everyone, which only an administrator can change.
-const shared = () => tidyOwn(live.settings.widgets, 'home') || [], ownOf = id => [...made.now() || [], ...shared()].find(w => w.id === id), placed = () => Object.values(places.now() || {}).flat()
+const shared = () => tidyOwn(live.settings.widgets, 'home') || [], ownOf = id => [...made.now() || [], ...shared()].find(w => w.id === id), placed = () => idsIn(places.now())
 const keepIn = async (home, list) => home ? await saveSettings({ widgets: list || [] }) ? '' : 'not saved' : made.set(conn, list)
 const ownPlace = {
   boss: () => !!me?.is_admin && !viewOnly,
@@ -187,10 +190,16 @@ const quickable = () => TABS.filter(([to]) => to !== 'dash' && has(to)).map(([to
 // How high the dashboard is. It scrolls on a phone and on a tablet standing up, as in styles.css, and then there is no limit.
 const scrolls = matchMedia('(orientation: portrait), (max-width: 900px), (max-height: 560px)'), dashRoom = () => scrolls.matches || !frame.main ? null : frame.main.clientHeight - 24
 // Each column with what fits in it on this screen.
-function columns() { const layout = places.now(), at = shown(layout, widgetHere), buttons = quickTabs(layout, id => quickable().some(t => t[0] === id)).length; return Object.fromEntries(Object.keys(at).map(p => [p, fit(p, at[p], dashRoom(), buttons)])) }
+function columns() { const at = shown(layoutNow(), widgetHere); return Object.fromEntries(Object.keys(at).map(p => [p, fit(p, at[p], dashRoom())])) }
 const fitKey = () => JSON.stringify([scrolls.matches, columns()]); let fitted = ''
 addEventListener('resize', () => { if (page === 'dash' && kit && frame.main?.isConnected && !talk.typing && fitKey() !== fitted) build(true) })
-const placing = { own: ownPlace, el, icon, tabs: quickable, room: dashRoom, titled, here: widgetHere, now: places.now, sure, keep: next => { places.set(conn, next).then(trouble => { if (!trouble) return; build(true); notice(trouble === 'not loaded' ? 'Your dashboard could not be loaded, so nothing was changed. Refresh the page to try again.' : 'That was not saved. Try again.') }); build(true) } }
+const placing = { own: ownPlace, el, icon, tabs: quickable, room: dashRoom, titled, here: widgetHere, now: () => layoutOf(places.now(), skin.id, partNow() === 'night'), sure, keep: next => keepAll(keepLayout(places.now(), skin.id, partNow() === 'night', next)), sets: {
+  theme: () => name, alone: () => live.themes.list.length < 2, own: () => hasOwn(places.now(), skin.id), setOwn: on => keepAll(setTheme(places.now(), skin.id, on)), night: () => hasNight(places.now(), skin.id), setNight: on => { part = on ? 'night' : null; keepAll(setNight(places.now(), skin.id, on)) },
+  part: () => partNow(), show: now => { part = now; build(true) }, sun: sunHere, flip: (words, on, press, off) => { const t = toggle(words, press); t.paint(on); t.node.disabled = !!off; return t.node } } }
+// Which of day and night is arranged in Settings: the one it is now, until someone presses the other.
+let part = null
+const partNow = () => placing.sets.night() ? part ?? (isNight() ? 'night' : 'day') : 'day'
+function keepAll(next) { places.set(conn, next).then(trouble => { if (!trouble) return; build(true); notice(trouble === 'not loaded' ? 'Your dashboard could not be loaded, so nothing was changed. Refresh the page to try again.' : 'That was not saved. Try again.') }); build(true) }
 function toPlacing() { setFold('widgets', true); go('settings'); document.getElementById('widgets')?.scrollIntoView() }
 
 function dashPage() {
@@ -237,7 +246,7 @@ function dashPage() {
   }
   let had = ''
   painters.push(() => { const list = h.attention(kit, states).slice(0, 2), key = JSON.stringify(list); if (key === had) return; had = key; alerts.replaceChildren(...list.map(a => el('button', { textContent: a.text, onclick: () => go(a.go) }))) })
-  const open = quickable(), quick = quickTabs(places.now(), id => open.some(t => t[0] === id)).map(id => open.find(t => t[0] === id))
+  const open = quickable(), quick = quickTabs(layoutNow(), id => open.some(t => t[0] === id)).map(id => open.find(t => t[0] === id))
   const arrange = el('button', { type: 'button', className: 'arrange-me', onclick: toPlacing, 'aria-label': 'Choose and place the widgets' }, icon('layout-grid'), el('span', { textContent: 'Widgets' }))
   queueMicrotask(() => { core = skin.drawCore(globe); wave = skin.drawWave(strip); sceneNow(); core.calm(choices.calm); wave.calm(choices.calm); core.set(online ? talk.state : 'off'); wave.set(talk.state) })
 
@@ -264,8 +273,8 @@ function dashPage() {
   let line = null
   painters.push(() => { const e = h.energyNow(kit, states); say(made.value, kw(e?.made)); say(used.value, kw(e?.home)); if (line !== solarLine) { line = solarLine; chart.draw(solarLine) } })
   // Each widget where this person put it, or in its usual place.
-  const fits = columns(), long = Object.keys(fits).filter(p => fits[p].out.length), col = place => `col ${place}${fits[place].small ? ' small' : ''}`; fitted = fitKey()
-  const list = place => fits[place].ids.map(id => { const w = WIDGETS.find(w => w.id === id), node = w.own ? drawOwn(w) : panel(id, w.name, w.icon, ...[(inPanel[id] || DRAW[id])()].flat()); node.style.setProperty('--tall', `${tallOf(id, quick.length)[+fits[place].small]}px`); return node })
+  const fits = columns(), long = Object.keys(fits).filter(p => fits[p].out.length), col = place => `col ${place}${fits[place].small ? ' small' : ''}`; fitted = fitKey(); drawnDark = isNight()
+  const list = place => fits[place].ids.map(id => { const w = WIDGETS.find(w => w.id === id), node = w.own ? drawOwn(w) : panel(id, w.name, w.icon, ...[(inPanel[id] || DRAW[id])()].flat()); node.style.setProperty('--tall', `${tallOf(id)[+fits[place].small]}px`); return node })
   const noRoom = long.length ? el('button', { type: 'button', className: 'no-room', onclick: toPlacing, textContent: `Too long for this screen: ${long.map((p, i) => `${p === 'middle' ? p : p + ' side'} (${fits[p].out.length}${i ? '' : fits[p].out.length === 1 ? ' widget' : ' widgets'} not shown)`).join(', ')}` }) : ''
   const left = el('div', { className: col('left') }, home, list('left')), right = el('div', { className: col('right') }, list('right'))
   const middle = el('div', { className: col('middle') }, el('div', { className: 'stage' }, globe, alerts, noRoom, arrange), el('div', { className: 'voice' }, el('h1', { textContent: skin.heading || name }), said, reply, strip, row, form), list('middle'))
@@ -407,7 +416,10 @@ function build(keep = false) {
 }
 // A painter may add painters of its own while it runs, so only those that were there are run.
 const paint = () => { for (const p of [...painters]) p(); tickCameras() }
-function refresh() { states = ahead(all, pressed); if (viewOnly) [states, reg] = withoutHidden(states, allReg, live.allowed === undefined ? [] : live.allowed === false ? [] : live.allowed); else reg = allReg; outline() === shape ? paint() : build(true) }
+function refresh() { states = ahead(all, pressed); if (viewOnly) [states, reg] = withoutHidden(states, allReg, live.allowed === undefined ? [] : live.allowed === false ? [] : live.allowed); else reg = allReg; outline() === shape && !turned() ? paint() : build(true) }
+// The sun rose or set, and this person has other widgets then. Someone who is typing finishes first.
+let drawnDark = false
+const turned = () => page === 'dash' && !talk.typing && hasNight(places.now(), skin.id) && isNight() !== drawnDark
 function tick() { if (frame.clock) say(frame.clock, new Date().toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) }
 function setOnline(yes) { online = yes; say(frame.link, yes ? 'Live' : 'Reconnecting'); tone(frame.link, yes ? 'ok' : 'warn'); document.body.classList.toggle('stale', !yes); if (talk.state === 'idle') core?.set(yes ? 'idle' : 'off') }
 
@@ -455,7 +467,7 @@ async function loadSolar() {
 async function loadMotion() { const sensors = dash.buildMotion(states, reg); if (sensors.length) try { dash.readMotion(moved, await conn.sendMessagePromise(dash.motionRequest(sensors))); paint() } catch { /* motion from now on still counts */ } }
 
 async function start() {
-  const mine = await import('/custom/custom.js').catch(e => { if (skin.own) { setTimeout(() => { throw e }); notice('The custom folder has a mistake in it, so your own tabs are not shown.') } return null }); looks = looksFrom(mine); name = nameOf(looks, skin.id); begin = startOf(mine); addOwn(mine)
+  const mine = await import('/custom/custom.js').catch(e => { if (skin.own) { setTimeout(() => { throw e }); notice('The custom folder has a mistake in it, so your own tabs are not shown.') } return null }); looks = looksFrom(mine); name = nameOf(looks, skin.id); live.themes = themesFrom(mine, skin.id, looks); begin = startOf(mine); addOwn(mine)
   if (!name) return pick('original', location.hash);
   skin.begin?.({ choices, choose, notice }); auth = currentLogin(); if (!auth) return signInPage()
   openLogo()

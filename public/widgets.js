@@ -1,18 +1,19 @@
 // The widgets of the dashboard, and where someone put them. The picture with the commands and Home & Security always stay, so they aren't in the list. No network or page access, so it can be tested alone.
 
-// Where Home Assistant keeps it, with the account of the person, so it is the same on each of their devices and in every look.
+// Where Home Assistant keeps it, with the account of the person, so it is the same on each of their devices. layouts.js says which one counts in this look and at this hour.
 export const KEY = 'lanternbeam-dashboard'
 export const PLACES = [['left', 'Left'], ['middle', 'Middle'], ['right', 'Right']]
 // at: where it stands until someone chooses; without one it waits in Settings. to: where it goes when it is added. needs: what is missing when a home doesn't have it. tall: the pixels it takes at least, and when its column is drawn smaller to make everything fit. The order here is the usual order.
 export const WIDGETS = [
   { id: 'today', tall: [124, 108], name: 'Today', icon: 'calendar', at: 'left', about: 'What is on the calendar today.', needs: 'The calendar is off. An administrator turns it on here in Settings.' },
   { id: 'security', tall: [164, 120], name: 'Security', icon: 'shield-check', at: 'left', about: 'The door lock and the last motion.' },
-  { id: 'quick', name: 'Quick access', icon: 'layout-grid', at: 'middle', about: 'Buttons to the pages you use most.' },
+  { id: 'quick', tall: [128, 96], name: 'Quick access', icon: 'layout-grid', at: 'middle', about: 'Buttons to the pages you use most.' },
   { id: 'weather', tall: [136, 96], name: 'Weather', icon: 'cloud', at: 'right', about: 'The weather now.' },
   { id: 'climate', tall: [122, 100], name: 'Climate', icon: 'thermometer', at: 'right', about: 'Inside, outside and humidity.' },
   { id: 'ai', tall: [122, 98], name: 'Power at the plugs', icon: 'plug', at: 'right', about: 'The plugs that use the most power.', needs: 'Needs a smart plug that measures power.' },
   { id: 'studio', tall: [164, 126], name: 'Bambu Lab', icon: 'box', at: 'right', about: 'What each printer is doing.', needs: 'Needs a Bambu Lab printer in Home Assistant.' },
   { id: 'energy', tall: [140, 112], name: 'Energy & Solar', icon: 'zap', at: 'right', about: 'Solar power today and what the home uses.', needs: 'Needs Enphase solar in Home Assistant.' },
+  { id: 'themes', tall: [128, 96], name: 'Themes', icon: 'palette', to: 'middle', about: 'Changes how this page looks, with one press.', needs: 'This page has only one theme.' },
   { id: 'recent', tall: [180, 120], name: 'Motion', icon: 'activity', to: 'right', about: 'Rooms where something moved in the last 15 minutes.' },
   { id: 'clock', tall: [128, 92], name: 'Clock', icon: 'clock', to: 'left', about: 'The time and the date, large enough to read from across the room.' },
   { id: 'forecast', tall: [164, 138], name: 'Forecast', icon: 'cloud-sun', to: 'right', about: 'The next five days.', needs: 'Needs a weather integration that gives a forecast.' },
@@ -23,9 +24,9 @@ export const WIDGETS = [
   { id: 'todo', tall: [180, 120], name: 'To-do lists', icon: 'list-checks', to: 'left', about: 'What is still open on your shopping and to-do lists. Press one when it is done.', needs: 'Needs a to-do list in Home Assistant.' },
   { id: 'night', tall: [128, 106], name: 'Last night’s sleep', icon: 'bed', to: 'left', about: 'Sleep score and hours for each side of the bed.', needs: 'Needs a Sleep Number bed in Home Assistant.' },
 ]
-// The buttons of Quick access until someone chooses: the first four of these that the home has. MOST is what fits in two rows.
-const QUICK = ['devices', 'lights', 'security', 'map', 'insights', 'settings'], FOUR = 4
-export const MOST = 8
+// The buttons of Quick access until someone chooses: the first four of these that the home has. MOST is what fits in one row.
+const QUICK = ['devices', 'lights', 'security', 'map', 'insights', 'settings']
+export const MOST = 4
 // For a page whose panels differ from these: names the list it uses instead. Called once, before the page is drawn.
 export function usual(list) { WIDGETS.splice(0, WIDGETS.length, ...list); tall.clear(); for (const w of list) tall.set(w.id, w.tall) }
 // Takes the widgets people added themselves into the list, in the place of those that were there before. See ownwidgets.js.
@@ -43,10 +44,10 @@ export function tidy(v) {
 }
 // The choice of buttons goes along with every move.
 const also = v => v?.quick ? { quick: v.quick } : {}
-// Every widget in its place, also those this home doesn't have. `here` says which it has. One that came with an update goes to its usual place, or waits in Settings. Recent motion fills a right column that would be short.
+// Every widget in its place, also those this home doesn't have. `here` says which it has. One that came with an update goes to its usual place, or waits in Settings, as one does that only some looks have (`some`). Recent motion fills a right column that would be short.
 export function whole(layout, here, list = WIDGETS) {
   const out = { ...Object.fromEntries(ALL.map(p => [p, [...layout?.[p] || []]])), ...also(layout) }, known = new Set(ALL.flatMap(p => out[p]))
-  for (const w of list) if (!known.has(w.id)) out[!layout && w.id === 'recent' && out.right.filter(here).length < SHORT ? 'right' : w.at || 'off'].push(w.id)
+  for (const w of list) if (!known.has(w.id)) out[!layout && w.id === 'recent' && out.right.filter(here).length < SHORT ? 'right' : layout && w.some ? 'off' : w.at || 'off'].push(w.id)
   return out
 }
 // What is on the page: known widgets that this home has.
@@ -66,7 +67,7 @@ export function step(all, id, by, here) {
 }
 
 // The pages that Quick access opens, in order. `here` says which tabs this look and this home have. Chosen ones that are missing here keep their place for another look.
-export function quickTabs(layout, here) { const mine = (layout?.quick || []).filter(here); return (mine.length ? mine : QUICK.filter(here).slice(0, FOUR)).slice(0, MOST) }
+export function quickTabs(layout, here) { const mine = (layout?.quick || []).filter(here); return (mine.length ? mine : QUICK.filter(here)).slice(0, MOST) }
 // Takes a page out, or adds it at the end. One always stays, because an empty widget can be removed instead, and there is room for MOST.
 export function pressTab(layout, all, id, here) {
   const now = quickTabs(layout, here), away = (layout?.quick || []).filter(x => !here(x)), on = now.includes(id)
@@ -75,19 +76,18 @@ export function pressTab(layout, all, id, here) {
 
 // ---- What fits ----
 // The dashboard never scrolls on a computer or a tablet on its side, so the height of the screen says how much a column can hold. What always stays there counts too. A phone scrolls: there the height is null and everything fits.
-const GAP = 12, STAYS = { left: [350, 310], middle: [400, 350], right: [0, 0] }, BUTTONS = [[128, 96], [214, 156]], tall = new Map(WIDGETS.map(w => [w.id, w.tall]))
-// Quick access gets a second row from five buttons on.
-export const tallOf = (id, buttons = FOUR) => id === 'quick' ? BUTTONS[buttons > FOUR ? 1 : 0] : tall.get(id)
-const need = (place, ids, small, buttons) => [STAYS[place][small], ...ids.map(id => tallOf(id, buttons)[small])].filter(Boolean).reduce((sum, h) => sum + h + GAP, -GAP)
+const GAP = 12, STAYS = { left: [350, 310], middle: [400, 350], right: [0, 0] }, tall = new Map(WIDGETS.map(w => [w.id, w.tall]))
+export const tallOf = id => tall.get(id)
+const need = (place, ids, small) => [STAYS[place][small], ...ids.map(id => tallOf(id)[small])].filter(Boolean).reduce((sum, h) => sum + h + GAP, -GAP)
 // Which widgets of a column are drawn, whether smaller, and which are left out because they no longer fit. The last ones go first.
-export function fit(place, ids, height, buttons) {
-  if (!height || need(place, ids, 0, buttons) <= height) return { small: false, ids, out: [] }
-  let n = ids.length; while (n && need(place, ids.slice(0, n), 1, buttons) > height) n--
+export function fit(place, ids, height) {
+  if (!height || need(place, ids, 0) <= height) return { small: false, ids, out: [] }
+  let n = ids.length; while (n && need(place, ids.slice(0, n), 1) > height) n--
   return { small: true, ids: ids.slice(0, n), out: ids.slice(n) }
 }
 // The column that a change makes too long, or ''. One that was too long already may become shorter.
-export function tooLong(was, next, height, buttonsWas, buttons) {
-  return height && PLACES.map(([p]) => p).find(p => { const now = need(p, next[p], 1, buttons); return now > height && now > need(p, was[p], 1, buttonsWas) }) || ''
+export function tooLong(was, next, height) {
+  return height && PLACES.map(([p]) => p).find(p => { const now = need(p, next[p], 1); return now > height && now > need(p, was[p], 1) }) || ''
 }
 export const sideName = place => place === 'middle' ? 'The middle' : `The ${place} side`
 
