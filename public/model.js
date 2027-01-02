@@ -158,8 +158,8 @@ function index(reg) {
 }
 
 export function buildRooms(states, reg, elsewhere = new Set(), off = []) {
-  const { entities, devices } = index(reg), rooms = new Map(reg.areas.map(a => [a.area_id, { id: a.area_id, name: a.name, controls: [], scenes: [], readings: [], more: [], cameras: [] }]))
-  const none = { id: '', name: 'Not in a room', controls: [], scenes: [], readings: [], more: [], cameras: [] }
+  const { entities, devices } = index(reg), lamps = lightSwitches(states, reg), rooms = new Map(reg.areas.map(a => [a.area_id, { id: a.area_id, name: a.name, lamps, controls: [], scenes: [], readings: [], more: [], cameras: [] }]))
+  const none = { id: '', name: 'Not in a room', lamps, controls: [], scenes: [], readings: [], more: [], cameras: [] }
   for (const [id, state] of Object.entries(states)) {
     const entry = entities.get(id), device = devices.get(entry?.device_id), domain = domainOf(id)
     if (entry && (entry.hidden_by || entry.entity_category) || hasOwnPage(entry, device, off) || elsewhere.has(entry?.device_id)) continue
@@ -175,9 +175,27 @@ export function buildRooms(states, reg, elsewhere = new Set(), off = []) {
   return list
 }
 
+// A wall switch that works a lamp is a switch to Home Assistant, which can't know what hangs on it. Its name or its icon says so. A plug with a meter feeds equipment, and a printer's plug must not go off with the lights, so those stay switches.
+const LIT = /\b(lights?|lamps?|chandeliers?|sconces?)\b/i, NOT_LIT = /\b(sensors?|motion|modes?|alarms?|automations?|schedules?|sync|effects?|status|indicators?|power|printers?)\b/i, LIT_ICON = /^mdi:.*(light|lamp|chandelier|sconce)/, NOT_LIT_ICON = /lightning|highlight|flashlight|lighthouse|light-switch|traffic|alarm|-off-outline$/
+const METERS = ['power', 'energy']
+export function lightSwitches(states, reg) {
+  const { entities, devices } = index(reg), metered = new Set(reg.entities.filter(e => e.device_id && METERS.includes(states[e.entity_id]?.attributes.device_class)).map(e => e.device_id)), out = new Set()
+  for (const [id, state] of Object.entries(states)) {
+    if (domainOf(id) !== 'switch') continue
+    const entry = entities.get(id), icon = state.attributes.icon || entry?.icon || ''
+    if (entry && (entry.hidden_by || entry.entity_category || entry.platform === 'unifi') || state.attributes.device_class === 'outlet' || metered.has(entry?.device_id) || isBambu(devices.get(entry?.device_id))) continue
+    if (LIT_ICON.test(icon) && !NOT_LIT_ICON.test(icon) || LIT.test(nameOf(state)) && !NOT_LIT.test(nameOf(state))) out.add(id)
+  }
+  return out
+}
+// A light's own service does nothing to a switch, so a list that has one goes through the service for everything.
+export const lightDomain = ids => [ids].flat().every(id => domainOf(id) === 'light') ? 'light' : 'homeassistant'
+
 // A light that stands for others, such as a Hue room or zone. Counting it would count its lights twice, and "Lights off" on it could reach other rooms.
 export const isGroup = (state, states) => Array.isArray(state?.attributes.entity_id) && state.attributes.entity_id.some(id => states[id])
-export const litLights = (room, states) => room.controls.filter(id => domainOf(id) === 'light' && states[id]?.state === 'on' && !isGroup(states[id], states))
+// `lamps` are the switches of the home that work a light.
+export const isLight = (room, id) => domainOf(id) === 'light' || !!room.lamps?.has(id)
+export const litLights = (room, states) => room.controls.filter(id => isLight(room, id) && states[id]?.state === 'on' && !isGroup(states[id], states))
 
 export function roomSummary(room, states) {
   const count = test => room.controls.filter(id => states[id] && test(states[id], domainOf(id))).length, out = []

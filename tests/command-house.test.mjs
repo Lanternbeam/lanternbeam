@@ -6,7 +6,7 @@ import { registry, states as S } from './practice/home.mjs'
 const reg = { areas: registry.area, devices: registry.device, entities: registry.entity, floors: registry.floor, unit: '°F' }, copy = () => structuredClone(S), kit = h.survey(S, reg)
 
 test('the panels show what the home says', () => {
-  assert.deepEqual(h.lightsNow(kit, S), { on: 5, known: 9, count: 9 }); assert.equal(h.locksNow(kit, S).open.length, 0); assert.equal(h.doorsNow(kit, S).count, 3)
+  assert.deepEqual(h.lightsNow(kit, S), { on: 6, known: 10, count: 10 }); assert.equal(h.locksNow(kit, S).open.length, 0); assert.equal(h.doorsNow(kit, S).count, 3)
   const c = h.climateNow(kit, S, '°F'); assert.equal(c.kind, 'rooms'); assert.equal(c.rooms, 4, 'the outdoor sensor is left out'); assert.ok(c.temp.value > 70 && c.temp.value < 75)
   const e = h.energyNow(kit, S); assert.equal(e.made.toFixed(1), '5.8'); assert.equal(e.home.toFixed(1), '3.1')
   assert.deepEqual(h.printersNow(kit, S).map(p => [p.name, p.active, p.progress]), [['A1', true, 45], ['H2D', true, 78], ['P1P', false, 0]])

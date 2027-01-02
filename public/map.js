@@ -1,6 +1,6 @@
 // The map of the home: which devices belong on it, where they sit and what they say. No network or page access, so it can be tested alone.
 // Every place is a part of the plan's width and height, from 0 to 1. A room is one or more rectangles.
-import { controlsFor, domainOf, isDown, isGroup, nameOf, printerView } from './model.js'
+import { controlsFor, domainOf, isDown, isGroup, isLight, nameOf, printerView } from './model.js'
 import { fridgeNow } from './fridge.js'
 
 export const EMPTY = { floors: [], show: {} }
@@ -14,7 +14,7 @@ export function thingsIn(room, states, reg, kit) {
   const deviceOf = new Map(reg.entities.map(e => [e.entity_id, e.device_id])), switches = new Map(), out = []
   for (const id of room.controls) if (KINDS[domainOf(id)] === 'switch') switches.set(deviceOf.get(id), (switches.get(deviceOf.get(id)) || 0) + 1)
   for (const id of room.controls) {
-    const kind = KINDS[domainOf(id)]
+    const kind = isLight(room, id) ? 'light' : KINDS[domainOf(id)]
     if (!kind) continue
     const lone = kind !== 'switch' || !deviceOf.get(id) || switches.get(deviceOf.get(id)) === 1
     out.push({ id, kind, name: nameOf(states[id]), usual: lone && !(kind === 'light' && isGroup(states[id], states)) })

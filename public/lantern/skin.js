@@ -17,7 +17,7 @@ export default {
   id: 'original', plan: true, extras: true, own: true, titles: {}, drawCore, drawWave: canvas => drawWaveFor('accord', canvas), calm: 'Keeps the beam still. Saves battery on a tablet.',
   // Pages that had another name here before 1.8.0.
   was: { rooms: 'devices' },
-  tabs: [['dash', 'Home', 'lighthouse'], ['map', 'Map', 'map'], ['calendar', 'Calendar', 'calendar'], ['security', 'Security', 'shield-check'], ['devices', 'Devices', 'layers'], ['solar', 'Solar', 'solar-panel'], ['printers', 'Bambu', 'printer'], ['bed', 'Sleep', 'bed'], ['temps', 'Temperature', 'thermometer'], ['people', 'People', 'users'], ['insights', 'Insights', 'chart-column'], ['settings', 'Settings', 'settings']],
+  tabs: [['dash', 'Home', 'lighthouse'], ['map', 'Map', 'map'], ['calendar', 'Calendar', 'calendar'], ['security', 'Security', 'shield-check'], ['lights', 'Lights', 'lightbulb'], ['devices', 'Devices', 'layers'], ['solar', 'Solar', 'solar-panel'], ['printers', 'Bambu', 'printer'], ['bed', 'Sleep', 'bed'], ['temps', 'Temperature', 'thermometer'], ['people', 'People', 'users'], ['insights', 'Insights', 'chart-column'], ['settings', 'Settings', 'settings']],
   art(name, alt = '') {
     if (name === 'house') return grounds(alt, scene('cottage', [.5, .1], { folder: FOLDER, apart: true }))
     return THINGS.includes(name) ? Object.assign(document.createElement('img'), { className: `art ${name}`, src: `${FOLDER}${name}.webp`, alt, draggable: false, decoding: 'async' }) : null

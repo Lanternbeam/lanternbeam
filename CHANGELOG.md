@@ -2,6 +2,11 @@
 
 Numbered versions start with 1.0.0. Before that, Lanternbeam was one family's private page, changed several times a day and without version numbers, so those changes are listed by date.
 
+## 1.8.5, January 2, 2027
+
+- Lights has a tab of its own, in every look. Until now the page opened from the dashboard, and no tab was marked while you were on it
+- A wall switch that works a lamp now counts as a light: on the Lights page, in its room, on both maps and in the number of lights that are on. Home Assistant lists those as switches, so a room with nothing else was missing from Lights. The page goes by the name, such as Porch Light, or by a light's icon. Anything else can join: give it such a name or icon in Home Assistant. Plugs that measure power stay out, so that Turn all lights off can't stop a printer or a refrigerator
+
 ## 1.8.4, January 2, 2027
 
 - Every Bambu Lab printer that Home Assistant knows now has a picture on its page, in every look. New are A1 mini, A1, A2L, P1P, P2S, P3C, X1, X1E, X2D, H2S, H2D, H2D Pro and H2C, beside the X1 Carbon, P1S and H3C

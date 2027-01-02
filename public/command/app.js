@@ -40,7 +40,7 @@ import { readHumidity, readTemp, showHumidity, showTemp } from '/temperature.js'
 const $ = id => document.getElementById(id), app = $('app')
 const TABS = skin.tabs, HOME = address(skin.id)
 const titled = title => skin.titles[title] ? [el('span', { textContent: skin.titles[title] }), el('small', { className: 'plain', textContent: title })] : [el('span', { textContent: title })]
-const MORE = { lights: 'Lights', automations: 'Automations', integrations: 'Integrations' }
+const MORE = { automations: 'Automations', integrations: 'Integrations' }
 const where = () => { const at = location.hash.slice(1).split('/')[0], p = skin.was?.[at] || at; return TABS.some(t => t[0] === p) || MORE[p] || p === 'map3d' ? p : 'dash' }
 let auth, conn, all = {}, allReg = null, states = {}, reg = null, kit = null, me = null, viewOnly = false, online = false, page = where(), room = decodeURIComponent(location.hash.split('/')[1] || ''), painters = [], shape = ''
 let looks = looksFrom(), name = nameOf(looks, skin.id), title = '', begin = {}, recorder = null, pipelines = null, solarLine = [], frame = {}, cards = []
@@ -231,10 +231,10 @@ const modeWords = mode => { const words = mode === 'heat_cool' ? 'heat/cool' : m
 const signOf = title => { const sign = skin.art?.(title); sign?.classList.add('sign'); return sign || null }
 const sheet = (title, note, ...kids) => [el('div', { className: 'sheet' }, el('header', {}, signOf(title), el('div', {}, el('h1', {}, titled(title)), note ? el('p', { className: 'soft', textContent: note }) : null), el('button', { className: 'btn', onclick: () => go('dash') }, icon('x'), el('span', { textContent: 'Close' }))), ...kids)]
 function lightsPage() {
-  const groups = byFloor(kit.lights.rooms, reg), off = el('button', { className: 'btn', textContent: 'Turn all lights off', onclick: () => { const ids = kit.lights.rooms.flatMap(r => r.lights).filter(id => states[id]?.state === 'on'); if (ids.length) send(ids, 'light', 'turn_off', {}, `Turn off all ${ids.length} lights that are on?`) } }), count = el('p', { className: 'lead' })
+  const groups = byFloor(kit.lights.rooms, reg), off = el('button', { className: 'btn', textContent: 'Turn all lights off', onclick: () => { const ids = kit.lights.rooms.flatMap(r => r.lights).filter(id => states[id]?.state === 'on'); if (ids.length) send(ids, m.lightDomain(ids), 'turn_off', {}, `Turn off all ${ids.length} lights that are on?`) } }), count = el('p', { className: 'lead' })
   painters.push(() => { const l = h.lightsNow(kit, states); say(count, `${l.on} of ${l.count} lights are on${l.known < l.count ? `, ${l.count - l.known} not responding` : ''}`); off.hidden = viewOnly || !l.on })
   return sheet('Lights', '', el('div', { className: 'lead-row' }, count, off), groups.map(f => el('div', { className: 'group' }, f.name ? el('h3', { textContent: f.name }) : null, el('div', { className: 'cards' }, f.rooms.map(r => {
-    const t = toggle(`All lights in ${r.name}`, () => { const on = r.lights.some(id => states[id]?.state === 'on'), ids = r.lights.filter(id => !m.isDown(states[id]) && (on ? states[id].state === 'on' : true)); if (ids.length) send(ids, 'light', on ? 'turn_off' : 'turn_on') }), c = card(r.name, el('ul', {}, r.lights.map(id => deviceRow(id, r.name, '', m.withColors))))
+    const t = toggle(`All lights in ${r.name}`, () => { const on = r.lights.some(id => states[id]?.state === 'on'), ids = r.lights.filter(id => !m.isDown(states[id]) && (on ? states[id].state === 'on' : true)); if (ids.length) send(ids, m.lightDomain(ids), on ? 'turn_off' : 'turn_on') }), c = card(r.name, el('ul', {}, r.lights.map(id => deviceRow(id, r.name, '', m.withColors))))
     c.querySelector('h2').append(t.node); painters.push(() => t.paint(r.lights.some(id => states[id]?.state === 'on'), r.lights.every(id => m.isDown(states[id])), r.lights.some(id => states[id]?.waiting))); return c
   })))))
 }
@@ -299,7 +299,7 @@ function fridgeSwitch() {
 
 // A room beside the map.
 function roomView(r) {
-  const temps = kit.temps.rooms.find(x => x.id === r.id)?.items || [], sum = el('p', { className: 'soft' }), bulbs = r.controls.filter(id => m.domainOf(id) === 'light'), others = r.controls.filter(id => !bulbs.includes(id)), used = new Set(temps.flatMap(t => [t.id, t.humidity])), left = r.readings.filter(id => !used.has(id))
+  const temps = kit.temps.rooms.find(x => x.id === r.id)?.items || [], sum = el('p', { className: 'soft' }), bulbs = r.controls.filter(id => m.isLight(r, id)), others = r.controls.filter(id => !bulbs.includes(id)), used = new Set(temps.flatMap(t => [t.id, t.humidity])), left = r.readings.filter(id => !used.has(id))
   painters.push(() => say(sum, [...temps.filter(t => !t.damp).map(t => { const v = readTemp(states[t.id], reg.unit); return v && showTemp(v) }), m.roomSummary(r, states)].filter(Boolean).join(', ')))
   const part = (title, ids, draw) => ids.length ? card(title, el('ul', {}, ids.map(draw))) : null, stations = kit.stations.filter(s => s.printers.some(p => reg.devices.find(d => d.id === p.id)?.area_id === r.id))
   return el('div', { className: 'one-room' }, el('h2', { textContent: r.name }), sum, skin.extras && r.id && r.id === fridgeRoom() ? fridgeCard(fridgeSwitch()) : null, r.cameras.map(cameraView), stations.length ? card('Printer power', el('ul', {}, stations.filter(s => s.plug).map(s => { const row = reading(s.plug.id); row.append(plugSwitch(s)); return row })), el('button', { className: 'btn', textContent: 'Open Bambu Lab', onclick: () => go('printers') })) : null,
@@ -347,7 +347,7 @@ function rightMap() {
   if (!onMap(to, room)) room = ''; page = to; if (to === 'map') openAt(room); else openIn3d(room); history.replaceState(null, '', `#${to}${room ? '/' + encodeURIComponent(room) : ''}`)
 }
 // A page for equipment shows once Home Assistant has it, the map once there is one, and People to administrators.
-const has = to => isMap(to) ? maps().length > 0 : to === 'people' ? !!me?.is_admin : to === 'calendar' ? calendarHere(viewOnly) : to === 'solar' ? !!kit.solar : to === 'printers' ? kit.printers.length > 0 : to === 'bed' ? kit.beds.length > 0 : true
+const has = to => isMap(to) ? maps().length > 0 : to === 'people' ? !!me?.is_admin : to === 'calendar' ? calendarHere(viewOnly) : to === 'lights' ? kit.lights.rooms.length > 0 : to === 'solar' ? !!kit.solar : to === 'printers' ? kit.printers.length > 0 : to === 'bed' ? kit.beds.length > 0 : true
 function shell() {
   frame.home = el('small'); frame.clock = el('time'); frame.link = el('span', { className: 'link', role: 'status' }); frame.main = el('main')
   frame.tabs = TABS.map(([to, name, sign, plain]) => el('button', { onclick: () => openTab(to), 'aria-label': plain && plain !== name ? `${name}, ${plain}` : null }, icon(sign), plain ? el('span', {}, el('span', { textContent: name }), el('small', { textContent: plain })) : el('span', { textContent: name })))

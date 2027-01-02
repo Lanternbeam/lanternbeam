@@ -7,7 +7,7 @@ const TO = { turn_on: 'on', turn_off: 'off' }
 const FLIPS = ['light', 'switch', 'input_boolean', 'fan', 'humidifier', 'siren']
 
 // Which state a press asks for, or null when it can't be shown ahead. More than on or off, such as a brightness, is left to the device.
-export const asksFor = (control, service, data = {}) => TO[service] && FLIPS.includes(control.domain) && !Object.keys(data).length && (control.domain === 'light' || control.kind === 'toggle' && !control.confirm) ? TO[service] : null
+export const asksFor = (control, service, data = {}) => TO[service] && (FLIPS.includes(control.domain) || control.domain === 'homeassistant') && !Object.keys(data).length && (control.domain === 'light' || control.domain === 'homeassistant' || control.kind === 'toggle' && !control.confirm) ? TO[service] : null
 
 // Notes a press on one or more devices. Gives back what was noted, so that press can be ended without touching a newer one.
 export function press(pressed, ids, to, states, now = Date.now()) {
