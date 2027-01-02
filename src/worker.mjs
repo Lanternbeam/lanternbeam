@@ -115,8 +115,8 @@ async function updates(act, input, request, env) {
   return json({ version, log, versions, failed: !!failed })
 }
 const PARTS = { updates, calendar, activity, cameras, settings, map: mapOf, plan, logo, house }
-// The longest message each part takes. A map holds many places, and a plan is a picture.
-export const LONGEST = { '/map/save': 131072, '/plan/save': MOST_PLAN + 200, '/logo/save': MOST_LOGO + 200, '/house/save': MOST_HOUSE + 200 }
+// The longest message each part takes. A map holds many places, the settings hold shared widgets, and a plan is a picture.
+export const LONGEST = { '/map/save': 131072, '/settings/save': 131072, '/plan/save': MOST_PLAN + 200, '/logo/save': MOST_LOGO + 200, '/house/save': MOST_HOUSE + 200 }
 
 export default {
   async fetch(request, env) {

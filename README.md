@@ -52,7 +52,7 @@ The button makes a copy in your own GitHub account and puts it online. It asks f
 | [JARVIS, the second look](docs/jarvis.md) | Everything on one screen, with an assistant |
 | [Wizard, the third look](docs/wizard.md) | The same in an old castle |
 | [Galaxy, the fourth look](docs/galaxy.md) | The same among the stars, in two sides |
-| [Make it your own](docs/customize.md) | Your logo, colors, tabs and cards |
+| [Make it your own](docs/customize.md) | Your logo, colors, tabs and widgets |
 | [Get new versions](docs/update.md) | And keep everything you changed |
 | [What has been built](docs/features.md) | Every feature, and the [version log](CHANGELOG.md) |
 | [Help build it](CONTRIBUTING.md) | Ideas, fixes and new equipment |

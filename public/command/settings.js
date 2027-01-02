@@ -6,6 +6,7 @@ import { picks, soft, toggle } from '/command/controls.js'
 import { skin } from '/command/skin.js'
 import { sitePost as post } from '/auth.js'
 import { calendarSettings, calendarState } from '/calview.js'
+import { arrangePage, arrangeState } from '/arrange.js'
 import { fold, many } from '/folds.js'
 import { aboutLogo, logoSettings, logoState } from '/logoview.js'
 import { versionLine } from '/updateview.js'
@@ -21,16 +22,18 @@ import { WALKS } from '/steps.js'
 // What the calendar borrows from this page.
 export const forCalendar = { el, btn: 'btn', notice: words => live.notice(words), flip: (name, on, press) => { const t = toggle(name, press); t.paint(on); return t.node }, conn: () => live.conn, auth: () => live.auth, states: () => live.states, reg: () => live.reg, viewOnly: () => live.viewOnly, onPaint: f => live.onPaint(f), build: () => live.build(true), open: () => live.go('calendar') }
 
-let saving = false
+let saving = null
 export async function loadSettings() { if (saving) return; try { live.settings = set.withDefaults((await post(live.auth, '/settings/read', {})).settings, live.begin); live.settingsFailed = false } catch { live.settingsFailed = true } }
-// One change after another is saved in order, the newest last. The page is drawn again with what was chosen.
-async function save(change) {
-  if (live.settingsFailed) return live.notice('The shared settings could not be loaded, so nothing was changed. Refresh the page to try again.')
-  live.settings = { ...live.settings, ...change }; live.build(true)
-  if (saving) return; saving = true
+// One change after another is saved in order, the newest last. The page is drawn again with what was chosen. Says whether it is saved.
+export async function save(change) {
+  if (live.settingsFailed) { live.notice('The shared settings could not be loaded, so nothing was changed. Refresh the page to try again.'); return false }
+  const good = live.settings; live.settings = { ...good, ...change }; live.build(true)
+  return saving ||= sendAll(good)
+}
+async function sendAll(good) {
   let failed = false
-  try { let sent; do { sent = live.settings; await post(live.auth, '/settings/save', { settings: sent }) } while (sent !== live.settings) } catch { failed = true }
-  saving = false; if (failed) { await loadSettings(); live.build(true); live.notice('That was not saved. Try again.') }
+  try { let sent; do { sent = live.settings; await post(live.auth, '/settings/save', { settings: sent }); good = sent } while (sent !== live.settings) } catch { failed = true }
+  saving = null; if (failed) { live.settings = good; await loadSettings(); live.build(true); live.notice('That was not saved. Try again.') } return !failed
 }
 // A card that opens and closes. One inside it, with a few more choices, is a part.
 const card = (id, title, state, ...kids) => el('section', { className: 'panel card' }, fold(el, { id, title, state }, ...kids)), part = (id, title, state, ...kids) => fold(el, { id, title, state, part: true }, ...kids)
@@ -77,7 +80,7 @@ function skinCard(mine, option) {
   return card('motion', own.title, `${own.label}, ${own.extra[0].toLowerCase()}, calm`, choice, el('ul', {}, option(...own.extra, 'creatures', true), option('Calm', own.calm, 'calm')))
 }
 
-// `mine` has what belongs to this browser: choices, choose(key, value), pipelines, pipeNow(), newTalk(), signOut().
+// `mine` has what belongs to this browser or this person: placing, choices, choose(key, value), pipelines, pipeNow(), newTalk(), signOut().
 export function settingsPage(sheet, mine) {
   const { choices, pipelines } = mine, option = (name, about, key, usual) => { const now = () => choices[key] ?? !!usual, t = toggle(name, () => { mine.choose(key, !now()); t.paint(now()); t.node.disabled = false; skin.changed?.() }); t.paint(now()); t.node.disabled = false; return line(name, about, t.node) }
   const pick = pipelines?.list.length ? el('select', { 'aria-label': 'Assistant', onchange: () => { mine.choose('pipeline', pick.value); mine.newTalk(); said() } }, el('option', { value: '', textContent: `Home Assistant’s choice (${pipelines.list.find(p => p.id === pipelines.preferred)?.name || 'none'})` }), pipelines.list.map(p => el('option', { value: p.id, textContent: p.name }))) : null, can = el('small')
@@ -87,6 +90,8 @@ export function settingsPage(sheet, mine) {
     card('look', 'What this page looks like', nameOf(live.looks, skin.id) || '', soft(about(live.looks)), lookButtons(el, skin.id, live.looks)), skinCard(mine, option), card('account', 'Account', live.me?.name || 'Unnamed user', el('p', { textContent: `Signed in as ${live.me?.name || 'an unnamed user'}${live.viewOnly ? ', view only' : live.me?.is_admin ? ', administrator' : ''}.` }), el('button', { type: 'button', className: 'btn', textContent: 'Sign out', onclick: mine.signOut }))]
   own.push(card('home-assistant', 'Home Assistant', live.me?.is_admin ? 'Automations and integrations' : 'Automations', soft('What runs by itself, and what is connected.'), el('div', { className: 'acts start' }, el('a', { className: 'btn', href: '#automations', textContent: 'Automations' }), live.me?.is_admin ? el('a', { className: 'btn', href: '#integrations', textContent: 'Integrations' }) : null)))
   const body = [versionLine({ el, btn: 'btn' }), el('h3', { textContent: 'On this screen only' }), el('div', { className: 'cards' }, own)]
+  const widgets = card('widgets', 'Dashboard', arrangeState(mine.placing.now(), mine.placing.here), arrangePage(mine.placing)); widgets.id = 'widgets'
+  body.splice(1, 0, el('h3', { textContent: 'For you, on all your devices' }), widgets)
   if (live.me?.is_admin) {
     const name = el('input', { type: 'text', id: 'set-name', maxLength: 40, value: live.settings.name, placeholder: 'My home', autocomplete: 'off', onchange: () => save({ name: name.value.trim() }) })
     body.push(el('h3', { textContent: 'For everyone, in every look' }), live.settingsFailed ? el('p', { textContent: 'The shared settings could not be loaded. Refresh the page to try again.' }) : el('div', { className: 'cards halves' }, equipmentCard(), el('div', { className: 'pile' }, card('calendar', 'Calendar', calendarState(), soft('Optional. Shows an Apple, Google or public calendar, or any other calendar in Home Assistant.'), ...calendarSettings(forCalendar)), mapCard(), card('name', 'Name', live.settings.name || 'Not set', el('div', { className: 'option' }, el('label', { htmlFor: 'set-name', textContent: 'Name of your home' }), name)), card('logo', 'Logo', logoState(), soft(aboutLogo), ...logoSettings(forCalendar)), linksCard())))

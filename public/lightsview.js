@@ -1,7 +1,8 @@
-// Draws the Lights page for every look: rooms that open and close, and putting floors, rooms and lights in an order of your own. What the order means is worked out in lightorder.js.
+// Draws the Lights page for every look: rooms that open and close, and putting floors, rooms and lights in an order of your own. Also a room's lights and scenes on the Devices page, and the switch for the whole house on the dashboard. What the order means is worked out in lightorder.js.
 // `ui` is what a page lends: el, say, toggle, deviceRow, onPaint, build, states, reg, rooms, now (how many are on), send, sure, notice, conn and viewOnly.
 import { isOpen, setFold } from './folds.js'
 import { arranged, homeOf, KEY, orderOf, putIn, tidy } from './lightorder.js'
+import { toChange } from './lights.js'
 import { isDown, lightDomain, nameOf, withColors } from './model.js'
 
 // The order, kept by Home Assistant with the person's own account. Also someone who can only look may choose one, because it changes nothing in the home.
@@ -47,14 +48,44 @@ function opener(ui, id, name, list, note) {
   show(); return button
 }
 function roomCard(ui, r) {
-  const { el, say } = ui, states = ui.states, note = el('small'), list = el('ul', {}, r.lights.map(id => ui.deviceRow(id, r.name, '', withColors)))
-  const all = ui.toggle(`All lights in ${r.name}`, () => { const lit = on(ui, r.lights), ids = lit.length ? lit : r.lights.filter(id => !isDown(states()[id])); if (ids.length) ui.send(ids, lightDomain(ids), lit.length ? 'turn_off' : 'turn_on') })
+  const list = lightList(ui, r), { open, all } = roomHead(ui, r, `lights:${r.id}`, list)
+  return ui.el('section', { className: 'panel card room-lights' }, ui.el('h2', {}, open, all), list)
+}
+const lightList = (ui, r) => ui.el('ul', {}, r.lights.map(id => ui.deviceRow(id, r.name, '', withColors)))
+// The room's name with + or −, and the switch for all its lights. `among`: other devices are in the same card, so the words say that they are about lights.
+function roomHead(ui, r, fold, list, among) {
+  const { el, say } = ui, states = ui.states, note = el('small')
+  const all = ui.toggle(`All lights in ${r.name}`, () => { const to = on(ui, r.lights).length ? 'off' : 'on', ids = toChange(r.lights, states(), to); if (ids.length) ui.send(ids, lightDomain(ids), `turn_${to}`) })
   ui.onPaint(() => {
     const lit = on(ui, r.lights).length, down = r.lights.filter(id => isDown(states()[id])).length, n = r.lights.length
-    say(note, (down === n ? 'Not responding' : n === 1 ? lit ? 'On' : 'Off' : lit ? `${lit} of ${n} on` : `${n} lights, all off`) + (down && down < n ? `, ${down} not responding` : ''))
+    say(note, (down === n ? among ? 'Lights not responding' : 'Not responding' : n === 1 ? among ? `1 light, ${lit ? 'on' : 'off'}` : lit ? 'On' : 'Off' : lit ? `${lit} of ${n}${among ? ' lights' : ''} on` : `${n} lights, all off`) + (down && down < n ? `, ${down} not responding` : ''))
     all.paint(lit > 0, down === n, r.lights.some(id => states()[id]?.waiting))
   })
-  return el('section', { className: 'panel card room-lights' }, el('h2', {}, opener(ui, `lights:${r.id}`, r.name, list, note), all.node), list)
+  return { open: opener(ui, fold, r.name, list, note), all: all.node }
+}
+// A room on the Devices page. Only the lights close: what the room's own light offers, such as one brightness for all, and the other devices stay in sight. `parts` come from cardOf.
+export function roomDevices(ui, r, parts) {
+  const { el } = ui, { lights, group, rest } = parts, row = id => ui.deviceRow(id, r.name, '', withColors); if (!lights.length) return null
+  const list = lightList(ui, { ...r, lights }), { open, all } = roomHead(ui, { ...r, lights }, `devices:${r.id}`, list, true)
+  return el('section', { className: 'panel card room-lights with-rest' }, el('h2', {}, open, all), group ? el('ul', { className: 'together' }, ui.deviceRow(group, '', 'All together', s => withColors(s).filter(c => c.kind !== 'toggle'))) : null, list, rest.length ? el('ul', { className: 'others' }, rest.map(row)) : null)
+}
+// A room's scenes, which can be dozens, open and close the same way. On the Devices page and beside both maps.
+export function roomScenes(ui, r, ids) {
+  const { el } = ui; if (!ids.length) return null
+  const list = el('ul', {}, ids.map(id => ui.deviceRow(id, r.name))), note = el('small', { textContent: ids.length === 1 ? '1 scene' : `${ids.length} scenes` })
+  return el('section', { className: 'panel card room-lights' }, el('h2', {}, opener(ui, `scenes:${r.id}`, 'Scenes', list, note)), list)
+}
+// All lights of the house, on or off. Two buttons instead of one switch, because usually some are on, and then a switch could only turn them off. Both ask first.
+export function houseSwitch(ui) {
+  const { el } = ui, ids = () => ui.rooms().flatMap(r => r.lights)
+  const button = (to, name) => el('button', { type: 'button', textContent: name, 'aria-label': `Turn all lights ${to}`, onclick: () => {
+    const list = toChange(ids(), ui.states(), to), n = list.length, was = to === 'on' ? 'off' : 'on'
+    if (n) ui.send(list, lightDomain(list), `turn_${to}`, {}, n === 1 ? `Turn ${to} the one light that is ${was}?` : `Turn ${to} all ${n} lights that are ${was}?`); else ui.notice(`All lights that respond are already ${to}.`)
+  } })
+  const yes = button('on', 'On'), no = button('off', 'Off')
+  const node = el('div', { className: 'house-lights' }, el('span', {}, el('small', { textContent: 'Whole house' }), el('strong', { textContent: 'All lights' })), el('div', { className: 'seg', role: 'group', 'aria-label': 'All lights in the house' }, yes, no))
+  ui.onPaint(() => { const l = ui.now(); node.hidden = ui.viewOnly() || !l.count; yes.disabled = no.disabled = !l.known; yes.setAttribute('aria-pressed', String(l.known > 0 && l.on === l.known)); no.setAttribute('aria-pressed', String(l.known > 0 && !l.on)) })
+  return node
 }
 
 // ---- Arranging ----
@@ -93,7 +124,7 @@ function grip(ui, node, done) {
     const before = node.previousElementSibling, after = node.nextElementSibling, middle = n => { const r = n.firstChild.getBoundingClientRect(); return r.top + r.height / 2 }
     if (before && e.clientY < middle(before)) node.after(before); else if (after && e.clientY > middle(after)) node.before(after)
     // Near the edge of the page, it scrolls along.
-    const edge = e.clientY < 110 ? -14 : e.clientY > innerHeight - 110 ? 14 : 0; if (edge) { const main = node.closest('main'); main?.scrollBy(0, edge); scrollBy(0, edge) }
+    const title = node.closest('.sheet')?.querySelector('header'), edge = e.clientY < (title ? title.getBoundingClientRect().bottom + 45 : 110) ? -14 : e.clientY > innerHeight - 110 ? 14 : 0; if (edge) { const main = node.closest('main'); main?.scrollBy(0, edge); scrollBy(0, edge) }
   })
   const end = () => { if (!held) return; const moved = held.first !== node.previousElementSibling; held = null; node.classList.remove('held'); if (moved) done() }
   handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', end); return handle

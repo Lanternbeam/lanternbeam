@@ -178,13 +178,15 @@ export function buildRooms(states, reg, elsewhere = new Set(), off = []) {
 // A wall switch that works a lamp is a switch to Home Assistant, which can't know what hangs on it. Its name or its icon says so. A plug with a meter feeds equipment, and a printer's plug must not go off with the lights, so those stay switches.
 const LIT = /\b(lights?|lamps?|chandeliers?|sconces?)\b/i, NOT_LIT = /\b(sensors?|motion|modes?|alarms?|automations?|schedules?|sync|effects?|status|indicators?|power|printers?)\b/i, LIT_ICON = /^mdi:.*(light|lamp|chandelier|sconce)/, NOT_LIT_ICON = /lightning|highlight|flashlight|lighthouse|light-switch|traffic|alarm|-off-outline$/
 const METERS = ['power', 'energy']
+// Insteon's in-wall switches without a dimmer. Most work a lamp, so they count by what they are, and a name such as Cabinet is enough. A name that says they work something else, or an icon of your own, keeps one out.
+const WALL = /^24(66|74|76|77)S/, NOT_LAMP = /\b(fans?|disposals?|heat(er|ers|ing)?|pumps?|outlets?|plugs?|chargers?|fridge|refrigerators?|freezers?|fireplaces?|sprinklers?|openers?|tvs?|gates?|doors?)\b/i
 export function lightSwitches(states, reg) {
   const { entities, devices } = index(reg), metered = new Set(reg.entities.filter(e => e.device_id && METERS.includes(states[e.entity_id]?.attributes.device_class)).map(e => e.device_id)), out = new Set()
   for (const [id, state] of Object.entries(states)) {
     if (domainOf(id) !== 'switch') continue
-    const entry = entities.get(id), icon = state.attributes.icon || entry?.icon || ''
+    const entry = entities.get(id), name = nameOf(state), icon = state.attributes.icon || entry?.icon || '', wall = entry?.platform === 'insteon' && WALL.test(devices.get(entry.device_id)?.model || '')
     if (entry && (entry.hidden_by || entry.entity_category || entry.platform === 'unifi') || state.attributes.device_class === 'outlet' || metered.has(entry?.device_id) || isBambu(devices.get(entry?.device_id))) continue
-    if (LIT_ICON.test(icon) && !NOT_LIT_ICON.test(icon) || LIT.test(nameOf(state)) && !NOT_LIT.test(nameOf(state))) out.add(id)
+    if (LIT_ICON.test(icon) && !NOT_LIT_ICON.test(icon) || LIT.test(name) && !NOT_LIT.test(name) || wall && !icon && !NOT_LAMP.test(name) && !NOT_LIT.test(name)) out.add(id)
   }
   return out
 }

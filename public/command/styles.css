@@ -51,10 +51,13 @@ main.dash { overflow: hidden }
 
 /* The dashboard */
 .deck { display: grid; grid-template-columns: minmax(0, 28.6fr) minmax(0, 41fr) minmax(0, 29.4fr); gap: 14px; height: 100% }
-.col { display: grid; gap: 12px; min-height: 0; min-width: 0 }
-.left { grid-template-rows: minmax(0, 52fr) minmax(0, 20fr) minmax(0, 25fr) }
-.right { display: flex; flex-direction: column } .right > * { flex: 21 1 0 } .right > .studio, .right > .energy, .right > .recent { flex-grow: 27 } .motions { overflow: auto; min-height: 0 }
-.middle { grid-template-rows: minmax(0, 1fr) auto auto; gap: 8px }
+/* Widgets can stand in any column. They share its height, which is the height of the screen. What fits is worked out in widgets.js, which also gives each its --tall. */
+.col { display: flex; flex-direction: column; gap: 12px; min-height: 0; min-width: 0 } .col > .panel { flex: 21 1 0; min-height: var(--tall, 0) }
+.col > .home { flex-grow: 52; min-height: 310px } .col > :is(.security, .weather, .forecast) { flex-grow: 25 } .col > :is(.studio, .energy, .recent, .watch, .bulbs, .warmth, .todo) { flex-grow: 27 }
+.col > .panel:is(.quick, .scenes) { flex: none; height: var(--tall) } .col > .watch:not(:has(.cam)) { flex: none; min-height: 0 } .motions, .scene-row { overflow: auto; min-height: 0 }
+.middle { gap: 8px } .middle > .stage { flex: 1 1 0; min-height: 110px } .middle > .panel.panel { flex: none; height: var(--tall) } .middle > .watch:not(:has(.cam)).panel { height: auto }
+/* A column with many widgets draws them smaller, so that more fit. */
+.small > .panel { padding-block: 6px } .small > .panel h2 { font-size: 16px } .small > .panel h2 .icon { width: 20px; height: 20px } .small .opens { min-height: 24px } .small > .panel:not(.home) .stat strong { font-size: 18px; line-height: 1.1 } .small > .panel:not(.home) .stat span { font-size: 14px; line-height: 1.2 } .small .three .icon { height: 22px } .small .machines { margin-top: 0 } .small .prints small { display: none } .small .power { margin-top: 2px } .small .figures .icon { width: 24px; height: 24px } .small .hands { font-size: 38px } .small .outlook { margin-top: 0 } .small .outlook .icon { width: 24px; height: 24px } .small .outlook > div { gap: 0 } .small .outlook strong { font-size: 16px } .small .sleepers strong { font-size: 26px } .small .weather > strong { font-size: 30px } .small .quicks { margin-top: 4px } .small .quicks .icon { width: 24px; height: 24px } .small .quicks button { gap: 1px } .small .pair .art { min-height: 20px } .small .scene-row { margin-top: 4px } .small .wave { height: 28px } .small .tile { min-height: 48px }
 .art { object-fit: contain; min-height: 0; min-width: 0; user-select: none }
 .home .house { flex: 1; width: 100%; height: 0; transition: filter 1.2s }
 .house.dark { filter: brightness(.6) saturate(.7) hue-rotate(12deg) }
@@ -64,6 +67,8 @@ main.dash { overflow: hidden }
 .tile .icon { width: 30px; height: 30px } .tile span, .tile small { display: block } .tile small { font-size: 15px; color: var(--ice) }
 .tile strong { color: var(--cyan); font-weight: 600; font-size: 17px; text-transform: none }
 .weather { overflow: hidden } .weather > strong { font-size: clamp(30px, 5vh, 46px); font-weight: 500; line-height: 1.1; margin-top: auto } .weather p { max-width: 62%; line-height: 1.25 }
+/* Weather shares its column with four other panels, so the degrees and the words are on one line there. */
+.col > .weather { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: space-between; column-gap: 12px } .col > .weather :is(h2, .soft) { grid-column: 1 / -1 } .col > .weather > strong { margin: 0 } .col > .weather p { max-width: none; align-self: center } .col > .weather p.soft { max-width: 74% } @media (max-width: 1500px) { .col > .weather p.soft { max-width: 62% } } @media (max-width: 680px) { .col > .weather p.soft { max-width: 58% } }
 .weather p.soft { font-size: 14px }
 .sky { position: absolute; inset: 0 0 0 40%; border-radius: 0 11px 11px 0; background: radial-gradient(circle at 70% 45%, #1b6da055, transparent 70%) }
 .sky .icon { position: absolute; right: 9%; top: 50%; translate: 0 -50%; width: auto; height: 78%; aspect-ratio: 1; stroke-width: 1; filter: drop-shadow(0 0 14px #1cc3f0aa) }
@@ -86,7 +91,8 @@ main.dash { overflow: hidden }
 .typing { display: flex; gap: 10px; max-width: calc(100vw - 28px); width: min(560px, 100%); margin: 4px 0 6px } .typing input { flex: 1 }
 input:not([type=range]), select { min-width: 0; min-height: 50px; padding: 0 14px; border: 1px solid var(--edge); border-radius: 9px; background: #031120; font-size: 17px } input::placeholder { color: #7fa3ba }
 .quicks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 8px }
-.quicks button { min-height: clamp(62px, 9vh, 84px); display: grid; place-content: center; justify-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 8px; background: linear-gradient(#08304a80, #04182a) } .quicks .icon { width: 34px; height: 34px }
+.quicks.of-1 { grid-template-columns: 1fr } .quicks.of-2 { grid-template-columns: 1fr 1fr } .quicks:is(.of-3, .of-5, .of-6) { grid-template-columns: repeat(3, 1fr) }
+.quicks { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr) } .quicks button { min-height: 0; display: grid; place-content: center; justify-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 8px; background: linear-gradient(#08304a80, #04182a) } .quicks .icon { width: 34px; height: 34px }
 
 .stat span, .stat strong { display: block } .stat span { font-size: 15px; white-space: nowrap } .stat strong { color: var(--cyan); font-size: 21px; font-weight: 600; line-height: 1.15 }
 .stat strong[data-tone=ok] { color: var(--ok) } .stat strong[data-tone=warn] { color: var(--warn) }
@@ -103,7 +109,7 @@ input:not([type=range]), select { min-width: 0; min-height: 50px; padding: 0 14p
 /* The other pages */
 .sheet { max-width: 1500px; margin: 0 auto; display: grid; gap: 16px; padding-bottom: 20px }
 .sheet > header { display: flex; align-items: center; justify-content: space-between; gap: 20px } .sheet h1 { font: 400 25px/1.3 Michroma, sans-serif } .sheet h3 { font-size: 17px; font-weight: 600; color: var(--cyan); margin: 6px 0 8px }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; align-items: start; align-content: start } .cards.wide { grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)) } .cards.one { grid-template-columns: 1fr } .card { padding: 14px 18px; gap: 10px } .card h2 { justify-content: space-between } .card .chart { height: 220px }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; align-items: start; align-content: start } .cards.wide { grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)) } .cards.one { grid-template-columns: 1fr } .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0 } .card { padding: 14px 18px; gap: 10px } .card h2 { justify-content: space-between } .card .chart { height: 220px }
 .lead-row { display: flex; align-items: center; gap: 20px; flex-wrap: wrap } .lead { font-size: 20px }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 52px; padding: 5px 0 } .row + .row { border-top: 1px solid #0d3a55 } .row > span { min-width: 0 } .row b { font-weight: 500; display: block; overflow-wrap: anywhere } .row small { color: var(--soft); font-size: 14px } .row small:empty { display: none } .row > strong { font-weight: 600; color: var(--cyan); text-align: right } .row > strong[data-tone=ok] { color: var(--ok) } .row > strong[data-tone=warn] { color: var(--warn) } .row select { max-width: 60% }
 .acts { display: flex; align-items: center; gap: 12px; flex: none } input[type=range] { width: 110px; height: 44px; accent-color: var(--cyan) }
@@ -128,7 +134,7 @@ dialog { margin: auto; max-width: min(480px, 90vw); padding: 22px; border: 1px s
 }
 /* A tablet standing up, or a phone: the core on top, the panels in two columns below, and the page scrolls. */
 @media (orientation: portrait), (max-width: 900px), (max-height: 560px) {
-  main.dash { overflow: auto } .deck { height: auto; grid-template-columns: 1fr 1fr; align-items: start } .middle { grid-column: 1 / -1; order: -1; grid-template-rows: auto auto auto } .stage { height: min(44vh, 460px) } .left, .right { grid-template-rows: none; align-content: start } .right > * { flex: none !important } .motions { max-height: 240px } .home .house { height: auto; flex: none; aspect-ratio: 2.2 } .weather { min-height: 160px } .pair .art { height: 96px; flex: none } .three > div { min-height: 100px } .machines > div { min-height: 96px } .prints > button { min-height: 62px; grid-template-columns: 40px minmax(0, 1.4fr) minmax(0, .8fr) 40px } .energy .chart { height: 170px }
+  main.dash { overflow: auto } .deck { height: auto; grid-template-columns: 1fr 1fr; align-items: start } .middle { grid-column: 1 / -1; order: -1 } .middle > .stage { flex: none; height: min(44vh, 460px) } .deck .col > .panel.panel { flex: none; height: auto; min-height: 0 } .quicks button { min-height: 84px } .motions, .listed { max-height: 300px } .watching { flex-wrap: wrap } .watching .cam { flex: 1 1 240px } .home .house { height: auto; flex: none; aspect-ratio: 2.2 } .weather { min-height: 160px } .pair .art { height: 96px; flex: none } .three > div { min-height: 100px } .machines > div { min-height: 96px } .prints > button { min-height: 62px; grid-template-columns: 40px minmax(0, 1.4fr) minmax(0, .8fr) 40px } .energy .chart { height: 170px }
   #app { height: auto; min-height: 100dvh; grid-template-rows: auto 1fr auto } .top, .dock { position: sticky; z-index: 3 } .top { top: 0; background-color: #03101d } .dock { bottom: 0; gap: 2px } .dock button { flex-direction: column; gap: 2px; font-size: 13px; min-height: 54px } .split { grid-template-columns: 200px minmax(0, 1fr) } .cards.wide { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)) } main { overflow: visible }
 }
 @media (max-width: 680px) { .deck, .split { grid-template-columns: minmax(0, 1fr) } .status time { display: none } .status > .now { border: 0 } .two { columns: 1 } .cards, .cards.wide, .cams { grid-template-columns: minmax(0, 1fr) } }

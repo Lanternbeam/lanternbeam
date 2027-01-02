@@ -25,8 +25,11 @@ To see it with your own home, put your address in a file named `.env` as `HOME_A
 | `public/model.js` and the files next to it | Turn Home Assistant's data into what is shown. No page access, so they are easy to test. |
 | `public/settings.js` | The equipment list for the Settings tab |
 | `public/folds.js` | The sections in Settings and the rooms on the Lights page that open and close, for every look |
-| `public/lights.js`, `public/lightorder.js`, `public/lightsview.js`, `public/lights.css` | The Lights page for every look: which lights are in which room, each person's own order, and drawing it. Home Assistant keeps the order with the person's account |
+| `public/lights.js`, `public/lightorder.js`, `public/lightsview.js`, `public/lights.css` | The Lights page for every look: which lights are in which room, each person's own order, and drawing it. Also a room's lights and scenes on the Devices page, and the dashboard's switch for the whole house. Home Assistant keeps the order with the person's account |
+| `public/widgets.js`, `public/arrange.js`, `public/arrange.css`, `public/keep.js` | The widgets of the dashboard for every look: the list, where each stands, and placing them in Settings. Home Assistant keeps the places with the person's account. To add one, put it in `WIDGETS` in `public/widgets.js` and draw it in `public/command/widgets.js` |
+| `public/ownwidgets.js`, `public/makewidget.js`, `public/command/own.js` | Widgets that people add themselves: what they may hold and the text for Claude, the box in Settings, and drawing them |
 | `public/map.js`, `public/mapview.js` | The floor plan in the Map tab: what belongs on it, and drawing it |
+| `public/stay.js`, `public/stay.css` | Keep the title of a page and its Close button in place while it scrolls, for every look |
 | `public/camera.js`, `public/camturns.js` | A camera's live view, and whose turn it is to start one, because Google limits Nest cameras. Every look shares the count |
 | `public/maps.js` | Which maps the Map tab shows, the floor plan, the 3D map or both |
 | `public/maphelp.js`, `public/maphelpview.js` | What the i buttons beside Floor plan and 3D map say, for every look, and the text for Claude. Keep them the same as `docs/map.md` and `docs/3d-map.md` |

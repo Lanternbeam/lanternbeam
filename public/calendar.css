@@ -67,8 +67,8 @@ button.cal-today{display:grid;gap:.5rem;width:100%;min-width:0;margin:0;padding:
 button.cal-today:hover>b{text-decoration:underline}
 .cal-today .cal-one{min-height:36px}
 .cal-today .cal-one span{white-space:nowrap}
-.deck .today{flex-grow:25;overflow:hidden}
-.deck .right:has(>.today)>.studio{flex-grow:35}
+.deck .col>.today{flex-grow:25;overflow:hidden}
+.deck .col:has(>.today)>.studio{flex-grow:35}
 .deck .cal-today>b{display:none}
 .deck .cal-today .cal-list{gap:3px}
 .deck .cal-today .cal-one{min-height:23px;padding:0 .5rem;font-size:15px}

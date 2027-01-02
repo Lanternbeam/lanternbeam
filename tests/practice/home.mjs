@@ -12,7 +12,7 @@ add('lock.front_door', 'locked', { friendly_name: 'Front Door' }, null, 'entry')
 for (const [id, name, room] of [['front', 'Front Door Sensor', 'entry'], ['back', 'Back Door', 'kitchen'], ['side', 'Garage Side Door', 'garage']]) add('binary_sensor.' + id, 'off', { friendly_name: name, device_class: 'door' }, null, room)
 for (const [room, name, on] of [['kitchen', 'Kitchen', 0], ['garage', 'Garage', 0], ['yard', 'Front Yard', 1]]) add(`binary_sensor.${room}_motion`, on ? 'on' : 'off', { friendly_name: name + ' Motion', device_class: 'motion' }, null, room)
 for (const [room, name, t] of [['living', 'Living Room', 71.2], ['kitchen', 'Kitchen', 70.4], ['office', 'Office', 72.8], ['workshop', 'Workshop', 74.1], ['yard', 'Front Yard', 63.5]]) add(`sensor.${room}_temperature`, t, { friendly_name: name + ' Temperature', device_class: 'temperature', unit_of_measurement: '°F' }, null, room)
-add('weather.home', 'partlycloudy', { friendly_name: 'Home', temperature: 72, temperature_unit: '°F', humidity: 48, wind_speed: 7, wind_speed_unit: 'mph' }); add('sun.sun', 'above_horizon', { friendly_name: 'Sun' })
+add('weather.home', 'partlycloudy', { friendly_name: 'Home', temperature: 72, temperature_unit: '°F', humidity: 48, wind_speed: 7, wind_speed_unit: 'mph', supported_features: 1 }); add('sun.sun', 'above_horizon', { friendly_name: 'Sun' })
 for (const c of ['Doorbell', 'Driveway', 'Kitchen Camera']) add('camera.' + c.toLowerCase().replaceAll(' ', '_'), 'streaming', { friendly_name: c, entity_picture: '/none' })
 const printer = (id, name, model, status, pct, left) => {
   device(id, name, 'workshop', { manufacturer: 'Bambu Lab', model }); const p = (n, s, unit, dom = 'sensor') => add(`${dom}.${id}_${n}`, s, { friendly_name: `${name} ${n.replaceAll('_', ' ')}`, unit_of_measurement: unit }, id, null, { translation_key: n, original_name: n })
@@ -26,6 +26,11 @@ device('envoy', 'Envoy', null, { manufacturer: 'Enphase', model: 'Envoy' }); add
 for (let i = 0; i < 4; i++) { device('inv' + i, 'Inverter ' + i, null, { manufacturer: 'Enphase', model: 'Inverter' }); add('sensor.inv' + i, 1450, { device_class: 'power', unit_of_measurement: 'W', friendly_name: 'Inverter ' + i }, 'inv' + i) }
 add('switch.guest_wifi', 'on', { friendly_name: 'Guest Wi-Fi' }, null, 'office', { platform: 'unifi' })
 add('automation.fridge', 'on', { friendly_name: 'Refrigerator power watch', last_triggered: T }); add('automation.evening', 'on', { friendly_name: 'Evening lights', last_triggered: null }); add('scene.movie', 'unknown', { friendly_name: 'Movie night' }, null, 'living')
+for (const [id, name] of [['shopping', 'Shopping'], ['chores', 'Chores']]) add('todo.' + id, 2, { friendly_name: name, supported_features: 127 })
+device('drive_cam', 'Driveway', 'yard'); E.find(e => e.entity_id === 'camera.driveway').device_id = 'drive_cam'; add('event.driveway_motion', new Date(now - 120000).toISOString(), { friendly_name: 'Driveway Motion', device_class: 'motion', event_type: 'person' }, 'drive_cam')
+// Two made-up lists, and a forecast that is counted from today.
+export const todos = { 'todo.shopping': [['1', 'Milk'], ['2', 'Oranges'], ['3', 'Dish soap', 'completed']], 'todo.chores': [['4', 'Water the plants']] }
+const coming = [['partlycloudy', 74, 55, 10], ['rainy', 66, 52, 80], ['sunny', 71, 49, 0], ['cloudy', 69, 51, 20], ['windy', 64, 45, 5], ['sunny', 68, 44, 0]].map(([condition, temperature, templow, precipitation_probability], i) => ({ datetime: new Date(now + i * 86400000).toISOString(), condition, temperature, templow, precipitation_probability }))
 // Three made-up calendars. Their events are counted from today.
 for (const [id, name, platform] of [['family', 'Family', 'caldav'], ['work', 'Work', 'remote_calendar'], ['birthdays', 'Birthdays', 'local_calendar']]) add('calendar.' + id, 'off', { friendly_name: name }, null, null, { platform })
 const on = (days, h = 0, min = 0) => { const d = new Date(now); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + days, h, min) }, dated = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -62,7 +67,7 @@ export const site = {
 
 // Answers one message. tell sends something back. calls keeps what the page asked for.
 export function practiceHome({ admin = true, view = false } = {}) {
-  const calls = [], heard = [], own = {}, watching = []; let handler = 0, listening = null
+  const calls = [], heard = [], own = {}, watching = [], listing = new Map(); let handler = 0, listening = null
   return { calls, heard, own, answer(raw, tell) {
     if (typeof raw !== 'string') { const b = new Uint8Array(raw); heard.push(b.length); if (b.length === 1 && listening) { const id = listening; listening = null; tell({ id, type: 'event', event: { type: 'stt-end', data: { stt_output: { text: 'which lights are on' } } } }); tell({ id, type: 'event', event: { type: 'run-end', data: null } }) } return }
     for (const q of [JSON.parse(raw)].flat()) {
@@ -77,7 +82,10 @@ export function practiceHome({ admin = true, view = false } = {}) {
       // What Home Assistant keeps for one person, such as their order of the lights.
       else if (q.type === 'frontend/subscribe_user_data') { watching.push([q.id, q.key, tell]); tell({ id: q.id, type: 'event', event: { value: own[q.key] ?? null } }); ok(null) }
       else if (q.type === 'frontend/set_user_data') { own[q.key] = q.value; for (const [id, key, say] of watching) if (key === q.key) say({ id, type: 'event', event: { value: q.value } }); ok(null) }
-      else if (q.type === 'history/history_during_period') ok({ 'binary_sensor.kitchen_motion': [{ s: 'on', lu: now / 1000 - 400 }, { s: 'off', lu: now / 1000 - 300 }] })
+      else if (q.type === 'history/history_during_period') ok({ 'binary_sensor.kitchen_motion': [{ s: 'on', lu: now / 1000 - 400 }, { s: 'off', lu: now / 1000 - 300 }], 'event.driveway_motion': [{ s: new Date(now - 120000).toISOString(), lu: now / 1000 - 120, a: states['event.driveway_motion'].attributes }] })
+      else if (q.type === 'weather/subscribe_forecast') { ok(null); tell({ id: q.id, type: 'event', event: { type: q.forecast_type, forecast: coming } }) }
+      else if (q.type === 'todo/item/subscribe') { const say = () => tell({ id: q.id, type: 'event', event: { items: todos[q.entity_id].map(([uid, summary, status = 'needs_action']) => ({ uid, summary, status })) } }); listing.set(q.entity_id, say); ok(null); say() }
+      else if (q.type === 'call_service' && q.domain === 'todo' && !view) { const id = [q.target.entity_id].flat()[0]; for (const item of todos[id]) if (item[0] === q.service_data.item) item[2] = q.service_data.status; ok({ context: {} }); listing.get(id)?.() }
       else if (q.type === 'config/auth/list') ok(people)
       else if (q.type === 'calendar/event/subscribe') { ok(null); tell({ id: q.id, type: 'event', event: { events: calendars[q.entity_id].filter(e => +new Date(e.end) > Date.parse(q.start) && +new Date(e.start) < Date.parse(q.end)) } }) }
       else if (q.type === 'camera/capabilities') ok({ frontend_stream_types: view ? [] : ['web_rtc'] })
