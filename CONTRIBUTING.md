@@ -36,7 +36,8 @@ To see it with your own home, put your address in a file named `.env` as `HOME_A
 | `public/look.js`, `public/command/` | The choice of look, and the page that all looks share. It uses the same files that work things out, so equipment found for one is there for both. |
 | `public/command/skin.js`, `public/lantern/`, `public/wizard/`, `public/galaxy/` | What only looks different in Lanternbeam, JARVIS, Wizard or Galaxy: names, drawings, colors, creatures. Lanternbeam and Galaxy also use `scene.js` and `creatures.js` of Wizard. Look at all four, and at both sides of Galaxy, after a change in `public/command/` |
 | `tests/practice/home.mjs` | A made-up home for tests |
-| `scripts/printers.py` | Draws the printer pictures in `public/printers/`, with the light off and on. Add a model there and to `PICTURES` in `public/model.js`. No maker's photos |
+| `public/printerpic.js` | A printer's picture in every look: which lights it shows and the moving print head |
+| `scripts/printers.py` | Draws the printer pictures in `public/printers/`, one for each way the lights can be on, with the print head apart so it can move. Add a model there and to `PICTURES` in `public/model.js`. No maker's photos |
 | `src/` | The small server part: sign-in, settings, visits, the map |
 | `server.mjs` | Runs the same thing without Cloudflare |
 

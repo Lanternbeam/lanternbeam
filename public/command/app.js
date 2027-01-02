@@ -87,7 +87,7 @@ async function control(id, c, service, data = {}) {
 }
 // What the other files see of all this. See live.js.
 Object.defineProperties(live, Object.fromEntries(Object.entries({ states: () => states, reg: () => reg, kit: () => kit, me: () => me, viewOnly: () => viewOnly, online: () => online, go: () => go, auth: () => auth, conn: () => conn, looks: () => looks, begin: () => begin }).map(([k, get]) => [k, { get }])))
-Object.assign(live, { control, sure, notice, moved, swung, settings: withDefaults(), settingsFailed: false, allowed: undefined, map: undefined, mapFailed: false, house: null, onPaint: f => painters.push(f), paint: () => paint(), build: keep => build(keep), loadAllowed, rooms: () => m.buildRooms(states, reg, new Set([...kit.stations.map(s => s.plug?.device), kit.fridge?.device].filter(Boolean)), live.settings.off) })
+Object.assign(live, { calm: () => choices.calm, control, sure, notice, moved, swung, settings: withDefaults(), settingsFailed: false, allowed: undefined, map: undefined, mapFailed: false, house: null, onPaint: f => painters.push(f), paint: () => paint(), build: keep => build(keep), loadAllowed, rooms: () => m.buildRooms(states, reg, new Set([...kit.stations.map(s => s.plug?.device), kit.fridge?.device].filter(Boolean)), live.settings.off) })
 
 // ---- The assistant ----
 const talk = { state: 'idle', said: '', reply: '', job: null, conversation: null, typing: false, turn: 0 }

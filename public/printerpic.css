@@ -1,0 +1,16 @@
+/* A printer's picture, in every look. See printerpic.js. */
+.machine .looks{flex:1 1 200px;max-width:300px;min-width:0}
+.machine .looks ul{margin:10px 0 0;padding:0}
+.machine .looks ul[hidden]{display:none}
+.machine-pic{position:relative;overflow:hidden}
+.machine-pic img{display:block;width:100%;height:auto}
+.machine-pic :is(.light,.lit,.reach,.head,.tube){position:absolute;inset:0}
+.machine-pic :is(.light,.lit){opacity:0;transition:opacity .9s}
+.machine-pic .light.shown,.machine-pic.on .lit{opacity:1}
+.machine-pic .reach{mask-size:100% 100%;-webkit-mask-size:100% 100%}
+.machine-pic .head{animation:print-head 9s ease-in-out infinite paused}
+.machine-pic .tube{transform-origin:var(--held);animation:print-tube 9s ease-in-out infinite paused}
+.machine-pic.moving :is(.head,.tube){animation-play-state:running}
+@keyframes print-head{0%,46%,100%{transform:translate(0,0)}12%,82%{transform:translate(var(--rx),var(--ry))}32%,64%{transform:translate(var(--lx),var(--ly))}}
+@keyframes print-tube{0%,46%,100%{transform:skewY(0deg) scaleX(1)}12%,82%{transform:skewY(var(--ra)) scaleX(var(--rs))}32%,64%{transform:skewY(var(--la)) scaleX(var(--ls))}}
+@media(prefers-reduced-motion:reduce){.machine-pic *{transition:none!important;animation:none!important}}

@@ -5,6 +5,7 @@ import { card, controlSet, deviceRow, extra, listed, picture, soft, toggle, watt
 import { askAll, dated, energyExplorer } from '/command/energy.js'
 import * as m from '/model.js'
 import * as power from '/power.js'
+import { printerPic } from '/printerpic.js'
 
 const opened = new Set()
 const energy = v => v === null ? 'No reading' : v > 0 && v < .1 ? `${Math.max(1, Math.round(v * 1000))} Wh` : `${v.toFixed(v < 10 ? 2 : v < 100 ? 1 : 0)} kWh`
@@ -24,12 +25,9 @@ function showColor(from, tray) {
   box.showPopover({ source: from }); box.style.left = `${Math.max(12, Math.min(at.left, innerWidth - box.offsetWidth - 12))}px`; box.style.top = `${at.bottom + 6 + box.offsetHeight > innerHeight ? at.top - box.offsetHeight - 6 : at.bottom + 6}px`
 }
 
-// The printer's picture. The lit one lies over the dark one and fades in with the light inside the printer.
 function machine(printer) {
-  const name = m.printerPicture(printer.model); if (!name) return null
-  const side = state => el('img', { src: `/printers/${name}-${state}.webp`, alt: '', width: 900, height: 900, decoding: 'async' }), lit = side('on'), box = el('div', { className: 'machine-pic', role: 'img' }, side('off'), lit); lit.className = 'lit'
-  live.onPaint(() => { const on = m.printerLit(printer, live.states); box.classList.toggle('on', on); box.setAttribute('aria-label', `${printer.model} with its light ${on ? 'on' : 'off'}`) })
-  return box
+  const pic = printerPic(printer, live.calm); if (!pic) return null
+  live.onPaint(() => pic.paint(live.states)); return pic.box
 }
 
 function printerCard(printer) {
@@ -51,9 +49,11 @@ function printerCard(printer) {
       return el('li', { className: t.active ? 'active' : '' }, t.color ? el('button', { type: 'button', 'aria-label': `Color of ${t.name}`, 'aria-haspopup': 'dialog', onclick: e => showColor(e.currentTarget, t) }, chip) : chip, el('span', {}, el('b', { textContent: t.name }), el('small', { textContent: [t.active && 'in use', t.left && `${t.left}% left`].filter(Boolean).join(', ') })))
     })))))
   })
-  const view = printer.camera && live.states[printer.camera] ? picture(printer.camera, `Camera view of ${printer.name}`, true) : p.picture ? picture(p.picture, `Picture of the model on ${printer.name}`) : null, looks = machine(printer)
-  return card(printer.model && !printer.name.includes(printer.model) ? `${printer.name}, ${printer.model}` : printer.name, el('div', { className: 'machine' }, looks, heats), el('div', { className: view || !looks ? 'job' : 'job alone' }, el('div', {}, is, pct, track, task, when, layer, el('div', { className: 'acts' }, pause, resume, stop), none, speedRow), view || (looks ? null : art('printer'))),
-    units, printer.lights.length ? el('ul', {}, printer.lights.map(id => deviceRow(id, printer.name))) : null, extra(printer.more, 'More readings'))
+  const view = printer.camera && live.states[printer.camera] ? picture(printer.camera, `Camera view of ${printer.name}`, true) : p.picture ? picture(p.picture, `Picture of the model on ${printer.name}`) : null, looks = machine(printer), { near, rest } = m.printerSwitches(printer), row = id => deviceRow(id, printer.name), lights = near.length ? el('ul', {}, near.map(row)) : null
+  // Out of reach, a switch would only show what the light was last.
+  if (lights) live.onPaint(() => { lights.hidden = !m.printerView(printer, live.states).online })
+  return card(printer.model && !printer.name.includes(printer.model) ? `${printer.name}, ${printer.model}` : printer.name, el('div', { className: 'machine' }, looks || lights ? el('div', { className: 'looks' }, looks, lights) : null, heats), el('div', { className: view || !looks ? 'job' : 'job alone' }, el('div', {}, is, pct, track, task, when, layer, el('div', { className: 'acts' }, pause, resume, stop), none, speedRow), view || (looks ? null : art('printer'))),
+    units, rest.length ? el('ul', {}, rest.map(row)) : null, extra(printer.more, 'More readings'))
 }
 
 // The plug: its switch and live draw, and a part that opens with on and off times and energy use.

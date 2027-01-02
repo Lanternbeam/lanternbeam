@@ -8,6 +8,7 @@ import { nightRequests, nightsOf, twoSides } from '/bed.js'
 import * as sun from '/solar.js'
 import { drawChart } from '/chart.js'
 import * as power from '/power.js'
+import { printerPic } from '/printerpic.js'
 import * as per from '/periods.js'
 import * as ppl from '/people.js'
 import { fridgeNow } from '/fridge.js'
@@ -439,12 +440,9 @@ function showColor(from, tray) {
 // Only a scroll that moves the spool away from its box closes it.
 addEventListener('scroll', () => { const box = $('color'); if (box.matches(':popover-open') && Math.abs(colorFrom.getBoundingClientRect().top - colorTop) > 4) box.hidePopover() }, { passive: true })
 
-// The printer's picture. The lit one lies over the dark one and fades in with the light inside the printer.
 function printerImage(printer) {
-  const name = m.printerPicture(printer.model); if (!name) return null
-  const side = state => el('img', { src: `/printers/${name}-${state}.webp`, alt: '', width: 900, height: 900, decoding: 'async' }), lit = side('on'), box = el('div', { className: 'machine-pic', role: 'img' }, side('off'), lit); lit.className = 'lit'
-  painters.push(() => { const on = m.printerLit(printer, states); box.classList.toggle('on', on); box.setAttribute('aria-label', `${printer.model} with its light ${on ? 'on' : 'off'}`) })
-  return box
+  const pic = printerPic(printer); if (!pic) return null
+  painters.push(() => pic.paint(states)); return pic.box
 }
 
 function printerPanel(printer) {
@@ -477,8 +475,11 @@ function printerPanel(printer) {
   })
   const view = printer.camera ? picture(printer.camera, `Camera view of ${printer.name}`, true) : p.picture ? picture(p.picture, `Picture of the model on ${printer.name}`) : null
   job.append(...[stack, el('div', { className: 'facts' }, status, big, bar, task, when, layer, el('div', { className: 'controls' }, pause, resume, stop), none, speedRow), view].filter(Boolean))
+  const looks = printerImage(printer), { near, rest } = m.printerSwitches(printer), row = id => deviceRow(id, printer.name), lights = near.length ? el('ul', {}, ...near.map(row)) : null
+  // Out of reach, a switch would only show what the light was last.
+  if (lights) painters.push(() => { lights.hidden = !m.printerView(printer, states).online })
   return el('section', { className: 'printer' }, el('div', { className: 'head' }, el('h2', { textContent: printer.name }), printer.model && !printer.name.includes(printer.model) ? el('span', { className: 'sum', textContent: printer.model }) : null),
-    el('div', { className: 'machine' }, printerImage(printer), heats), job, trays, printer.lights.length ? el('ul', {}, ...printer.lights.map(id => deviceRow(id, printer.name))) : null, extra(printer.more, 'More readings'))
+    el('div', { className: 'machine' }, looks || lights ? el('div', { className: 'looks' }, looks, lights) : null, heats), job, trays, rest.length ? el('ul', {}, ...rest.map(row)) : null, extra(printer.more, 'More readings'))
 }
 
 const listed = names => names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]

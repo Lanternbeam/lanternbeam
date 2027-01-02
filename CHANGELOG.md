@@ -2,6 +2,13 @@
 
 Numbered versions start with 1.0.0. Before that, Lanternbeam was one family's private page, changed several times a day and without version numbers, so those changes are listed by date.
 
+## 1.8.4, January 2, 2027
+
+- Every Bambu Lab printer that Home Assistant knows now has a picture on its page, in every look. New are A1 mini, A1, A2L, P1P, P2S, P3C, X1, X1E, X2D, H2S, H2D, H2D Pro and H2C, beside the X1 Carbon, P1S and H3C
+- The heatbed light of the H2 models and the H3C shows by itself below the bed, next to the chamber light. It is blue, and red while the bed is still heating up
+- The print head moves while the printer is printing. It stops when the print is paused, done or stopped, and while the printer heats up or changes filament. It stays still with Calm on, or when your device asks for less motion
+- The switches of a printer's lights are right below its picture, instead of at the end of its card. They are left out while the printer is out of reach
+
 ## 1.8.3, January 2, 2027
 
 - Fixed: Nest cameras that said "Try again" on the Security tab, mostly after choosing another look. Google takes about 10 requests a minute for all Nest cameras of a home together, and each look started counting again. All looks now share one count, a camera that has to wait says for how many seconds and then starts by itself, and a refusal because of that limit is no longer shown as a fault. Press This one first to move a camera to the front

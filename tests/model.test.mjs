@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { buildPrinters, buildRooms, controlsFor, describe, litLights, minutesLeft, normalizeAddress, plainColor, printerFacts, printerLit, printerPicture, printerView, roomSummary } from '../public/model.js'
+import { buildPrinters, buildRooms, controlsFor, describe, litLights, minutesLeft, normalizeAddress, plainColor, printerFacts, printerPicture, printerScene, printerSwitches, printerView, roomSummary } from '../public/model.js'
 
 const st = (entity_id, state, attributes = {}) => ({ entity_id, state, attributes: { friendly_name: entity_id.split('.')[1], ...attributes } })
 const map = (...list) => Object.fromEntries(list.map(s => [s.entity_id, s]))
@@ -81,19 +81,35 @@ test('a printer out of reach shows no old progress and no controls', () => {
 })
 
 test('only a model with its own picture gets one', async () => {
-  assert.deepEqual(['X1C', 'X1 Carbon', 'Bambu Lab X1E', 'P1S', 'h3c', 'H2D', 'P2S', 'A1 mini', '', undefined].map(printerPicture), ['x1c', 'x1c', 'x1c', 'p1s', 'h3c', null, null, null, null, null])
-  for (const name of ['x1c', 'p1s', 'h3c']) for (const side of ['off', 'on']) assert.ok((await readFile(new URL(`../public/printers/${name}-${side}.webp`, import.meta.url))).length > 5000)
+  assert.deepEqual(['X1C', 'X1 Carbon', 'Bambu Lab X1E', 'P1S', 'h3c', 'H2DPRO', 'H2D Pro', 'P2S', 'A1 mini', 'A1MINI', 'A2L', 'Another one', 'constructor', '', undefined].map(printerPicture), ['x1c', 'x1c', 'x1e', 'p1s', 'h3c', 'h2dpro', 'h2dpro', 'p2s', 'a1mini', 'a1mini', 'a2l', null, null, null, null])
 })
 
 test('the picture lights up with the printer’s own light, and never from an old value', () => {
   const more = [['light.x_chamber_light', 'on', { hidden_by: 'user' }], ['binary_sensor.x_door', 'off'], ['sensor.x_nozzle_size', '0.4'], ['sensor.x_nozzle_type', 'hardened_steel'], ['sensor.x_total_usage', '26.06'], ['sensor.x_part_fan_speed', '70'], ['sensor.x_exhaust_fan_speed', '0'], ['sensor.x_print_bed_type', 'textured_plate']]
   const s = { ...states, ...map(...more.map(([id, v]) => st(id, v))) }, [p] = buildPrinters(s, { ...reg, entities: [...reg.entities, ...more.map(([id, , x]) => ent(id, 'p1', x))] }), facts = s => Object.fromEntries(printerFacts(p, s).map(f => [f.label, f.value]))
-  assert.equal(printerLit(p, s), true); assert.deepEqual(p.lights, [], 'a hidden light stays out of the list')
-  assert.deepEqual(facts(s), { Light: 'On', Door: 'Closed', Fans: 'Part 70%', Plate: 'Textured plate', 'Nozzle size': '0.4 mm hardened steel', 'Total use': '26 hours' })
-  assert.equal(printerLit(p, { ...s, 'light.x_chamber_light': st('light.x_chamber_light', 'off') }), false)
-  assert.equal(facts({ ...s, 'light.x_chamber_light': st('light.x_chamber_light', 'unavailable') }).Light, undefined)
-  for (const gone of ['offline', 'unavailable']) { const off = { ...s, 'sensor.x_print_status': st('sensor.x_print_status', gone) }; assert.equal(printerLit(p, off), false); assert.deepEqual(Object.keys(facts(off)), ['Nozzle size', 'Total use']) }
-  const [plain] = buildPrinters(states, reg); assert.deepEqual([printerLit(plain, states), printerFacts(plain, states)], [false, []])
+  const lit = s => printerScene(p, s).chamber; assert.equal(lit(s), true); assert.deepEqual(p.lights, [], 'a hidden light stays out of the list')
+  assert.deepEqual(facts(s), { 'Chamber light': 'On', Door: 'Closed', Fans: 'Part 70%', Plate: 'Textured plate', 'Nozzle size': '0.4 mm hardened steel', 'Total use': '26 hours' })
+  assert.equal(lit({ ...s, 'light.x_chamber_light': st('light.x_chamber_light', 'off') }), false)
+  assert.equal(facts({ ...s, 'light.x_chamber_light': st('light.x_chamber_light', 'unavailable') })['Chamber light'], undefined)
+  for (const gone of ['offline', 'unavailable']) { const off = { ...s, 'sensor.x_print_status': st('sensor.x_print_status', gone) }; assert.equal(lit(off), false); assert.deepEqual(Object.keys(facts(off)), ['Nozzle size', 'Total use']) }
+  const [plain] = buildPrinters(states, reg); assert.deepEqual([printerScene(plain, states).chamber, printerFacts(plain, states)], [false, []])
+})
+
+test('the heatbed light is its own light, red only while the bed still warms up', () => {
+  const ids = ['light.x_chamber_light', 'light.x_heatbed_light', 'sensor.x_bed_temperature', 'sensor.x_bed_target_temperature'], full = { ...reg, entities: [...reg.entities, ...ids.map(id => ent(id, 'p1'))] }, hidden = { ...full, entities: full.entities.map(e => e.entity_id.startsWith('light.') ? { ...e, hidden_by: 'user' } : e) }
+  const at = (chamber, bed, now, goal, status = 'running', reg = full) => { const s = { ...states, ...map(...ids.map((id, i) => st(id, [chamber, bed, now, goal][i])), st('sensor.x_print_status', status)) }, [p] = buildPrinters(s, reg); return { ...printerScene(p, s), facts: printerFacts(p, s).map(f => `${f.label}: ${f.value}`), near: printerSwitches(p).near } }
+  const show = (...a) => { const s = at(...a); return [s.chamber, s.bed] }
+  assert.deepEqual(show('on', 'off', 60, 60), [true, null]); assert.deepEqual(show('off', 'on', 60, 60), [false, 'blue']); assert.deepEqual(show('on', 'on', 59, 60), [true, 'blue']); assert.deepEqual(show('off', 'off', 20, 60), [false, null])
+  assert.deepEqual(show('off', 'on', 31, 60), [false, 'red']); assert.deepEqual(show('off', 'on', 60, 0), [false, 'blue'], 'cooling down is not heating'); assert.deepEqual(show('on', 'on', 31, 60, 'offline'), [false, null], 'an old value never glows')
+  assert.deepEqual(at('off', 'on', 31, 60, 'running', hidden).facts, ['Chamber light: Off', 'Heatbed light: On, bed is heating']); assert.deepEqual(at('on', 'unknown', 60, 60, 'running', hidden).facts, ['Chamber light: On'])
+  assert.deepEqual([at('on', 'on', 60, 60).near, at('on', 'on', 60, 60).facts], [ids.slice(0, 2), []], 'both have a switch by the picture, so no line of their own')
+  assert.deepEqual(printerSwitches({ lights: ['fan.x_part', 'light.x_heatbed_light', 'light.x_chamber_light'], glows: ids.slice(0, 2), parts: { bedLight: ids[1] } }), { near: ids.slice(0, 2), rest: ['fan.x_part'] })
+})
+
+test('the print head moves only during the printing itself', () => {
+  const at = (status, stage) => { const s = { ...states, ...map(st('sensor.x_print_status', status), ...stage ? [st('sensor.x_current_stage', stage)] : []) }, [p] = buildPrinters(s, { ...reg, entities: [...reg.entities, ent('sensor.x_current_stage', 'p1')] }); return printerScene(p, s).moving }
+  for (const stage of [undefined, 'printing', 'unknown']) assert.equal(at('running', stage), true)
+  for (const [status, stage] of [['running', 'heatbed_preheating'], ['running', 'changing_filament'], ['running', 'paused_user'], ['pause', 'printing'], ['prepare'], ['finish'], ['failed'], ['idle'], ['offline'], ['unavailable']]) assert.equal(at(status, stage), false, `${status} ${stage}`)
 })
 
 test('a spool shows the color name Home Assistant gives, and none when there is none', () => {
