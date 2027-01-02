@@ -1,5 +1,5 @@
 // Lights by room and floor. No network or page access, so it can be tested alone.
-import { domainOf, isBambu, isGroup, lightSwitches, nameOf } from './model.js'
+import { domainOf, isBambu, isDown, isGroup, lightSwitches, nameOf } from './model.js'
 
 // Where Home Assistant has no floor for a room, these words in a room's name or a Hue zone's name settle it.
 const LEVELS = [/\b(1st|first|ground|main)\b|downstairs/i, /\b(2nd|second)\b|upstairs/i, /\b(3rd|third)\b|attic/i, /basement|cellar/i]
@@ -22,7 +22,8 @@ export function buildLights(states, reg) {
   for (const [id, state] of Object.entries(states)) {
     if (domainOf(id) !== 'light' && !lamps.has(id)) continue
     const entry = entities.get(id), device = devices.get(entry?.device_id)
-    if (entry && (entry.hidden_by || entry.entity_category) || isBambu(device)) continue
+    // The lights on network equipment are settings of the network, so no light switch here reaches them.
+    if (entry && (entry.hidden_by || entry.entity_category || entry.platform === 'unifi') || isBambu(device)) continue
     const area = areas.get(entry?.area_id || device?.area_id), key = area?.area_id || ''
     const group = isGroup(state, states)
     if (group && !area) { zones.push(state); continue }
@@ -41,4 +42,12 @@ export function buildLights(states, reg) {
   }
   const list = [...rooms.values()].filter(r => r.lights.length).sort((a, b) => !a.id - !b.id || a.name.localeCompare(b.name, undefined, { numeric: true }))
   return { floors: floors.filter(f => list.some(r => r.floor === f.id)), rooms: list, unplaced: list.filter(r => !r.floor) }
+}
+
+// The lights that have to change to get all of them on or off. What doesn't respond is left out, so the rest still goes.
+export const toChange = (ids, states, to) => ids.filter(id => to === 'off' ? states[id]?.state === 'on' : !isDown(states[id]) && states[id].state !== 'on')
+// The devices of a room, sorted for its card on the Devices page: each light by itself, the room's own light (such as a Hue room, which reaches all of them) and the rest. Without a light of its own there is nothing to open or close. `lights` is what buildLights gave.
+export function cardOf(ids, room, lights) {
+  const found = lights.rooms.find(r => r.id === room), own = (found?.lights || []).filter(id => ids.includes(id)), group = own.length && ids.includes(found.group) ? found.group : null
+  return { lights: own, group, rest: ids.filter(id => id !== group && !own.includes(id)) }
 }

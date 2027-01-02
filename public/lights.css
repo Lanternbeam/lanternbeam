@@ -9,3 +9,9 @@
 .grip { flex: none; display: grid; place-items: center; width: 34px; height: 44px; font-size: 22px; color: var(--soft); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none } .held { opacity: .75; outline: 2px dashed var(--cyan); outline-offset: 2px; border-radius: 8px } .held .grip { cursor: grabbing }
 .moves { flex: none; display: flex; gap: 6px } .moves .btn { width: 44px; min-height: 44px; padding: 0; font-size: 20px } .moves .btn:disabled { opacity: .35 }
 @media (max-width: 680px) { .arranger li.panel { padding-inline: 8px } .arranger li > ol { padding-left: 0 } .arranger .line { gap: 8px } .arranger li li .line { flex-wrap: wrap } .arranger li li .line > b { flex: 1 1 calc(100% - 150px) } .arranger li li .line > select { order: 4; flex: 0 0 calc(100% - 42px); max-width: none; margin-left: 42px } .arranger li li { padding-bottom: 6px } }
+/* A room on the Devices page: its lights close, the rest stays. */
+.with-rest > ul + ul { border-top: 1px solid var(--line) }
+/* The dashboard's switch for the whole house. */
+.house-lights { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0 } .house-lights[hidden] { display: none }
+.house-lights > span { min-width: 0 } .house-lights :is(small, strong) { display: block; line-height: 1.25 } .house-lights small { font-size: 14px; color: var(--soft) } .house-lights strong { font-size: 17px; font-weight: 600 }
+.house-lights .seg { flex: none; margin: 0 } .house-lights .seg button { min-width: 64px; min-height: 44px; text-align: center; justify-content: center }

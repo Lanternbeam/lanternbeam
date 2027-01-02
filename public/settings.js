@@ -5,13 +5,13 @@ import { buildPrinters } from './model.js'
 import { buildStations, listPlugs } from './power.js'
 import { buildSolar } from './solar.js'
 
-// plugs: printer to switch, '' for none. A printer that isn't listed is matched by name. fridge: a switch, '' to match by name. right: bed to the sleeper on its right side. walk: how many seconds footprints stay on the map after motion. doors: door sensor to the room its footprints are in, '' for none. One that isn't listed has them in its own room. maps: which maps the Map tab shows, see maps.js.
-export const DEFAULTS = { name: '', links: [], off: [], plugs: {}, fridge: '', right: {}, walk: 30, doors: {}, maps: 'both' }
+// plugs: printer to switch, '' for none. A printer that isn't listed is matched by name. fridge: a switch, '' to match by name. right: bed to the sleeper on its right side. walk: how many seconds footprints stay on the map after motion. doors: door sensor to the room its footprints are in, '' for none. One that isn't listed has them in its own room. maps: which maps the Map tab shows, see maps.js. widgets: the ones an administrator shared with everyone, see ownwidgets.js.
+export const DEFAULTS = { name: '', links: [], off: [], plugs: {}, fridge: '', right: {}, walk: 30, doors: {}, maps: 'both', widgets: [] }
 // start: what the custom folder begins with, until something is saved in the Settings tab.
 export const withDefaults = (kept, start) => ({ ...DEFAULTS, ...start || {}, ...kept || {} })
 export const MOST_LINKS = 5
 // The release this copy runs. The dashboard and Settings show it in every look.
-export const VERSION = '1.8.7'
+export const VERSION = '1.9.0'
 
 const many = (n, one, more = one + 's') => `${n} ${n === 1 ? one : more}`
 export const INTEGRATIONS = [

@@ -23,18 +23,18 @@ export function areaChart({ label, show, empty }) {
   for (let i = 1; i < 6; i++) plot.append(svg('line', { x1: i * W / 6, x2: i * W / 6, y1: 0, y2: H, class: 'grid' })); for (let i = 1; i < 4; i++) plot.append(svg('line', { x1: 0, x2: W, y1: i * H / 4, y2: i * H / 4, class: 'grid' }))
   const area = svg('path', { class: 'area' }), line = svg('path', { class: 'line', 'vector-effect': 'non-scaling-stroke' }); plot.append(area, line)
   box.append(plot, top, from, to, mark, tip, none)
-  let points = [], a = 0, b = 1, max = 1
-  const clock = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), y = v => H - v / max * (H - 26)
+  let points = [], a = 0, b = 1, max = 1, low = 0
+  const clock = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), y = v => H - (v - low) / (max - low) * (H - 26)
   const move = e => {
     if (points.length < 2) return
     const r = plot.getBoundingClientRect(), t = a + (e.clientX - r.left) / r.width * (b - a), p = points.reduce((x, q) => Math.abs(q.t - t) < Math.abs(x.t - t) ? q : x), left = (p.t - a) / (b - a)
     tip.hidden = mark.hidden = false; say(tip, `${clock(p.t)}, ${show(p.v)}`); mark.style.left = tip.style.left = left * 100 + '%'; mark.style.top = y(p.v) / H * 100 + '%'; tip.classList.toggle('right', left > .6)
   }
   plot.addEventListener('pointermove', move); plot.addEventListener('pointerdown', move); plot.addEventListener('pointerleave', () => { tip.hidden = mark.hidden = true })
-  return { node: box, draw(list, start, end) {
+  return { node: box, draw(list, start, end, base = 0) {
     points = list; none.hidden = list.length > 1; for (const n of [area, line]) n.setAttribute('d', ''); say(top, ''); say(from, ''); say(to, '')
     if (list.length < 2) return
-    a = start ?? list[0].t; b = end ?? list.at(-1).t; max = Math.max(...list.map(p => p.v)) || 1
+    a = start ?? list[0].t; b = end ?? list.at(-1).t; low = base; max = Math.max(...list.map(p => p.v)) || 1
     const d = list.map((p, i) => `${i ? 'L' : 'M'}${((p.t - a) / (b - a) * W).toFixed(1)} ${y(p.v).toFixed(1)}`).join(''), x = t => ((t - a) / (b - a) * W).toFixed(1)
     line.setAttribute('d', d); area.setAttribute('d', `${d}L${x(list.at(-1).t)} ${H}L${x(list[0].t)} ${H}Z`); say(top, `Peak ${show(max)}`); say(from, clock(a)); say(to, clock(b))
   } }

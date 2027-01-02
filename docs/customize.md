@@ -5,7 +5,7 @@ There are three levels. The first two always survive updates.
 | | What | Survives updates |
 |---|---|---|
 | 1 | The **Settings** tab: name, logo, links, equipment, calendar and maps | Always. It isn't in the code at all. |
-| 2 | The folder **`public/custom`**: logo, colors, your own tabs and cards | Always. Updates never touch this folder. |
+| 2 | The folder **`public/custom`**: logo, colors, your own tabs and widgets | Always. Updates never touch this folder. |
 | 3 | Changes to any other file | Kept, unless a new version changed the same lines. Then you are asked, and nothing is overwritten. |
 
 So put your work in `public/custom` whenever you can. If it would be useful to everyone, [offer it to the project](../CONTRIBUTING.md) instead, and you never have to carry it yourself.
@@ -38,7 +38,56 @@ export const tabs = [{
 }]
 ```
 
-## Your own dashboard card
+## Your own dashboard widget
+
+### Made with Claude, without code
+
+This works on a phone too, and needs no copy on GitHub.
+
+1. In **Settings**, open **Dashboard** and press **Make a widget with Claude**.
+2. Write what you want to see. Copy the text below it and give it to [Claude](https://claude.ai/new). The text lists your devices, so Claude knows their names.
+3. Paste Claude's answer and press **Add the widget**. It now stands under **More widgets**. Press **Add** there to put it on your dashboard.
+
+**Change** gives Claude the widget as it is now, and **Delete** removes it. Home Assistant keeps these widgets with your account, so they are yours alone, on all your devices and in every look.
+
+An administrator can press **Share with everyone**. Everyone who signs in then finds the widget under **More widgets** and decides whether to add it. People who can only look see it without its controls. **Stop sharing** makes it yours alone again.
+
+Each part is one of these:
+
+| | Shows |
+|---|---|
+| `value`, `big` | What a device reports, in a line or in large letters |
+| `control` | A device with its switch, slider or buttons |
+| `bar` | A number between two others |
+| `chart` | A sensor over the last 1 to 48 hours |
+| `camera` | Live video |
+| `button` | Runs a scene, a script or a button. A script asks first. |
+| `text` | A sentence, with what devices report in it |
+| `days` | How many days until a date |
+
+### In the custom folder, for everyone
+
+Code can do more, and everyone who signs in gets it in Settings. In `custom.js`:
+
+```js
+export const widgets = [{
+  id: 'mailbox',
+  name: 'Mailbox',
+  about: 'Whether there is mail.',
+  size: 'small',
+  draw: home => home.reading('binary_sensor.mailbox'),
+}]
+```
+
+| | |
+|---|---|
+| `id`, `name`, `draw` | Needed. The id has lowercase letters, digits and `-`. `draw` gives what is below the heading. |
+| `about` | A sentence for Settings |
+| `size` | `small`, `medium` or `large`: how much height it needs. What is longer scrolls inside the widget. |
+| `place` | `left`, `middle` or `right` puts it on every dashboard at once. Without it, it waits in Settings. |
+| `icon` | One of the names in `SIGNS` in `public/ownwidgets.js` |
+
+Cards from before version 1.9.0 keep working as they are. Each is now a widget too: it starts on the left, and everyone can move it or take it away in Settings.
 
 ```js
 export const cards = [
@@ -94,7 +143,7 @@ export const galaxy = false
 
 If JARVIS is left out and you don't mention Galaxy, it is left out as well.
 
-Your own tabs, cards and colors are for Lanternbeam, the first look. JARVIS, Wizard and Galaxy don't show them.
+Your own tabs and colors are for Lanternbeam, the first look. JARVIS, Wizard and Galaxy don't show them. Your widgets and cards are in every look.
 
 ## What `home` offers
 

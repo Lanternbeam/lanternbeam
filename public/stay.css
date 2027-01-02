@@ -1,0 +1,15 @@
+/* The title of a page and its Close button stay in place while the rest scrolls, in every look. Loaded last, before people's own custom.css.
+   Each look gives the strip its color with --strip. stay.js measures --under-top: how high the bar above is, where the whole page scrolls instead of its middle. */
+:root { --strip: var(--wall, var(--void)); --under-top: 0px }
+html { scroll-padding-top: calc(var(--under-top) + 76px) } main { scroll-padding-top: 76px }
+main:has(> .sheet > header), main:has(> .station-top) { padding-top: 0 }
+.sheet > header, main > .station-top, main.map3d > .station-top { position: sticky; top: calc(var(--under-top) - 1px); z-index: 2; margin: 0; padding-block: 9px; background: var(--strip); box-shadow: 0 0 0 100vmax var(--strip); clip-path: inset(0 -100vmax) }
+.sheet > header + .under-title { margin-top: -10px }
+[data-scrolls=page] main.map3d { overflow: visible }
+@media (max-width: 680px) { html:has(main.map) { scroll-padding-top: calc(var(--under-top) + 124px) } }
+/* What lies on top of a picture stays below the strip. */
+.cam, .station-view, .h3-stage, .cal-hours { isolation: isolate }
+/* On a phone that is held sideways every line counts. */
+@media (max-height: 560px) { .sheet > header, main > .station-top, main.map3d > .station-top { padding-block: 3px } .sheet > header > .sign { height: 40px; margin: 0 } :is(.sheet > header, .station-top) h1 { font-size: 22px } }
+/* The boxes that open over a page do it in updates.css. Here their title reaches from edge to edge. */
+dialog.update > .update-top { margin-inline: -22px; padding-inline: 22px }

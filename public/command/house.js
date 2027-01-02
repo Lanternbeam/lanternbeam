@@ -54,10 +54,11 @@ export function airNow(kit, states, unit) {
 export function camerasNow(kit, states) { return { count: kit.cameras.length, up: kit.cameras.filter(id => known(states[id])).length } }
 
 const SKY = { sunny: ['sun', 'Sunny'], 'clear-night': ['moon', 'Clear'], cloudy: ['cloud', 'Cloudy'], partlycloudy: ['cloud-sun', 'Partly cloudy'], rainy: ['cloud-rain', 'Rain'], pouring: ['cloud-rain', 'Heavy rain'], lightning: ['cloud-lightning', 'Lightning'], 'lightning-rainy': ['cloud-lightning', 'Thunderstorms'], fog: ['cloud-fog', 'Fog'], snowy: ['cloud-snow', 'Snow'], 'snowy-rainy': ['cloud-snow', 'Sleet'], hail: ['cloud-snow', 'Hail'], windy: ['wind', 'Windy'], 'windy-variant': ['wind', 'Windy'], exceptional: ['cloud', 'Unusual weather'] }
+export const skyOf = state => SKY[state] || ['cloud', 'No report']
 export function weatherNow(kit, states, unit) {
   const s = states[kit.weather]
   if (isDown(s)) return null
-  const night = states['sun.sun']?.state === 'below_horizon', [icon, words] = SKY[s.state] || ['cloud', 'No report'], sensor = splitTemps(kit.temps).out.find(t => domainOf(t.id) !== 'weather' && readTemp(states[t.id], unit)), a = s.attributes
+  const night = states['sun.sun']?.state === 'below_horizon', [icon, words] = skyOf(s.state), sensor = splitTemps(kit.temps).out.find(t => domainOf(t.id) !== 'weather' && readTemp(states[t.id], unit)), a = s.attributes
   return { icon: night && icon === 'cloud-sun' ? 'cloud-moon' : night && icon === 'sun' ? 'moon' : icon, words, night, temp: readTemp(s, unit), outside: sensor ? readTemp(states[sensor.id], unit) : null, humidity: Number.isFinite(a.humidity) ? a.humidity : null, wind: Number.isFinite(a.wind_speed) ? `${Math.round(a.wind_speed)} ${a.wind_speed_unit || ''}`.trim() : null }
 }
 

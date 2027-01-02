@@ -2,6 +2,31 @@
 
 Numbered versions start with 1.0.0. Before that, Lanternbeam was one family's private page, changed several times a day and without version numbers, so those changes are listed by date.
 
+## 1.9.0, January 2, 2027
+
+- The dashboard is yours to arrange, in every look. Press Widgets on its picture, or open Dashboard in Settings: drag each widget by its dots to the left, the middle or the right, or use its buttons, and take away what you don't need. Home & Security, the picture with the commands, the header and the tabs stay where they are
+- Nine widgets to add: Clock, Forecast for the next five days, Lights by room with a switch for each, Room temperatures, Scenes, Cameras with motion, To-do lists with a box to tick, Last night's sleep, and Motion. A widget that needs something your home doesn't have says what is missing
+- Home Assistant keeps your dashboard with your account, so it is the same on each of your devices and in every look, and nobody else's page changes. People who can only look can have their own too. Usual dashboard brings everything back
+- Quick access opens the tabs you choose, up to eight, in the order you press them in the same place in Settings. Its buttons now have the names and icons of the tabs, so the one that opened Devices is called Devices instead of Home
+- Make your own widgets with Claude. In Settings, under Dashboard, write what you want to see, give Claude the text and paste its answer. The widget is then ready to add like any other, in every look, and only you have it, until an administrator presses Share with everyone. It can show and control your devices, but holds no code
+- Cards in the custom folder are widgets now, and no longer stand below the dashboard. They start on the left, and everyone can move them. New ones can have a name, a size and a place, see docs/customize.md. Every look shows them
+- On a computer, and on a tablet on its side, the dashboard is exactly as high as the screen and doesn't scroll. A column with many widgets draws them smaller. When one more doesn't fit, Settings says which side is too long and leaves everything as it was. A dashboard made on a larger screen leaves out the last widgets of a side that is too long, and says so on the picture. A phone, and a tablet standing up, still scroll, so there everything fits
+
+## 1.8.9, January 2, 2027
+
+- The title of a page and its Close button stay in place while you scroll, on every page, in every look, on a phone, tablet and computer. Only what is below them moves, so you can close a page from anywhere in it. On the Map tab, the switch between the maps and the floors stay too
+- The boxes that open from Settings, such as what is new and how to make a map, keep their title and Close in place as well
+- A page's short explanation, such as the one on People, now stands below the title and scrolls away
+
+## 1.8.8, January 2, 2027
+
+- On the Devices page, the switch for all lights of a room is now at the top, beside the room's name. Press + to see each light and − to close them again. They start closed, and the browser remembers what you left open. Where a room has a light that stands for all of them, such as a Hue room, its brightness and colors stay in sight. The room's other devices stay where they were
+- A room's scenes open and close with + and − too, on the Devices page and beside both maps
+- The dashboard has All lights, On and Off, for the whole house, in every look. Both ask first and say how many lights will change. It reaches the same lights as the Lights page, never a printer, a plug that measures power, or the lights on network equipment. People who can only look don't see it
+- An Insteon in-wall switch counts as a light whatever its name, unless the name says that it works something else, such as a fan, or you gave it an icon that is not a light's. Lights and Devices now agree on it in every room
+- On the dashboard, the weather moved to the right, above Climate, and today's calendar to the left, below Home & Security
+- On the Insights page, Power at the plugs is directly below Solar today, without a gap
+
 ## 1.8.7, January 2, 2027
 
 - The Speak button is gone from the dashboard, in every look. Press Type a command and write what you want. The page no longer uses the microphone at all, and tells the browser never to allow it here. The assistant can still read its answers out loud: Speak answers in Settings turns that on or off

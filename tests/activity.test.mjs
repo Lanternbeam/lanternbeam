@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 import { Activity, KEEP, PAUSE } from '../src/activity.mjs'
+import { checkWidget, SAMPLE } from '../public/ownwidgets.js'
 import { checked } from '../src/settings.mjs'
 import worker from '../src/worker.mjs'
 import { eventWords, spentWords, visitRecorder, whenWords } from '../public/activity.js'
@@ -86,14 +87,14 @@ test('anyone signed in can read the camera choice, but only administrators can c
   assert.equal((await boss.ask('../activity/save', list, good)).status, 404); assert.equal((await boss.ask('../cameras/start', {}, good)).status, 404)
 })
 
-const chosen = { name: ' The Cottage ', links: [{ name: 'Router', url: 'http://192.0.2.1' }], off: ['solar'], plugs: { p1: 'switch.a', p2: '' }, fridge: '', right: { b1: 'Ann' }, walk: 15, doors: { 'binary_sensor.back': 'porch', 'binary_sensor.shed': '' }, maps: '3d' }
+const chosen = { name: ' The Cottage ', links: [{ name: 'Router', url: 'http://192.0.2.1' }], off: ['solar'], plugs: { p1: 'switch.a', p2: '' }, fridge: '', right: { b1: 'Ann' }, walk: 15, doors: { 'binary_sensor.back': 'porch', 'binary_sensor.shed': '' }, maps: '3d', widgets: [{ id: 'home-porch', ...checkWidget(SAMPLE) }] }
 test('the settings are checked, and kept apart from the camera choice', () => {
   const a = store(), clean = checked({ ...chosen, extra: 1 })
   assert.deepEqual(clean, { ...chosen, name: 'The Cottage', links: [{ name: 'Router', url: 'http://192.0.2.1/' }] })
   assert.deepEqual(a.settings(), { settings: null }); a.allow({ cameras: [] }); assert.deepEqual(a.set({ settings: clean }), { settings: clean }); assert.deepEqual(a.cameras(), { cameras: [] })
-  for (const bad of [{ name: 'x'.repeat(41) }, { name: 7 }, { links: [{ name: 'x', url: 'javascript:alert(1)' }] }, { links: [{ name: 'x', url: 'https://a:b@c.com' }] }, { links: [{ name: ' ', url: 'https://c.com' }] }, { links: Array(6).fill(chosen.links[0]) }, { off: ['lights'] }, { plugs: { p1: 'light.a' } }, { plugs: { 'a b': '' } }, { plugs: [] }, { fridge: 'lock.door' }, { right: { b1: '' } }, { right: null }, { walk: 7 }, { walk: '15' }, { walk: null }, { doors: { 'light.a': 'x' } }, { doors: { 'binary_sensor.a': 'a b' } }, { doors: { 'binary_sensor.a': 7 } }, { doors: [1] }]) assert.equal(checked({ ...chosen, ...bad }), null, JSON.stringify(bad))
+  for (const bad of [{ name: 'x'.repeat(41) }, { name: 7 }, { links: [{ name: 'x', url: 'javascript:alert(1)' }] }, { links: [{ name: 'x', url: 'https://a:b@c.com' }] }, { links: [{ name: ' ', url: 'https://c.com' }] }, { links: Array(6).fill(chosen.links[0]) }, { off: ['lights'] }, { plugs: { p1: 'light.a' } }, { plugs: { 'a b': '' } }, { plugs: [] }, { fridge: 'lock.door' }, { right: { b1: '' } }, { right: null }, { walk: 7 }, { walk: '15' }, { walk: null }, { doors: { 'light.a': 'x' } }, { doors: { 'binary_sensor.a': 'a b' } }, { doors: { 'binary_sensor.a': 7 } }, { doors: [1] }, { widgets: {} }, { widgets: null }, { widgets: [{ ...chosen.widgets[0], id: 'mine-x' }] }, { widgets: [{ ...chosen.widgets[0], parts: [] }] }, { widgets: [chosen.widgets[0], chosen.widgets[0]] }]) assert.equal(checked({ ...chosen, ...bad }), null, JSON.stringify(bad))
   assert.equal(checked(null), null); assert.equal(checked({}), null)
-  const { walk, doors, ...older } = chosen; assert.equal(checked(older).walk, 30); assert.deepEqual(checked(older).doors, {})
+  const { walk, doors, widgets, ...older } = chosen; assert.deepEqual(checked(older).widgets, []); assert.equal(checked(older).walk, 30); assert.deepEqual(checked(older).doors, {})
 })
 
 test('anyone signed in can read the settings, but only administrators can change them', async t => {
