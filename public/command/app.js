@@ -1,15 +1,17 @@
-// The page that JARVIS, Wizard and Galaxy share; skin.js says which it is: signing in, following Home Assistant, and drawing. What things mean is worked out in house.js, guard.js and assist.js, which are tested.
+// The page that all looks share; skin.js says which it is: signing in, following Home Assistant, and drawing. What things mean is worked out in house.js, guard.js and assist.js, which are tested.
 import { callService, createConnection, subscribeEntities } from '/vendor/haws/index.js'
 import { ERR_INVALID_AUTH } from '/vendor/haws/errors.js'
 import { currentLogin, forget, signIn, sitePost } from '/auth.js'
 import { visitRecorder } from '/activity.js'
-import { startOf } from '/custom.js'
+import { cardsOf, drawn as own, homeFor, startOf, tabsOf } from '/custom.js'
 import { address, isUsual, lookButtons, looksFrom, nameOf, pick } from '/look.js'
 import { live } from '/command/live.js'
 import { cameraView, leftCameras, restartCameras, tickCameras } from '/command/cams.js'
 import { card, deviceRow, extra, picks, reading, toggle } from '/command/controls.js'
 import { solarPage } from '/command/energy.js'
 import { mapPage, openAt } from '/command/mapview.js'
+import { house3dPage, openAt as openIn3d } from '/house3dview.js'
+import { allows, isMap, mapsHere, mapToOpen } from '/maps.js'
 import { calendarHere, calendarPage, loadCalendar, todayCard, todayHere } from '/calview.js'
 import { lookForUpdate, running, updateBadge } from '/updateview.js'
 import { forgetPeople, peoplePage } from '/command/people.js'
@@ -39,14 +41,14 @@ const $ = id => document.getElementById(id), app = $('app')
 const TABS = skin.tabs, HOME = address(skin.id)
 const titled = title => skin.titles[title] ? [el('span', { textContent: skin.titles[title] }), el('small', { className: 'plain', textContent: title })] : [el('span', { textContent: title })]
 const MORE = { lights: 'Lights', automations: 'Automations', integrations: 'Integrations' }
-const where = () => { const p = location.hash.slice(1).split('/')[0]; return TABS.some(t => t[0] === p) || MORE[p] ? p : 'dash' }
+const where = () => { const at = location.hash.slice(1).split('/')[0], p = skin.was?.[at] || at; return TABS.some(t => t[0] === p) || MORE[p] || p === 'map3d' ? p : 'dash' }
 let auth, conn, all = {}, allReg = null, states = {}, reg = null, kit = null, me = null, viewOnly = false, online = false, page = where(), room = decodeURIComponent(location.hash.split('/')[1] || ''), painters = [], shape = ''
-let looks = looksFrom(), name = nameOf(looks, skin.id), title = '', begin = {}, recorder = null, pipelines = null, solarLine = [], frame = {}
+let looks = looksFrom(), name = nameOf(looks, skin.id), title = '', begin = {}, recorder = null, pipelines = null, solarLine = [], frame = {}, cards = []
 const post = (who, path, body = {}) => sitePost(who, path, body)
 // What stands at the top: the skin's own name, unless the custom folder gave another.
 const brand = () => skin.brand && isUsual(skin.id, name) ? skin.brand : name
 // The open room, for the creature that belongs to it.
-const roomName = () => ['map', 'devices'].includes(page) && room ? reg?.areas.find(a => a.area_id === room)?.name || '' : ''
+const roomName = () => ['map', 'map3d', 'devices'].includes(page) && room ? reg?.areas.find(a => a.area_id === room)?.name || '' : ''
 // How many lights are on, and the sky outside, for a skin that draws them.
 function sceneNow() { if (!core?.home) return; const l = h.lightsNow(kit, states), w = h.weatherNow(kit, states, reg.unit), hour = new Date().getHours(), sun = states['sun.sun']?.state; core.home({ share: l.known ? l.on / l.known : 0, night: sun ? sun === 'below_horizon' : hour < 7 || hour > 18, icon: w?.icon || '' }) }
 const moved = new Map(), swung = new Map(), pressed = new Map()
@@ -85,7 +87,7 @@ async function control(id, c, service, data = {}) {
 }
 // What the other files see of all this. See live.js.
 Object.defineProperties(live, Object.fromEntries(Object.entries({ states: () => states, reg: () => reg, kit: () => kit, me: () => me, viewOnly: () => viewOnly, online: () => online, go: () => go, auth: () => auth, conn: () => conn, looks: () => looks, begin: () => begin }).map(([k, get]) => [k, { get }])))
-Object.assign(live, { control, sure, notice, moved, swung, settings: withDefaults(), settingsFailed: false, allowed: undefined, map: undefined, mapFailed: false, onPaint: f => painters.push(f), paint: () => paint(), build: keep => build(keep), loadAllowed, rooms: () => m.buildRooms(states, reg, new Set([...kit.stations.map(s => s.plug?.device), kit.fridge?.device].filter(Boolean)), live.settings.off) })
+Object.assign(live, { control, sure, notice, moved, swung, settings: withDefaults(), settingsFailed: false, allowed: undefined, map: undefined, mapFailed: false, house: null, onPaint: f => painters.push(f), paint: () => paint(), build: keep => build(keep), loadAllowed, rooms: () => m.buildRooms(states, reg, new Set([...kit.stations.map(s => s.plug?.device), kit.fridge?.device].filter(Boolean)), live.settings.off) })
 
 // ---- The assistant ----
 const talk = { state: 'idle', said: '', reply: '', job: null, conversation: null, typing: false, turn: 0 }
@@ -132,7 +134,16 @@ let paintTalk = () => {}
 const OPENS = { climate: 'insights', studio: 'printers', energy: 'solar', home: 'devices', today: 'calendar' }
 const panel = (name, title, sign, ...kids) => el('section', { className: `panel ${name}`, 'aria-label': title }, el('h2', {}, OPENS[name] ? el('button', { className: 'opens', onclick: () => go(OPENS[name]), title: `Open ${title}` }, icon(sign), titled(title), icon('chevron-right')) : [icon(sign), titled(title)]), ...kids)
 const stat = (label, cls = '') => { const value = el('strong'), node = el('div', { className: `stat ${cls}` }, el('span', { textContent: label }), value); return { node, value } }
-const go = (to, inner = '') => { if (to === 'map') openAt(inner); page = to; room = inner; recorder?.note('page', to); history.pushState(null, '', to === 'dash' ? HOME : `#${to}${inner ? '/' + encodeURIComponent(inner) : ''}`); build() }
+const go = (to, inner = '') => { if (to === 'map') openAt(inner); if (to === 'map3d') openIn3d(inner); page = to; room = inner; recorder?.note('page', to); history.pushState(null, '', to === 'dash' ? HOME : `#${to}${inner ? '/' + encodeURIComponent(inner) : ''}`); build() }
+// The Map tab holds the floor plan and the 3D map. Settings says which, and this browser remembers the one used last.
+const mapThere = () => ({ map: !!live.map?.floors.length, map3d: !!live.house }), maps = () => mapsHere(live.settings.maps, mapThere(), !!me?.is_admin)
+const openTab = to => go(to === 'map' ? mapToOpen(maps(), mapThere(), isMap(page) ? page : choices.map) || 'map' : to)
+// A room stays open when the map changes, if the other one has it.
+const onMap = (to, id) => !!id && !!(to === 'map' ? live.map?.floors.some(f => f.rooms.some(r => r.area === id)) : live.house?.rooms.some(r => r.area === id))
+function withSwitch(body) {
+  const here = maps(), title = body[0].matches('h1') ? body[0] : body[0].querySelector('h1'); if (here.length < 2 || !title) return body
+  title.after(picks('Which map', [['map', 'Floor plan'], ['map3d', '3D']], page, to => { if (to === page) return; choose('map', to); go(to, onMap(to, room) ? room : ''); frame.main.querySelector('.which-map [aria-pressed=true]')?.focus({ preventScroll: true }) })); title.nextSibling.classList.add('which-map'); return body
+}
 const temp = t => t ? `${Math.round(t.value)}${t.unit}` : 'No reading'
 const kw = v => v === null || v === undefined ? 'No reading' : `${v.toFixed(1)} kW`
 const tone = (node, t) => { node.dataset.tone = t }
@@ -181,7 +192,7 @@ function dashPage() {
   let had = ''
   painters.push(() => { const list = h.attention(kit, states).slice(0, 2), key = JSON.stringify(list); if (key === had) return; had = key; alerts.replaceChildren(...list.map(a => el('button', { textContent: a.text, onclick: () => go(a.go) }))) })
   const quick = [['devices', 'Home', 'house'], ['lights', 'Lights', 'lightbulb'], ['security', 'Security', 'shield-check'], has('map') ? ['map', 'Map', skin.tabs.find(t => t[0] === 'map')[2]] : ['insights', 'Insights', 'chart-column']]
-  const middle = el('div', { className: 'col middle' }, el('div', { className: 'stage' }, globe, alerts), el('div', { className: 'voice' }, el('h1', { textContent: skin.heading || name }), said, reply, strip, row, form), panel('quick', 'Quick access', 'layout-grid', el('div', { className: 'quicks' }, quick.map(([to, name, sign]) => el('button', { onclick: () => go(to) }, icon(sign), el('span', { textContent: name }))))))
+  const middle = el('div', { className: 'col middle' }, el('div', { className: 'stage' }, globe, alerts), el('div', { className: 'voice' }, el('h1', { textContent: skin.heading || name }), said, reply, strip, row, form), panel('quick', 'Quick access', 'layout-grid', el('div', { className: 'quicks' }, quick.map(([to, name, sign]) => el('button', { onclick: () => openTab(to) }, icon(sign), el('span', { textContent: name }))))))
   queueMicrotask(() => { core = skin.drawCore(globe); wave = skin.drawWave(strip); sceneNow(); core.calm(choices.calm); wave.calm(choices.calm); core.set(online ? talk.state : 'off'); wave.set(talk.state) })
 
   // The air, the plugs, the printers and the sun. What this home doesn't have is left out, and recent motion fills a short column.
@@ -208,7 +219,8 @@ function dashPage() {
   painters.push(() => { const e = h.energyNow(kit, states); say(made.value, kw(e?.made)); say(used.value, kw(e?.home)); if (line !== solarLine) { line = solarLine; chart.draw(solarLine) } })
   const parts = [panel('climate', 'Climate', 'thermometer', air3), todayHere(viewOnly) && panel('today', 'Today', 'calendar', todayCard(forCalendar, 3)), kit.plugs.some(p => p.power) && panel('ai', 'Power at the plugs', 'plug', plugs), has('printers') && panel('studio', 'Bambu Lab', 'box', prints), has('solar') && panel('energy', 'Energy & Solar', 'zap', el('div', { className: 'power' }, chart.node, el('div', { className: 'figures' }, el('div', {}, icon('solar-panel'), made.node), el('div', {}, icon('house'), used.node))))].filter(Boolean)
   const right = el('div', { className: 'col right' }, ...parts, parts.length < 3 ? panel('recent', 'Motion', 'activity', motion) : null)
-  return [el('div', { className: 'deck' }, left, middle, right)]
+  const mine = cards.flatMap(c => own(c, customHome(), customFailed('A card of your own')))
+  return [el('div', { className: 'deck' }, left, middle, right), mine.length ? el('div', { className: 'mine' }, mine) : '']
 }
 
 // How a thermostat is set, such as Heat/cool.
@@ -295,6 +307,14 @@ function roomView(r) {
 }
 const stationPage = () => mapPage({ rooms: live.rooms, roomView, forget: n => { painters.length = n }, marked: () => painters.length, open: go, address: area => { room = area || ''; shape = outline(); skin.at?.(page, roomName()); history.replaceState(null, '', area ? `#map/${encodeURIComponent(area)}` : '#map') } })
 
+// The home in 3D. The page is the same in every look; house3dscene.js dresses it.
+const in3d = () => house3dPage({
+  el, say, look: skin.id === 'galaxy' ? document.documentElement.dataset.side : skin.id, btn: 'btn', top: 'station-top', title: el('h1', {}, titled('3D Map')), send: control, notice, ask: (words, yes) => sure(words, yes), build: () => build(true), paint: () => paint(), open: go, rooms: live.rooms, roomView, leftCameras, calm: () => choices.calm,
+  states: () => states, reg: () => reg, kit: () => kit, map: () => live.map, admin: () => me?.is_admin === true, viewOnly: () => viewOnly, onPaint: f => painters.push(f), marked: () => painters.length, forget: n => { painters.length = n },
+  house: () => live.house, keep: h => { live.house = h }, reload: load3d, post: (act, body) => post(auth, `/house/${act}`, body), note: name => recorder?.note('room', name), address: area => { room = area || ''; shape = outline(); skin.at?.(page, roomName()); history.replaceState(null, '', area ? `#map3d/${encodeURIComponent(area)}` : '#map3d') },
+})
+async function load3d() { try { live.house = (await post(auth, '/house/read')).house } catch { live.house = undefined } }
+
 function integrationsPage() {
   const box = el('div', { className: 'cards one' }, el('p', { className: 'soft', textContent: 'Loading' }))
   if (!me?.is_admin) box.replaceChildren(el('p', { textContent: 'Home Assistant shows its integrations to administrators only.' }))
@@ -309,20 +329,35 @@ function integrationsPage() {
 const mySettings = () => settingsPage(sheet, { choices, choose, pipelines, pipeNow, newTalk: () => { talk.conversation = null }, signOut })
 async function signOut() { recorder?.note('out', 'out'); recorder?.report(true); sessionStorage.removeItem('visit'); try { await auth.revoke() } catch { /* the login is dropped here either way */ } forget(); location.replace(HOME) }
 
+// Tabs and cards from the custom folder. Lanternbeam, the first look, shows them.
+const customHome = () => homeFor({ el, row: id => deviceRow(id), readings: ids => el('ul', {}, ids.map(reading)), painters: { push: f => painters.push(f) }, states: () => states, reg: () => reg, send: control, controls: () => !viewOnly })
+const customFailed = what => () => el('p', { className: 'hint', textContent: `${what} has a mistake in it and could not be shown. The browser’s console says what it is.` })
+function addOwn(mine) {
+  cards = cardsOf(mine)
+  for (const t of tabsOf(mine)) { const id = 'custom-' + t.id; if (PAGES[id]) continue; PAGES[id] = () => [el('div', { className: 'sheet own' }, own(t.draw, customHome(), customFailed('This tab')))]; TABS.splice(TABS.findIndex(x => x[0] === 'people'), 0, [id, t.name, 'own']) }
+  page = where()
+}
+
 // ---- Drawing ----
-const PAGES = { dash: dashPage, lights: lightsPage, security: securityPage, map: stationPage, solar: () => solarPage(sheet), printers: () => printersPage(sheet), people: () => peoplePage(sheet), automations: automationsPage, insights: insightsPage, bed: () => sleepPage(sheet), temps: () => tempsPage(sheet, kit.fridge ? fridgeCard(fridgeSwitch()) : null), devices: devicesPage, integrations: integrationsPage, settings: mySettings, calendar: () => sheet('Calendar', '', el('section', { className: 'panel' }, calendarPage(forCalendar))) }
+const PAGES = { dash: dashPage, lights: lightsPage, security: securityPage, map: () => withSwitch(stationPage()), map3d: () => withSwitch(in3d()), solar: () => solarPage(sheet), printers: () => printersPage(sheet), people: () => peoplePage(sheet), automations: automationsPage, insights: insightsPage, bed: () => sleepPage(sheet), temps: () => tempsPage(sheet, kit.fridge ? fridgeCard(fridgeSwitch()) : null), devices: devicesPage, integrations: integrationsPage, settings: mySettings, calendar: () => sheet('Calendar', '', el('section', { className: 'panel' }, calendarPage(forCalendar))) }
+// A map that Settings turned off, or that isn't there, gives way to the other one. Until the floor plan has arrived, nobody knows yet.
+function rightMap() {
+  const here = maps(), soon = allows(live.settings.maps, 'map') && live.map === undefined && !live.mapFailed; if (here.includes(page) || page === 'map' && soon) return
+  const to = here[0] || soon && 'map'; if (!to) { page = 'dash'; return }
+  if (!onMap(to, room)) room = ''; page = to; if (to === 'map') openAt(room); else openIn3d(room); history.replaceState(null, '', `#${to}${room ? '/' + encodeURIComponent(room) : ''}`)
+}
 // A page for equipment shows once Home Assistant has it, the map once there is one, and People to administrators.
-const has = to => to === 'map' ? !!me?.is_admin || !!live.map?.floors.length : to === 'people' ? !!me?.is_admin : to === 'calendar' ? calendarHere(viewOnly) : to === 'solar' ? !!kit.solar : to === 'printers' ? kit.printers.length > 0 : to === 'bed' ? kit.beds.length > 0 : true
+const has = to => isMap(to) ? maps().length > 0 : to === 'people' ? !!me?.is_admin : to === 'calendar' ? calendarHere(viewOnly) : to === 'solar' ? !!kit.solar : to === 'printers' ? kit.printers.length > 0 : to === 'bed' ? kit.beds.length > 0 : true
 function shell() {
   frame.home = el('small'); frame.clock = el('time'); frame.link = el('span', { className: 'link', role: 'status' }); frame.main = el('main')
-  frame.tabs = TABS.map(([to, name, sign, plain]) => el('button', { onclick: () => go(to), 'aria-label': plain && plain !== name ? `${name}, ${plain}` : null }, icon(sign), plain ? el('span', {}, el('span', { textContent: name }), el('small', { textContent: plain })) : el('span', { textContent: name })))
-  app.replaceChildren(el('header', { className: 'top' }, el('a', { href: HOME, className: 'brand', onclick: e => { e.preventDefault(); go('dash') } }, el('img', { src: '/custom/logo.svg', alt: '', width: 40, height: 40 }), el('span', {}, el('b', { textContent: brand() }), frame.home)), el('div', { className: 'status' }, frame.clock, el('span', { className: 'now' }, frame.link, el('small', { textContent: `Version ${running}` }), updateBadge({ el, open: () => go('settings') }, 'Update')))), frame.main, el('nav', { className: 'dock', 'aria-label': 'Pages' }, frame.tabs)); showLogo(); tick()
+  frame.tabs = TABS.map(([to, name, sign, plain]) => el('button', { onclick: () => openTab(to), 'aria-label': plain && plain !== name ? `${name}, ${plain}` : null }, icon(sign), plain ? el('span', {}, el('span', { textContent: name }), el('small', { textContent: plain })) : el('span', { textContent: name })))
+  app.replaceChildren(el('header', { className: 'top' }, el('a', { href: HOME, className: 'brand', onclick: e => { e.preventDefault(); go('dash') } }, el('img', { src: '/custom/logo.svg', alt: '', width: 40, height: 40 }), el('span', {}, el('b', { textContent: brand() }), frame.home)), frame.links = skin.own ? el('nav', { className: 'links', 'aria-label': 'Links' }) : '', el('div', { className: 'status' }, frame.clock, el('span', { className: 'now' }, frame.link, el('small', { textContent: `Version ${running}` }), updateBadge({ el, open: () => go('settings') }, 'Update')))), frame.main, el('nav', { className: 'dock', 'aria-label': 'Pages' }, frame.tabs)); showLogo(); tick()
 }
-const outline = () => [page, room, viewOnly, !!live.map?.floors.length, Object.keys(states).length].join('|')
+const outline = () => [page, room, viewOnly, !!live.map?.floors.length, !!live.house, Object.keys(states).length].join('|')
 function build(keep = false) {
   const top = frame.main.scrollTop, down = scrollY; if (page !== 'dash') { core?.show(false); if (talk.state !== 'idle') stopTalk(); core = wave = null; paintTalk = () => {} } else core?.show(false)
-  kit = { ...h.survey(states, reg, live.settings), ...equipment(states, reg, live.settings) }; if ((Object.keys(states).length || page === 'calendar') && !has(page)) page = 'dash'; shape = outline(); painters = []; const body = PAGES[page](); frame.main.replaceChildren(...body); frame.main.className = page; leftCameras()
-  TABS.forEach(([to], i) => { frame.tabs[i].hidden = !has(to); frame.tabs[i].setAttribute('aria-current', String(to === page)) }); for (const now of app.querySelectorAll('.dock [aria-current=true], .rooms [aria-current=true]')) { const row = now.parentElement; row.scrollLeft = now.offsetLeft - row.offsetLeft - (row.clientWidth - now.offsetWidth) / 2 } skin.at?.(page, roomName()); paint(); paintTalk(); if (keep) { frame.main.scrollTop = top; scrollTo(0, down) } else { frame.main.scrollTop = 0; scrollTo(0, 0) }
+  header(); kit = { ...h.survey(states, reg, live.settings), ...equipment(states, reg, live.settings) }; if (Object.keys(states).length || page === 'calendar') { if (isMap(page)) rightMap(); else if (!has(page)) page = 'dash' } shape = outline(); painters = []; const body = PAGES[page](); frame.main.replaceChildren(...body); frame.main.className = page; leftCameras()
+  TABS.forEach(([to], i) => { frame.tabs[i].hidden = !has(to); frame.tabs[i].setAttribute('aria-current', String(to === (page === 'map3d' ? 'map' : page))) }); for (const now of app.querySelectorAll('.dock [aria-current=true], .rooms [aria-current=true]')) { const row = now.parentElement; row.scrollLeft = now.offsetLeft - row.offsetLeft - (row.clientWidth - now.offsetWidth) / 2 } skin.at?.(page, roomName()); paint(); paintTalk(); if (keep) { frame.main.scrollTop = top; scrollTo(0, down) } else { frame.main.scrollTop = 0; scrollTo(0, 0) }
 }
 // A painter may add painters of its own while it runs, so only those that were there are run.
 const paint = () => { for (const p of [...painters]) p(); tickCameras() }
@@ -358,8 +393,8 @@ async function loadMap() {
   try { live.map = (await post(auth, '/map/read')).map; live.mapFailed = false } catch { live.mapFailed = true }
   if (kit) build(true)
 }
-const header = () => { document.title = live.settings.name || 'Lanternbeam'; say(frame.home, live.settings.name || title) }
-// The record of visits, shared with Original. If it can't be reached, the page works the same.
+const header = () => { document.title = live.settings.name || 'Lanternbeam'; say(frame.home, live.settings.name || title); if (skin.own) frame.links.replaceChildren(...live.settings.links.map(l => el('a', { href: l.url, textContent: l.name, rel: 'noreferrer', onclick: () => { recorder?.note('link', l.name); recorder?.report(true) } }))) }
+// The record of visits, shared by all looks. If it can't be reached, the page works the same.
 function record() {
   const box = sessionStorage, signedIn = box.getItem('just-signed-in') === '1'; box.removeItem('just-signed-in')
   recorder = visitRecorder({ post: (act, body, last) => sitePost(auth, `/activity/${act}`, body, last), where: () => page, visible: () => !document.hidden, resume: () => box.getItem('visit'), keep: id => box.setItem('visit', id) }); recorder.start(signedIn)
@@ -374,18 +409,17 @@ async function loadSolar() {
 async function loadMotion() { const sensors = dash.buildMotion(states, reg); if (sensors.length) try { dash.readMotion(moved, await conn.sendMessagePromise(dash.motionRequest(sensors))); paint() } catch { /* motion from now on still counts */ } }
 
 async function start() {
-  // A mistake in the custom folder is reported by Original.
-  const mine = await import('/custom/custom.js').catch(() => null); looks = looksFrom(mine); name = nameOf(looks, skin.id); begin = startOf(mine)
+  const mine = await import('/custom/custom.js').catch(e => { if (skin.own) { setTimeout(() => { throw e }); notice('The custom folder has a mistake in it, so your own tabs are not shown.') } return null }); looks = looksFrom(mine); name = nameOf(looks, skin.id); begin = startOf(mine); if (skin.own) addOwn(mine)
   if (!name) return pick('original', location.hash);
   skin.begin?.({ choices, choose, notice }); auth = currentLogin(); if (!auth) return signInPage()
   openLogo()
-  try { conn = await createConnection({ auth, setupRetry: 2 }); live.settings = withDefaults(null, begin); await Promise.all([registries(), whoAmI(), loadPipelines(), loadSettings(), loadCalendar(auth), loadLogo(auth)]) }
+  try { conn = await createConnection({ auth, setupRetry: 2 }); live.settings = withDefaults(null, begin); await Promise.all([registries(), whoAmI(), loadPipelines(), loadSettings(), load3d(), loadCalendar(auth), loadLogo(auth)]) }
   catch (e) {
     if (e === ERR_INVALID_AUTH) { forget(); return signInPage('Your sign-in ended. Sign in again.') }
     return app.replaceChildren(el('div', { className: 'opening' }, el('p', { textContent: 'Home Assistant could not be reached. Check that it is running and that remote access is on.' }), el('button', { className: 'btn go', textContent: 'Try again', onclick: () => location.reload() }), el('button', { className: 'btn', textContent: 'Sign in again', onclick: () => { forget(); signInPage() } })))
   }
-  shell(); setOnline(true); header(); record(); if (me?.is_admin) lookForUpdate(() => auth); if (page === 'map') openAt(room); loadMap(); if (viewOnly) loadAllowed().then(() => { if (kit) { shape = ''; refresh() } })
-  conn.addEventListener('ready', () => { setOnline(true); restartCameras(); forgetPeople(); Promise.all([registries(), whoAmI(), loadPipelines(), loadSettings(), loadCalendar(auth), live.map === undefined && loadMap(), viewOnly && loadAllowed()]).then(() => { shape = ''; refresh(); loadMotion(); header() }).catch(() => {}) })
+  shell(); setOnline(true); header(); record(); if (me?.is_admin) lookForUpdate(() => auth); if (page === 'map') openAt(room); if (page === 'map3d') openIn3d(room); loadMap(); if (viewOnly) loadAllowed().then(() => { if (kit) { shape = ''; refresh() } })
+  conn.addEventListener('ready', () => { setOnline(true); restartCameras(); forgetPeople(); Promise.all([registries(), whoAmI(), loadPipelines(), loadSettings(), loadCalendar(auth), live.map === undefined && loadMap(), live.house === undefined && load3d(), viewOnly && loadAllowed()]).then(() => { shape = ''; refresh(); loadMotion(); header() }).catch(() => {}) })
   conn.addEventListener('disconnected', () => setOnline(false))
   conn.addEventListener('reconnect-error', (_, e) => { if (e === ERR_INVALID_AUTH) { forget(); signInPage('Your sign-in ended. Sign in again.') } })
   let waiting, queued = false, first = true
@@ -397,7 +431,7 @@ async function start() {
     // A busy home sends many changes a second. Drawing four times a second is enough.
     if (!queued) { queued = true; setTimeout(() => { queued = false; if (reg) refresh() }, 250) }
   })
-  addEventListener('popstate', () => { page = where(); room = decodeURIComponent(location.hash.split('/')[1] || ''); if (page === 'map') openAt(room); build() })
+  addEventListener('popstate', () => { page = where(); room = decodeURIComponent(location.hash.split('/')[1] || ''); if (page === 'map') openAt(room); if (page === 'map3d') openIn3d(room); build() })
   setInterval(() => { tick(); if (!document.hidden && kit) { if (settle(pressed, all).length) refresh(); else paint() } }, 15000)
   setInterval(() => { if (!document.hidden) loadSolar() }, 5 * 60000)
 }

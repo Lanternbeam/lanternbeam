@@ -1,4 +1,4 @@
-// Turns a floor of the map into a space station: where its hull, solar wings, orbits and stars go. The hull goes around the whole floor picture. The rooms are the outlines drawn in Original's Map tab. No page access, so it can be tested alone.
+// Turns a floor of the map into a space station: where its hull, solar wings, orbits and stars go. The hull goes around the whole floor picture. The rooms are the outlines drawn on the setup page. No page access, so it can be tested alone.
 import { boxOf } from '../map.js'
 
 export const HIGH = 1000

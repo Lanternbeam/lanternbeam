@@ -1,0 +1,29 @@
+/* The 3D Map tab, for every look. Colors come from the look; what only one look does differently stands below. */
+.h3-page{display:grid;grid-template-columns:minmax(0,1fr) minmax(18rem,24rem);gap:1rem;align-items:start;min-height:0}
+.h3-stage{position:relative;height:clamp(24rem,calc(100dvh - 15rem),60rem);overflow:hidden;border:1px solid var(--line);border-radius:6px;background:radial-gradient(ellipse at 50% 45%,#1d4468,#0b1a2c 78%)}
+.h3-stage canvas{position:absolute;inset:0;touch-action:pan-y;cursor:grab}.h3-stage canvas:active{cursor:grabbing}
+.h3-marks{position:absolute;inset:0;pointer-events:none}.h3-marks>*{pointer-events:auto}
+.h3-stage .h3-marks>.tag,.h3-stage .h3-marks>.mark-on{position:absolute;left:0;top:0;margin:0}
+.h3-stage .h3-marks>.tag{z-index:1;min-height:0;padding:.2rem .5rem;font-size:.875rem;line-height:1.2;white-space:nowrap}
+.h3-stage .h3-marks>.mark-on{z-index:2}.h3-stage .h3-marks>.held{z-index:5;cursor:grabbing}
+.h3-stage.setup .mark-on{cursor:grab;touch-action:none}
+.h3-stage.near .mark-on.here{display:grid}.h3-stage.flat .h3-marks{display:none}
+.h3-wait{position:absolute;inset:auto 1rem 50%;margin:0;text-align:center;font-weight:600;color:#fff}
+.h3-bar{position:absolute;left:0;right:0;bottom:.7rem;z-index:6;display:flex;justify-content:center;flex-wrap:wrap;gap:.3rem;pointer-events:none}
+.h3-bar button{pointer-events:auto;min-width:44px;min-height:44px;padding:0 .7rem;text-align:center;justify-content:center;border:1px solid var(--line);border-radius:6px;background:#0a1a2ce6;color:#fff;font-weight:600}
+.h3-bar button[aria-pressed=true]{background:#ffc46b;border-color:#ffc46b;color:#1b1204}
+.h3-side{max-height:calc(100dvh - 15rem);overflow:auto}.h3-side .floor-rooms .who{display:grid;justify-items:start;text-align:left}.h3-side .floor-rooms b,.h3-side .floor-rooms small{display:block}
+.h3-tools{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}.h3-none{max-width:40rem}.h3-none p{margin:.7rem 0 1rem}
+main.map3d{overflow:auto}
+.map3d>.station-top{margin:4px 0 12px}.map3d .h3-page{padding-bottom:12px}
+/* A castle in candlelight on parchment */
+[data-look=wizard] .h3-stage{background:radial-gradient(ellipse at 50% 45%,#fff3cf66 30%,transparent 75%),url(/wizard/paper.svg),#dfc790;border-color:#4e2e10;box-shadow:inset 0 0 60px #7a4a1aa6,0 5px 16px #0009}
+[data-look=wizard] .h3-wait{color:#3b2110}[data-look=wizard] .h3-bar button{background:#f6e8c6;border-color:#7a5230;color:#3b2110}[data-look=wizard] .h3-bar button[aria-pressed=true]{background:var(--main);border-color:var(--metal);color:var(--on)}
+/* A hologram among the stars */
+[data-look=galaxy] .h3-stage{--beam:#7cc4ff;--beam-2:#2f7fc0;border:3px solid #e8e7e2;border-radius:var(--round);background:radial-gradient(1.5px 1.5px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 31% 71%,#cfe6ff,transparent),radial-gradient(1.5px 1.5px at 47% 12%,#fff,transparent),radial-gradient(1px 1px at 63% 84%,#fff,transparent),radial-gradient(2px 2px at 78% 30%,#dff0ff,transparent),radial-gradient(1px 1px at 91% 62%,#fff,transparent),radial-gradient(1px 1px at 7% 88%,#fff,transparent),radial-gradient(1px 1px at 86% 9%,#fff,transparent),radial-gradient(ellipse at 50% 52%,#1d4a78 0,#0a1728 55%,#060b13 92%)}
+[data-look=galaxy][data-side=bastion] .h3-stage{--beam:#ff8375;--beam-2:#b9352a;border:2px solid #565c62;background-color:#060404;background-image:repeating-linear-gradient(90deg,#ff3b2e14 0 1px,transparent 1px 44px),repeating-linear-gradient(0deg,#ff3b2e14 0 1px,transparent 1px 44px),radial-gradient(ellipse at 50% 52%,#4a1411 0,#120707 58%,#060404 92%)}
+[data-look=galaxy] .h3-bar button{background:#05080de6;border-color:var(--beam-2)}[data-look=galaxy] .h3-bar button[aria-pressed=true]{background:var(--fill);border-color:var(--beam);color:#fff}
+@media(max-width:1000px){.h3-page{grid-template-columns:minmax(0,1fr)}.h3-stage{height:clamp(22rem,66dvh,44rem)}.h3-side{max-height:none;overflow:visible}}
+@media(max-width:640px){.h3-stage:not(.near):not(.setup) .mark-on{width:1rem;height:1rem;border-radius:50%;pointer-events:none}.h3-stage:not(.near):not(.setup) .mark-on svg{display:none}.h3-stage:not(.near) .h3-marks>.tag{z-index:3;padding:.15rem .35rem;font-size:.8125rem}.h3-stage.near .mark-on{width:2.75rem;height:2.75rem}.h3-bar button{padding:0 .5rem}}
+.station-top .which-map{flex:none;margin-right:auto}.sheet .which-map{align-self:start;margin:.4rem 0 1rem}
+@media(max-width:680px){.station-top{flex-wrap:wrap;gap:8px 16px}}

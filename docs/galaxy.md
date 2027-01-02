@@ -8,7 +8,7 @@ Galaxy is the page of [JARVIS](jarvis.md) far out among the stars. It can do eve
 
 ## Choose it
 
-Press **Galaxy** above the username when you sign in, or later in **Settings** under **Look**. View-only people have no Settings tab in Original, so they get a button at the top instead. The choice counts for that browser only, and you stay signed in. If you don't see it, your copy is older than 1.6.1: [update it](update.md).
+Press **Galaxy** above the username when you sign in, or later in **Settings** under **Look**. The choice counts for that browser only, and you stay signed in. If you don't see it, your copy is older than 1.6.1: [update it](update.md).
 
 The first time, both sides fill the screen and you pick one. You can change it above the username or in Settings.
 
@@ -28,7 +28,8 @@ Every page keeps its plain name beside its own.
 | The Rebels | The Empire | What it is |
 |---|---|---|
 | **Hidden Base** | **The Tower** | Home |
-| **Star Chart** | **Tactical Map** | Your whole floor picture as a space station with your devices. [Set up your map](map.md) in Original first |
+| **Star Chart** | **Tactical Map** | Your whole floor picture as a space station with your devices. [Set up your map](map.md) first |
+| **Light Table** | **War Table** | On the map, press **3D**. Your home in 3D, as a base or a steel city. [How to get one](3d-map.md) |
 | **Star Log** | **Battle Plans** | The [calendar](calendar.md), if it is turned on |
 | **Base Watch** | **The Garrison** | Security: locks, doors, motion and cameras |
 | **Robot Bay** | **Magnet Beam** | Devices, by room |
@@ -52,6 +53,6 @@ These count for that browser only.
 
 ## Good to know
 
-- Your own tabs from the custom folder are only in Original.
+- Your own tabs from the custom folder are only in Lanternbeam, the first look.
 - You can [give Galaxy another name or leave it out](customize.md#the-fourth-look).
 - The pictures were made for this project with an image generator. The names of the pages are its own; Rebels and Empire come from Star Wars, which belongs to Lucasfilm. This project has no connection with Lucasfilm or Disney and isn't approved by them.

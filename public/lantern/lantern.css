@@ -1,0 +1,71 @@
+/* Lanternbeam's own look, a lighthouse: night blue, brass, and the warm light of its lamp. It is loaded after /command/styles.css, which it leaves alone. --cyan and --ice keep their names from there: the accent and the text.
+   --navy, --teal and --panel are the colors that people change in /custom/custom.css, so everything here follows them. */
+@font-face { font-family: Marcellus; src: url(/lantern/fonts/marcellus.woff2) format('woff2'); font-display: block }
+@font-face { font-family: 'Hanken Grotesk'; src: url(/fonts/hanken-grotesk.woff2) format('woff2'); font-weight: 100 900; font-display: swap }
+:root {
+  --navy: #0b1728; --panel: #12243b; --teal: #4adac5; --lamp: #ffc46b; --brass: #c99a4b; --on: #1d1404; --deep: color-mix(in srgb, var(--navy) 72%, #000); --raised: color-mix(in srgb, var(--panel) 88%, #cfe2ff); --title: Marcellus, 'Hanken Grotesk', serif;
+  --void: var(--navy); --line: color-mix(in srgb, var(--panel) 72%, #9fc3ea); --edge: color-mix(in srgb, var(--panel) 48%, #a9c8ea); --cyan: var(--teal); --ice: #f1f6fd; --soft: #b0c3da; --ok: #7be3b6; --warn: #ffb877; --plan: #e6f1ff;
+  font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 16px; font-variant-numeric: tabular-nums; background: var(--navy)
+}
+body { background: radial-gradient(ellipse 80% 55% at 50% 0, color-mix(in srgb, var(--navy) 62%, #2f6cb0) 0, transparent 75%), linear-gradient(var(--navy) 55%, var(--deep)) fixed }
+
+/* Panels, with a brass edge that catches the light in the middle */
+.panel { border-color: var(--line); border-radius: 10px; background: linear-gradient(170deg, var(--raised), var(--panel) 42%); box-shadow: 0 6px 18px #0006, inset 0 1px #ffffff12 }
+.panel::before { inset: -1px 8% auto; height: 2px; background: linear-gradient(90deg, transparent, var(--brass) 25%, var(--lamp) 50%, var(--brass) 75%, transparent) }
+.panel h2, .sheet h3, .voice h1, .brand b, .sheet h1, .station-top h1, .one-room > h2, .signin h1 { font-family: var(--title); font-weight: 400; letter-spacing: .01em }
+.panel h2 { font-size: 20px; line-height: 1.2 } .panel h2 .icon { stroke: var(--lamp) } .sheet h1, .station-top h1 { font-size: 31px } .sheet h3 { font-size: 20px; color: var(--ice) } .one-room > h2 { font-size: 25px } .big-now { text-shadow: none }
+
+/* The frame */
+.top { position: relative; z-index: 2; background: linear-gradient(90deg, var(--brass), var(--lamp) 30%, var(--brass) 70%, color-mix(in srgb, var(--brass) 60%, #000)) 0 100% / 100% 2px no-repeat, linear-gradient(var(--raised), var(--panel)); box-shadow: 0 4px 14px #0007 }
+.brand b { font-size: 27px; line-height: 1.05 } .brand small { font-size: 14px; letter-spacing: 0 } .brand img { filter: none }
+.links { display: flex; gap: 4px; margin: 0 auto 0 22px; min-width: 0; overflow-x: auto; scrollbar-width: none } .links:empty { display: none } .links a { flex: none; min-height: 44px; display: grid; place-items: center; padding: 0 12px; border-radius: 8px; color: var(--cyan); text-decoration: none; font-weight: 600 } .links a:hover { background: #ffffff14; text-decoration: underline }
+.dock { position: relative; z-index: 2; background: linear-gradient(var(--brass), var(--brass)) 0 0 / 100% 1px no-repeat, linear-gradient(var(--panel), var(--deep)); box-shadow: 0 -4px 14px #0007 }
+.dock button { color: var(--ice); font-weight: 600 } .dock button .icon { stroke: var(--soft) } .dock button:hover { background: #ffffff14 }
+.dock [aria-current=true], .dock [aria-current=true]:hover { color: var(--on); background: linear-gradient(#ffd78f, var(--lamp) 45%, #e0a24a); box-shadow: 0 0 20px #ffc46b55 } .dock [aria-current=true] .icon { stroke: currentColor }
+
+/* Buttons, switches and fields */
+.btn { background: var(--raised) } .btn:hover { background: color-mix(in srgb, var(--raised) 85%, #fff) }
+.btn.go, .btn.go.live, .seg [aria-pressed=true], .seg [aria-pressed=true]:hover { background: linear-gradient(#ffd78f, var(--lamp) 45%, #e0a24a); color: var(--on); border-color: #ffe2ae; box-shadow: none } .btn.go:hover { filter: brightness(1.07) } .btn.go .icon { stroke: currentColor } .btn.live { outline: 2px solid var(--lamp); outline-offset: 2px } .btn.danger { border-color: var(--warn) }
+.seg button { color: var(--ice) } :is(.seg, .rooms) button:hover { background: #ffffff14 } .rooms [aria-current=true], .rooms [aria-current=true]:hover { background: var(--raised); border-color: var(--lamp) }
+input:not([type=range]), select { background: var(--deep); border-color: var(--edge) } input::placeholder { color: var(--soft); opacity: 1 } option { background: var(--panel); color: var(--ice) }
+.switch i { background: var(--deep) } .switch i::after { background: var(--soft) } .switch[aria-checked=true] i { background: var(--lamp); border-color: #ffe2ae } .switch[aria-checked=true] i::after { background: #3a2604; box-shadow: none }
+:is(.row, .prints > button, .floor-rooms li) + :is(.row, .prints > button, .floor-rooms li) { border-top-color: var(--line) }
+dialog, #color { border-color: var(--brass); background: var(--panel); box-shadow: 0 20px 60px #000b } #notice { background: var(--deep); z-index: 7 } .cam { background: var(--deep) } .cam .over { background: linear-gradient(var(--raised), var(--deep)); } .cam .grow span { background: linear-gradient(transparent, #050b14d9) } .shot { background: var(--deep); border-color: var(--line) } .lock-sign .icon { filter: none }
+
+/* Home */
+.stage .globe { -webkit-mask-image: none; mask-image: none; border: 1px solid var(--brass); border-radius: 10px; box-shadow: 0 6px 18px #0007 }
+/* The lamp is at the top of the picture, so what needs attention stands below it. */
+.stage .alerts { inset: auto 10px 12px } .alerts button { background: #2b1c08f0; border-color: var(--lamp); color: #ffd9a0; font-weight: 600 }
+.home .house { border-radius: 6px; margin: 4px 0 10px } .house.dark { filter: none }
+.tile, .quicks button { background: color-mix(in srgb, var(--panel) 55%, var(--navy)); border-color: var(--line) } .tile:hover, .quicks button:hover, .prints button:hover, .pair:hover { background: var(--raised); border-color: var(--edge) } .tile .icon, .quicks .icon, .three .icon, .figures .icon, .machines .icon { stroke: var(--lamp) } .tile strong { font-size: 17px }
+.voice h1 { font-size: clamp(30px, 2.7vw, 44px); line-height: 1.05; text-shadow: none } .voice h1::before, .voice h1::after { background: linear-gradient(90deg, transparent, var(--lamp)) }
+.sky { background: radial-gradient(circle at 70% 45%, #5f9bd633, transparent 68%) } .sky .icon { stroke: #a9cdf2; filter: none } .sky[data-sky=sun] .icon, .sky[data-sky=cloud-sun] .icon { stroke: var(--lamp); filter: none }
+.track, .bars b { background: var(--deep) } .track i, .bars b i { background: linear-gradient(90deg, #e0a24a, var(--lamp)); box-shadow: none } .chart svg { background: color-mix(in srgb, var(--navy) 60%, transparent); border-color: var(--line) } .chart .grid, .plot .grid { stroke: var(--line) } .chart .line { stroke: var(--lamp) } .chart .area { fill: #ffc46b3d } .chart .mark { box-shadow: 0 0 0 2px var(--navy) } .chart .peak { background: color-mix(in srgb, var(--navy) 80%, transparent) } .chart .tip, .plot .tip { background: var(--deep) }
+/* Cards from the custom folder stand in rows of their own below the others. */
+main.dash:has(> .mine) { overflow: auto } .mine { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 14px; margin-top: 14px; align-items: start } .panel > ul + ul { border-top: 1px solid var(--line) }
+
+/* Map: the floor's own picture. One with dark lines on white is shown light on dark. */
+.station-view { border-color: var(--brass); background: radial-gradient(ellipse at 50% 50%, var(--panel), var(--deep)) } .plan img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s } .shown .plan img { opacity: 1 } .plan.pale img { filter: invert(1) sepia(.35) hue-rotate(170deg) brightness(.85); mix-blend-mode: screen }
+.lost::after { content: 'The floor picture could not be loaded. The rooms and devices still work.'; position: absolute; inset: auto 12px 12px; text-align: center; color: var(--warn) }
+.tag { background: color-mix(in srgb, var(--deep) 90%, transparent); color: var(--lamp) } .mark-on { background: var(--deep); border-color: var(--edge); color: #cfe2f7 } .mark-on.on:not(.is-light) { background: var(--teal); border-color: #c6fff5; color: #04221d; box-shadow: none } .near .mark-on .says { background: color-mix(in srgb, var(--deep) 90%, transparent) } .block:hover { background: #ffffff14; border-color: var(--lamp) } .block.here { border-color: var(--lamp) }
+
+/* Temperature and Sleep Number */
+.bed-side { width: 100%; max-height: 120px } .bed-side path { fill: none; stroke: var(--edge); stroke-width: 6; stroke-linecap: round } .bed-side polyline { fill: none; stroke: var(--lamp); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; transition: all .5s } .views { justify-self: start } .heats > div { display: grid; align-content: start } .heats { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px } .heats dd { font-size: 27px; line-height: 1.1 } .heats small { color: var(--soft); font-size: 14px } .big-now.small { font-size: 34px } .busy { opacity: .55 } th .opens { width: auto; display: inline; text-decoration: underline; min-height: 44px }
+
+/* Sign-in */
+.signin { grid-template-columns: minmax(0, 1fr) } .signin .globe { -webkit-mask-image: none; mask-image: none; width: min(760px, 100%); justify-self: center; height: min(46vh, 430px); border: 1px solid var(--brass); border-radius: 10px } .signin h1 { font-size: 46px; line-height: 1.05 }
+
+/* Narrower screens. The tabs stand under their signs, and slide sideways where they no longer fit. */
+#app, .middle { grid-template-columns: minmax(0, 1fr) } .middle input { min-width: 0 }
+@media (max-width: 1800px) { .dock { gap: 3px } .dock button { flex-direction: column; gap: 2px; min-height: 58px; font-size: 15px } .dock .icon { width: 24px; height: 24px } }
+@media (max-width: 1300px) and (orientation: landscape) { .panel h2 { font-size: 18px; gap: 8px } .dock { gap: 1px; padding-inline: 4px } .dock button { font-size: 14px } .brand b { font-size: 24px } .tile strong { font-size: 15px } }
+@media (orientation: portrait), (max-width: 1000px), (max-height: 560px) {
+  #app { padding-bottom: 0 } .top, .dock { position: sticky; z-index: 5 } .top { top: 0 } .dock { bottom: 0; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; padding-bottom: calc(9px + env(safe-area-inset-bottom)) } .dock::-webkit-scrollbar { display: none } .dock button { flex: 1 0 auto; max-width: none; padding-inline: 11px } #notice { bottom: calc(92px + env(safe-area-inset-bottom)) }
+}
+@media (max-width: 680px), (max-height: 560px) { input:not([type=range]), select { font-size: 16px } }
+@media (max-height: 560px) and (orientation: landscape) { #app { height: auto; min-height: 100dvh } main, main.dash, main.map { overflow: visible } .deck { height: auto; grid-template-columns: 1fr 1fr; align-items: start } .middle { grid-column: 1 / -1; order: -1; grid-template-rows: none } .left, .right { grid-template-rows: none; align-content: start } .stage { height: 62vh } .home .house { height: auto; flex: none; aspect-ratio: 2.2 } .weather { min-height: 160px } .pair .art { height: 96px; flex: none } .three > div { min-height: 100px } .machines > div { min-height: 96px } .prints > button { min-height: 62px } .energy .chart { height: 170px } main.map { grid-template-rows: auto auto } .station-view { height: 88vh } }
+@media (max-width: 680px) {
+  .top { padding: 7px 12px; flex-wrap: wrap; height: auto; min-height: 62px } .links { order: 3; flex: 1 0 100%; margin: 2px -6px -4px } .brand { gap: 10px } .brand span { padding-left: 10px } .brand b { font-size: 23px } .brand small { font-size: 13px } .status { gap: 10px; font-size: 15px } main { padding-inline: 10px } .quicks { grid-template-columns: repeat(2, 1fr) } .stage { height: min(46vh, 96vw) } .sheet h1, .station-top h1 { font-size: 27px } .sheet > header .btn { padding: 0 12px }
+  .rooms { display: flex; gap: 8px; overflow-x: auto; margin-inline: -10px; padding: 2px 10px 6px; scrollbar-width: none } .rooms::-webkit-scrollbar { display: none } .rooms h3 { display: none } .rooms button { flex: none; min-height: 48px; border-color: var(--line) } .station-view { height: min(60vh, 96vw) }
+}
+@media (prefers-reduced-motion: reduce) { .plan img, .bed-side polyline { transition: none } }

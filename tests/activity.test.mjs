@@ -86,7 +86,7 @@ test('anyone signed in can read the camera choice, but only administrators can c
   assert.equal((await boss.ask('../activity/save', list, good)).status, 404); assert.equal((await boss.ask('../cameras/start', {}, good)).status, 404)
 })
 
-const chosen = { name: ' The Cottage ', links: [{ name: 'Router', url: 'http://192.0.2.1' }], off: ['solar'], plugs: { p1: 'switch.a', p2: '' }, fridge: '', right: { b1: 'Ann' }, walk: 15, doors: { 'binary_sensor.back': 'porch', 'binary_sensor.shed': '' } }
+const chosen = { name: ' The Cottage ', links: [{ name: 'Router', url: 'http://192.0.2.1' }], off: ['solar'], plugs: { p1: 'switch.a', p2: '' }, fridge: '', right: { b1: 'Ann' }, walk: 15, doors: { 'binary_sensor.back': 'porch', 'binary_sensor.shed': '' }, maps: '3d' }
 test('the settings are checked, and kept apart from the camera choice', () => {
   const a = store(), clean = checked({ ...chosen, extra: 1 })
   assert.deepEqual(clean, { ...chosen, name: 'The Cottage', links: [{ name: 'Router', url: 'http://192.0.2.1/' }] })

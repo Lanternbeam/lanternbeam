@@ -48,7 +48,7 @@ function camerasCard() {
     }) : [soft('Home Assistant has no cameras.')]); live.paint()
   }
   if (known()) show(); else { list.append(soft('Loading')); live.loadAllowed().then(() => { if (list.isConnected) show() }) }
-  return card('Cameras for view-only people', soft('Choose what everyone set to view only sees here and in Original. After your first change, new cameras stay hidden until you turn them on.'), list, soft('Home Assistant itself can’t hide a camera, so someone who signs in to its own app can still find every camera there.'))
+  return card('Cameras for view-only people', soft('Choose what everyone set to view only sees here, in every look. After your first change, new cameras stay hidden until you turn them on.'), list, soft('Home Assistant itself can’t hide a camera, so someone who signs in to its own app can still find every camera there.'))
 }
 
 export function peoplePage(sheet) {
@@ -58,7 +58,7 @@ export function peoplePage(sheet) {
     p.fixed ? el('strong', { textContent: 'Administrator' }) : picks(`What ${p.name} can do`, [...p.access === 'admin' ? [['admin', 'Administrator']] : [], ...Object.entries(LEVELS)], p.access, to => setAccess(p, to)), visitsOf(p))))
   if (people) show()
   else { list.append(soft('Loading')); live.conn.sendMessagePromise({ type: 'config/auth/list' }).then(users => { people = ppl.buildPeople(users, live.me); if (list.isConnected) show() }).catch(() => list.replaceChildren(soft('Home Assistant did not send its list of people. Refresh the page to try again.'))) }
-  const explain = () => say(about, visits?.since ? `Visits are recorded since ${day(visits.since, { month: 'long', day: 'numeric' })} and kept for 90 days, here and in Original together.` : '')
+  const explain = () => say(about, visits?.since ? `Visits are recorded since ${day(visits.since, { month: 'long', day: 'numeric' })} and kept for 90 days, in every look together.` : '')
   if (visits) explain(); else post(live.auth, '/activity/read', {}).catch(() => ({ failed: true })).then(a => { visits = { ...a, lists: new Map(), open: new Set() }; if (list.isConnected) { explain(); if (people) show() } })
   return sheet('People', 'These are Home Assistant’s own users. To add or remove someone, use Settings, People in Home Assistant.', el('div', { className: 'cards halves' }, card('Who can sign in', list, about), camerasCard()))
 }

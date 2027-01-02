@@ -2,7 +2,7 @@
 
 A simple, private home page for [Home Assistant](https://www.home-assistant.io/). You sign in with your Home Assistant name and password and see your rooms, lights, temperatures and cameras, on a phone or a computer.
 
-![The dashboard, with made-up data](docs/images/dash.png)
+![The dashboard, with made-up data](docs/images/lanternbeam.webp)
 
 **It also has tabs for**, when Home Assistant has them:
 
@@ -13,7 +13,7 @@ A simple, private home page for [Home Assistant](https://www.home-assistant.io/)
 
 You choose what to show in the Settings tab. No code is needed.
 
-**It comes in four looks.** Original is simple and works on every screen. JARVIS has everything on one screen and an assistant you can talk to, and is at its best on a tablet or computer. Wizard does the same in an old castle whose windows light with your lights. Galaxy takes it to the stars, on a pale or a dark side. Everyone picks their own. [See JARVIS](docs/jarvis.md), [see Wizard](docs/wizard.md), [see Galaxy](docs/galaxy.md)
+**It comes in four looks.** Each has everything on one screen and an assistant you can talk to. Lanternbeam is a lighthouse whose windows light with your lights. JARVIS is blue light and glass. Wizard is an old castle. Galaxy takes it to the stars, on a pale or a dark side. Everyone picks their own. [See JARVIS](docs/jarvis.md), [see Wizard](docs/wizard.md), [see Galaxy](docs/galaxy.md)
 
 **It is private.** Your browser talks straight to Home Assistant through Nabu Casa. Your password is passed on to Home Assistant and never kept. The page itself keeps only your settings and a record of visits that administrators can see.
 

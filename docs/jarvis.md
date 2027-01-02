@@ -6,10 +6,10 @@ JARVIS shows the whole home on one screen, for a tablet on the wall or a compute
 
 ## Choose it
 
-- **When you sign in:** press **Original**, **JARVIS**, [**Wizard**](wizard.md) or [**Galaxy**](galaxy.md) above the username.
-- **Later:** open **Settings**. View-only people have no Settings tab in Original, so they get a button at the top instead.
+- **When you sign in:** press **Lanternbeam**, **JARVIS**, [**Wizard**](wizard.md) or [**Galaxy**](galaxy.md) above the username.
+- **Later:** open **Settings**.
 
-The choice counts for that browser only, and you stay signed in. So you can use JARVIS on a tablet and Original on your phone, or the other way around. If you don't see the choice on a phone, your copy is older than 1.2.0: [update it](update.md).
+The choice counts for that browser only, and you stay signed in. So you can use JARVIS on a tablet and Lanternbeam on your phone, or the other way around. If you don't see the choice on a phone, your copy is older than 1.2.0: [update it](update.md).
 
 ## The assistant
 
@@ -22,13 +22,13 @@ It is Home Assistant's own assistant, so nothing else has to be set up or paid f
 
 ## The map
 
-JARVIS draws your home as a space station around your whole floor picture. [Set up your map](map.md) in Original first. The picture is drawn in lines of light, whatever its colors: what differs from the paper shines. A clean drawing works best, and a photo or a plan with colored areas looks busier. Rooms without an outline show too, but only the ones with an outline light up and open.
+JARVIS draws your home as a space station around your whole floor picture. [Set up your map](map.md) first. The picture is drawn in lines of light, whatever its colors: what differs from the paper shines. A clean drawing works best, and a photo or a plan with colored areas looks busier. Rooms without an outline show too, but only the ones with an outline light up and open.
 
 ![The map in JARVIS, with made-up data](images/jarvis-map.png)
 
 ## Good to know
 
-- Sleep Number history and your own tabs from the custom folder are only in Original. The bed itself is not shown in JARVIS.
+- Your own tabs from the custom folder are only in Lanternbeam, the first look. Sleep Number history is there and in Wizard and Galaxy. The bed itself is not shown in JARVIS.
 - Settings, the map, the camera choice and the record of visits are the same in every look.
 - **Calm**, in JARVIS's Settings, keeps the middle still and saves battery on a tablet.
 - The name comes from the assistant in Marvel's films. This project has no connection with Marvel or Disney.

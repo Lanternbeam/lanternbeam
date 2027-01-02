@@ -19,7 +19,7 @@ You can edit these files on GitHub in the browser: open the file and press the p
 - Put your styles in `custom.css`. It loads last, so it wins:
 
 ```css
-:root { --teal: #ff8fb1; --navy: #14101c; --panel: #221a2e; }
+:root { --teal: #ff8fb1; --navy: #14101c; --panel: #221a2e; --lamp: #ffc46b; }
 ```
 
 ## Your own tab
@@ -78,7 +78,7 @@ export const wizard = { name: 'The Keep' }
 export const wizard = false
 ```
 
-If JARVIS is left out and you don't mention Wizard, both are left out and everyone gets Original. To have Wizard without JARVIS, give it a name as above.
+If JARVIS is left out and you don't mention Wizard, both are left out and everyone gets Lanternbeam. To have Wizard without JARVIS, give it a name as above.
 
 ## The fourth look
 
@@ -94,7 +94,7 @@ export const galaxy = false
 
 If JARVIS is left out and you don't mention Galaxy, it is left out as well.
 
-Your own tabs, cards and colors are for Original. JARVIS, Wizard and Galaxy don't show them.
+Your own tabs, cards and colors are for Lanternbeam, the first look. JARVIS, Wizard and Galaxy don't show them.
 
 ## What `home` offers
 

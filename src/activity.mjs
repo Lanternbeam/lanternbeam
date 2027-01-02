@@ -4,7 +4,7 @@
 const DAY = 86400000
 export const KEEP = 90 * DAY, PAUSE = 30 * 60000
 const MOST = 1000
-const PAGES = ['dash', 'rooms', 'map', 'lights', 'temps', 'printers', 'solar', 'bed', 'people', 'settings', 'security', 'devices', 'insights', 'automations', 'integrations', 'calendar']
+const PAGES = ['dash', 'rooms', 'map', 'lights', 'temps', 'printers', 'solar', 'bed', 'people', 'settings', 'security', 'devices', 'insights', 'automations', 'integrations', 'calendar', 'map3d']
 
 // Only known pages, and the name of a room or link, so the record can't be filled with anything else.
 const named = v => typeof v === 'string' && v.length > 0 && v.length <= 80
@@ -26,7 +26,7 @@ export class Activity {
 
   // Only the Worker can reach this, after it has checked who is asking.
   async fetch(request) {
-    const input = await request.json(), act = { start: this.start, beat: this.beat, read: this.read, cameras: this.cameras, allow: this.allow, settings: this.settings, set: this.set, map: this.map, draw: this.draw, plan: this.plan, addPlan: this.addPlan, calendar: this.calendar, mark: this.mark, release: this.release, noteRelease: this.noteRelease, logo: this.logo, wear: this.wear }[input.act]
+    const input = await request.json(), act = { start: this.start, beat: this.beat, read: this.read, cameras: this.cameras, allow: this.allow, settings: this.settings, set: this.set, map: this.map, draw: this.draw, plan: this.plan, addPlan: this.addPlan, calendar: this.calendar, mark: this.mark, release: this.release, noteRelease: this.noteRelease, logo: this.logo, wear: this.wear, house: this.house, build: this.build }[input.act]
     return Response.json(act ? act.call(this, input) : {})
   }
 
@@ -78,6 +78,12 @@ export class Activity {
     const used = new Set(map.floors.map(f => f.plan))
     for (const { id } of this.rows('SELECT id FROM plans WHERE added < ?', now - 3600000)) if (!used.has(id)) this.rows('DELETE FROM plans WHERE id = ?', id)
     return this.map()
+  }
+  // The 3D map, in one piece. null takes it away.
+  house() { return { house: this.kept('house') } }
+  build({ house }) {
+    this.keep('house', house)
+    return this.house()
   }
   plan({ id }) { return { plan: this.rows('SELECT type, data FROM plans WHERE id = ?', id)[0] || null } }
   addPlan({ type, data }, now = Date.now()) {

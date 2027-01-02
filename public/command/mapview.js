@@ -1,5 +1,5 @@
-// The Map page: the home drawn as a space station, or in Wizard as the floor's own picture, floor by floor, with its rooms and devices, zooming in to a room.
-// The floors, rooms and places of devices are set up in Original's Map tab. This page only reads them. station.js works out the drawing.
+// The Map page: the home drawn as a space station, or in Lanternbeam and Wizard as the floor's own picture, floor by floor, with its rooms and devices, zooming in to a room.
+// The floors, rooms and places of devices are set up on /setup/, in its Map tab. This page only reads them. station.js works out the drawing.
 import * as map from '/map.js'
 import { isDown, litLights } from '/model.js'
 import { ago, buildMotion, motionNow } from '/dashboard.js'
@@ -8,7 +8,6 @@ import { buildTemps, readTemp } from '/temperature.js'
 import { solarNow } from '/solar.js'
 import { footprints, icon, pictureOf } from '/mapview.js'
 import { planPost } from '/auth.js'
-import { pick } from '/look.js'
 import { live } from '/command/live.js'
 import { el, say as text, svg } from '/command/ui.js'
 import { picks as choices, soft } from '/command/controls.js'
@@ -51,7 +50,7 @@ export function mapPage(home) {
   const onPaint = f => live.onPaint(f), title = el('h1', { textContent: skin.map || live.settings.name || 'Map' })
   if (!live.map?.floors.length) {
     const failed = live.map === undefined
-    return [el('div', { className: 'sheet' }, title, soft(!failed ? 'There is no map yet. An administrator sets it up in Original, in its Map tab.' : live.mapFailed ? 'The map could not be loaded. Refresh the page to try again.' : 'Loading the map'), !failed && live.me?.is_admin ? el('div', {}, el('button', { type: 'button', className: 'btn go', textContent: 'Set it up in Original', onclick: () => pick('original', '#map') })) : null)]
+    return [el('div', { className: 'sheet' }, title, soft(!failed ? 'There is no map yet. An administrator sets it up.' : live.mapFailed ? 'The map could not be loaded. Refresh the page to try again.' : 'Loading the map'), !failed && live.me?.is_admin ? el('div', {}, el('button', { type: 'button', className: 'btn go', textContent: 'Set up the map', onclick: () => location.assign('/setup/#map') })) : null)]
   }
   const rooms = new Map(home.rooms().map(r => [r.id, r])), areas = new Map(live.reg.areas.map(a => [a.area_id, a.name]))
   const roomOf = id => rooms.get(id) || { id, name: areas.get(id) || 'A room that is no longer there', controls: [], scenes: [], readings: [], more: [], cameras: [] }
@@ -76,7 +75,7 @@ export function mapPage(home) {
   }
 
   let shownPlan = null
-  // Wizard shows the picture of the floor itself, as Original does.
+  // Lanternbeam and Wizard show the picture of the floor itself.
   function planPicture(floor) {
     const img = el('img', { alt: '', draggable: false }); stage.classList.remove('lost', 'shown'); sheet.classList.toggle('pale', !!floor.pale)
     pictureOf(floor.plan, (act, body) => planPost(live.auth, act, body)).then(p => { if (shownPlan === floor.id) { img.src = p.url; stage.classList.add('shown') } }, () => { if (shownPlan === floor.id) { shownPlan = null; stage.classList.add('lost') } })
@@ -173,7 +172,7 @@ export function mapPage(home) {
   function drawSide() {
     home.forget(keepFrom)
     const floor = floorNow()
-    side.replaceChildren(...now.area ? roomSide() : [floorSide(floor)])
+    side.replaceChildren(...now.area ? roomSide() : [floorSide(floor), ...live.me?.is_admin ? [el('a', { className: 'btn map-set', href: '/setup/#map', textContent: 'Set up the map' })] : []])
     leftCameras()
   }
   function roomSide() {
@@ -182,7 +181,7 @@ export function mapPage(home) {
   }
   function floorSide(floor) {
     const list = floor.rooms.map(r => roomOf(r.area)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
-    if (!list.length) return el('section', { className: 'panel card' }, el('h2', { textContent: 'No rooms here yet' }), el('p', { className: 'soft', textContent: 'An administrator can draw them in Original, in its Map tab.' }))
+    if (!list.length) return el('section', { className: 'panel card' }, el('h2', { textContent: 'No rooms here yet' }), el('p', { className: 'soft', textContent: 'An administrator can draw them on the setup page.' }))
     return el('section', { className: 'panel card floor-rooms' }, el('h2', { textContent: floor.name }), el('ul', {}, ...list.map(r => {
       const note = el('small'), warm = el('strong')
       onPaint(() => {

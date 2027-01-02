@@ -71,7 +71,7 @@ Then ask for what you want:
 - **A new tab.** "Add a tab for my garden: soil moisture, the sprinklers and the rain this week."
 - **Your own address.** "Connect home.example.com to the Worker named lanternbeam. Don't touch my other sites."
 - **A new version.** "Is there a new version of Lanternbeam? Tell me what is new, then update my copy and keep my changes."
-- **Something is wrong.** "The Rooms tab is empty. Find out why before you change anything."
+- **Something is wrong.** "The Devices tab is empty. Find out why before you change anything."
 - **Go back.** "Undo the last change and put the version before it online."
 
 Claude normally gives you a pull request, which is a page that shows the change. Press **Merge** there, or tell Claude to do it. Cloudflare puts it online in a minute or two.
